@@ -1,0 +1,18 @@
+{
+  "name": "agy-pure-theme",
+  "version": "1.0.0",
+  "description": "Minimal pure-appearance theme plugin for Google Antigravity (zero localization, zero telemetry/SQLite, zero RPCs, zero outbound network).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "install-plugin": "node tools/install.mjs --install",
+    "uninstall-plugin": "node tools/install.mjs --uninstall",
+    "restore-shortcuts": "node tools/install.mjs --restore-shortcuts",
+    "status": "node tools/install.mjs --status",
+    "doctor": "node tools/doctor.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "command": "node",
+  "args": [
+    "daemon.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "AGY Pure Theme",
+  "description": "Minimal pure-appearance CSS & wallpaper injector for Google Antigravity (zero outbound network, zero SQLite, zero internal RPCs)."
+}

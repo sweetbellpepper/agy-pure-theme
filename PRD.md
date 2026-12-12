@@ -1,8 +1,8 @@
 # 产品需求文档（PRD）：AGY Pure Theme
 
-**文档状态**：Draft v0.2（已确认默认主题 `liquid-light` 与保留壁纸/字体能力，待确认最终运行形态）  
+**文档状态**：Final v1.0（已确认采用「纯插件 + 内置极简 Sidecar」形态，默认预设 `liquid-light`，保留静态壁纸与字体/`custom.css`）  
 **项目目录**：`e:\AgentWorkSpace\Antigravity\explore\agy-pure-theme`  
-**技术路线**：路线 A —— 零联网、零内部 RPC、纯 CSS 注入的极简外观修饰工具  
+**技术路线**：路线 A —— 标准 Antigravity 插件（`plugin.json` + 内置极简 `Sidecar`），零联网、零内部 RPC、零汉化、纯 CSS 注入  
 **参考基线**：
 - 安全与隔离架构参考：`references/obsidian-prism-pure`（`Groueey/obsidian-prism-pure`）
 - 液态玻璃视觉令牌与标题栏同步参考：`references/agy-beautify`（`hongyanmo/agy-beautify`）
@@ -50,9 +50,9 @@
 
 ## 4. 核心功能需求
 
-### F1. 隔离启动与无损还原（Launcher & Restore）
-1. **独立启动入口**：保留用户原本的 `Antigravity` 桌面/开始菜单快捷方式不动；提供独立启动命令与可选桌面专用快捷方式（例如 `Antigravity (Pure Theme).lnk`），仅在启动参数附加 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`。
-2. **即刻恢复原厂界面**：提供 `remove` 命令，连接当前调试端口立即移除注入的 `<style>` 节点和壁纸背景层；通过原版快捷方式启动 Antigravity 时，不开启调试端口，处于 100% 原生状态。
+### F1. 插件形态、隔离配置与无损还原（Plugin, Sidecar & Shortcut Backup）
+1. **标准 Antigravity 插件形态**：提供官方规范的 `plugin.json` 与 `sidecars/theme_daemon/sidecar.json`，部署到 `~/.gemini/config/plugins/agy-pure-theme/`，并在 `~/.gemini/config/config.json` 注册启用插件及 Sidecar；用户可直接在 Antigravity 插件栏开关本插件。
+2. **原生快捷方式一次性补全与无损备份**：安装脚本（`tools/install.mjs`）备份桌面及开始菜单现有 `Antigravity.lnk` 的原始参数至 `~/.gemini/config/agy-pure-theme/shortcut-backup.json`，并补齐 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`（不创建多余快捷方式）；卸载或还原命令可精准恢复原快捷方式、清除注入 DOM 并移除插件。
 
 ### F2. 极简本地回环 CDP 注入引擎（CDP Transport）
 1. **严格回环发现**：仅扫描本地标准路径下的 `DevToolsActivePort` 文件，端口校验 `1..65535`，仅请求 `http://127.0.0.1:<port>/json/list`。
@@ -91,22 +91,28 @@
 ```text
 agy-pure-theme/
 ├── PRD.md                      # 产品需求文档（本文档）
-├── README.md                   # 项目说明与快速上手指南
+├── README.md                   # 项目说明与配置指南
+├── LICENSE                     # MIT License
 ├── package.json                # 零依赖 Node.js ESM 配置（type: module）
-├── config.example.json         # 用户配置示例（主题、材质、壁纸、字体）
-├── custom.example.css          # 用户自定义样式覆盖示例
+├── plugin.json                 # Antigravity 官方插件清单
+├── assets/logo.svg             # 插件 1:1 矢量图标
+├── sidecars/
+│   └── theme_daemon/
+│       ├── sidecar.json        # Antigravity Sidecar 声明
+│       └── daemon.mjs          # 极简守护进程（监听配置/开关变化，仅用 127.0.0.1 CDP 注入与清理）
 ├── src/
-│   ├── config.mjs              # 配置加载、校验、CSS 安全清洗与路径解析
-│   ├── cdp-transport.mjs       # 严格 127.0.0.1 回环 CDP 发现与 WebSocket 通信
-│   ├── theme-css.mjs           # 4 套主题预设令牌、液态玻璃/实体材质与标题栏同步脚本生成
-│   ├── launcher.mjs            # 独立安全启动器与可选专用快捷方式创建/清理
-│   └── cli.mjs                 # 主入口（launch / inject / watch / remove / status）
+│   ├── config.mjs              # 用户配置读取、校验、CSS 安全清洗与本地壁纸 Data URI 编码
+│   ├── theme-css.mjs           # 4 套视觉预设（默认 liquid-light）、液态玻璃/实体材质与标题栏同步
+│   ├── cdp-transport.mjs       # 严格 127.0.0.1 回环 CDP 发现、窗口过滤与 WebSocket 会话
+│   └── installer.mjs           # 插件部署、config.json 增量配置与快捷方式备份/修改/还原
+├── tools/
+│   ├── install.mjs             # 一键安装 / 卸载 / 还原快捷方式 / 状态查询 CLI
+│   └── doctor.mjs              # 环境诊断与内存实测脚本
 ├── test/
-│   ├── theme-css.test.mjs      # CSS 生成、防注入清洗与哈希幂等单元测试
-│   └── security-gates.test.mjs # 硬锁安全门禁测试（零外网/零SQLite/零RPC/最小CDP）
+│   ├── config-and-theme.test.mjs # 配置校验、CSS 防注入与主题构建测试
+│   ├── cdp-and-installer.test.mjs# CDP 会话、集成注入与安装/备份还原测试
+│   └── security-gates.test.mjs # 硬锁安全门禁测试（零外网/零SQLite/零RPC/零汉化/最小CDP）
 └── references/                 # 本地参考源码目录（已在 .gitignore 中忽略）
-    ├── agy-beautify/
-    └── obsidian-prism-pure/
 ```
 
 ---
@@ -149,10 +155,8 @@ flowchart LR
 ### 8.1 合规风险透明说明
 即使本方案已做到**零汉化、零配额 RPC、零 SQLite、零联网、零磁盘篡改**，但因 Antigravity 目前未开放官方主界面 CSS 插件接口，仍需通过 `--remote-debugging-port=0` 注入 `<style>`。从条款字面严格解读，这仍属于未获官方明确背书的运行时样式注入；但相比同时轮询内部接口和改写运行时逻辑的插件，本方案已将风险面压缩至此类路线的最小状态。
 
-### 8.2 已确认与待确认事项
-- **已确认**：
-  - 首选默认主题预设：**`liquid-light`（琉璃浅色玻璃）**；
-  - 保留可选增强：**本地静态壁纸** 与 **本机字体 / `custom.css` 热重载** 均纳入 MVP。
-- **待最终确认（确认后即可开始编码）**：
-  1. **运行形态**：选择 **纯独立 CLI（随用随开、`--watch` 热监听，不往 `~/.gemini/config/plugins/` 写插件）**，还是像 `obsidian-prism-pure` 一样支持 **插件 Sidecar + 独立桌面快捷方式（点专用图标即自动美化，原版图标保持纯洁）**？
-  2. **平台优先级**：先以 **Windows 10/11** 为主并实机验证（架构兼容 macOS/Linux）。
+### 8.2 已锁定决策
+- **运行形态**：标准 **Antigravity 插件 + 内置极简 Sidecar**（直接在 Antigravity 内开关启用/停用，安装器一次性备份并补齐原生快捷方式调试参数），不保留多余外部常驻形态；
+- **默认主题预设**：**`liquid-light`（琉璃浅色玻璃）**；
+- **保留可选增强**：**本地静态壁纸** 与 **本机字体 / `custom.css` 热重载** 全部纳入 MVP；
+- **配置托管**：开发与测试完成后由 AI 助手代为完成本机插件部署、Sidecar 启用及快捷方式参数配置。

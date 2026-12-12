@@ -1,0 +1,8 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-pure-theme",
+  "displayName": "AGY Pure Theme",
+  "version": "1.0.0",
+  "description": "Minimal pure-appearance theme plugin for Google Antigravity: Liquid Light/Dark glass themes, titlebar sync, static local wallpapers, and custom fonts/CSS hot-reload.",
+  "logo": "assets/logo.svg"
+}
