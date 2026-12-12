@@ -1,37 +1,84 @@
 import {
   existsSync,
-  mkdirSync,
   readFileSync,
   realpathSync,
   unlinkSync,
   watch,
-  writeFileSync,
 } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  BINDING_NAME,
+  CURATED_MONO_FONTS,
+  CURATED_UI_FONTS,
+  DEFAULT_RAW_CONFIG,
+  deleteWallpaper,
+  getPresetCatalog,
   isPluginEnabledInHostConfig,
+  listWallpapers,
   loadCustomCss,
+  loadRawConfig,
   loadThemeConfigWithStatus,
+  patchRawConfig,
   resolvePaths,
   resolveWallpaperDataUri,
+  saveCustomCss,
+  saveRawConfig,
+  saveUploadedWallpaper,
+  writeJsonAtomic,
 } from '../../src/config.mjs';
 import {
   CdpClient,
-  discoverDebugPort,
-  fetchDebugTargets,
-  resolveDevToolsPortPaths,
+  discoverDevToolsPort,
+  fetchAttachablePages,
+  locateDevToolsPortFiles,
 } from '../../src/cdp-transport.mjs';
-import { buildApplyExpression, buildThemeBundle, REMOVE_EXPRESSION } from '../../src/theme-css.mjs';
+import {
+  buildApplyExpression,
+  buildThemeBundle,
+  REMOVE_EXPRESSION,
+} from '../../src/theme-css.mjs';
+import {
+  buildDrawerExpression,
+  buildDrawerStatePushExpression,
+  DRAWER_HOST_ID,
+} from '../../src/drawer-ui.mjs';
 
-const HASH_PROBE_EXPR = 'document.documentElement?.dataset?.agyPureThemeHash || ""';
+const MAX_BINDING_PAYLOAD_BYTES = 16 * 1024 * 1024;
 
-export function createLogger(stream = process.stdout, errStream = process.stderr) {
-  const fmt = (level, msg) => `[${new Date().toISOString()}] [agy-pure-theme] [${level}] ${msg}\n`;
+const ALLOWED_RPC_ACTIONS = Object.freeze(
+  new Set([
+    'getState',
+    'patchConfig',
+    'resetConfig',
+    'listWallpapers',
+    'uploadWallpaper',
+    'deleteWallpaper',
+    'saveCustomCss',
+  ]),
+);
+
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})) }))()`;
+
+export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
+  if (silent) {
+    return {
+      info() {},
+      warn() {},
+      error() {},
+    };
+  }
+  const line = (level, msg) => `[agy-pure-theme ${new Date().toISOString()}] [${level}] ${msg}\n`;
   return {
-    info(msg) { try { stream.write(fmt('INFO', msg)); } catch {} },
-    warn(msg) { try { errStream.write(fmt('WARN', msg)); } catch {} },
-    error(msg) { try { errStream.write(fmt('ERROR', msg)); } catch {} },
+    info(msg) {
+      try { out.write(line('INFO', msg)); } catch {}
+    },
+    warn(msg) {
+      try { err.write(line('WARN', msg)); } catch {}
+    },
+    error(msg) {
+      try { err.write(line('ERROR', msg)); } catch {}
+    },
   };
 }
 
@@ -48,52 +95,58 @@ function isPidAlive(pid) {
 export class ThemeDaemon {
   constructor({
     paths = resolvePaths(),
-    readPort = () => discoverDebugPort(resolveDevToolsPortPaths()),
-    listPages = fetchDebugTargets,
+    pluginInstallDir = paths.pluginInstallDir,
+    readPort = () => discoverDevToolsPort(locateDevToolsPortFiles()),
+    listPages = fetchAttachablePages,
     connectSession = wsUrl => CdpClient.connect(wsUrl),
     pollIntervalMs = 8000,
-    debounceMs = 30,
+    debounceMs = 40,
     logger = createLogger(),
+    silent = false,
     usePidLock = true,
   } = {}) {
     this.paths = paths;
+    this.pluginInstallDir = pluginInstallDir;
     this.readPort = readPort;
     this.listPages = listPages;
     this.connectSession = connectSession;
     this.pollIntervalMs = pollIntervalMs;
     this.debounceMs = debounceMs;
-    this.logger = logger;
+    this.logger = silent ? createLogger({ silent: true }) : logger;
     this.usePidLock = usePidLock;
 
-    this.sessions = new Map(); // pageId -> { session, wsUrl, newDocId, hash }
+    this.sessions = new Map(); // pageId -> entry
     this.watchers = [];
     this.pollTimer = null;
     this.debounceTimer = null;
     this.stopped = false;
     this.syncInFlight = null;
-    this.cachedBundle = null;
-    this.cachedApplyExpr = '';
+    this.resyncRequested = false;
+    this.pendingForcePageId = null;
+
     this.cachedSignature = '';
+    this.cachedBundle = null;
+    this.cachedConfig = null;
+    this.cachedApplyExpr = '';
     this.lastConfigErrorMsg = '';
     this.lastWallpaperErrorMsg = '';
     this.ownsPidLock = false;
   }
 
   acquirePidLock() {
-    if (!this.usePidLock || !this.paths.pidLockFile) return true;
+    if (!this.usePidLock || !this.paths.pidFile) return true;
     try {
-      if (existsSync(this.paths.pidLockFile)) {
-        const existing = JSON.parse(readFileSync(this.paths.pidLockFile, 'utf8'));
+      if (existsSync(this.paths.pidFile)) {
+        const existing = JSON.parse(readFileSync(this.paths.pidFile, 'utf8'));
         if (existing?.pid && existing.pid !== process.pid && isPidAlive(existing.pid)) {
-          this.logger.warn(`Existing theme_daemon detected (pid=${existing.pid}); taking over lock`);
+          this.logger.warn(`Existing theme_daemon detected (pid=${existing.pid}); replacing PID lock`);
         }
       }
-      mkdirSync(dirname(this.paths.pidLockFile), { recursive: true });
-      writeFileSync(
-        this.paths.pidLockFile,
-        JSON.stringify({ pid: process.pid, script: 'theme_daemon', startedAt: new Date().toISOString() }),
-        'utf8',
-      );
+      writeJsonAtomic(this.paths.pidFile, {
+        pid: process.pid,
+        startedAt: new Date().toISOString(),
+        script: fileURLToPath(import.meta.url),
+      });
       this.ownsPidLock = true;
       return true;
     } catch (err) {
@@ -103,25 +156,38 @@ export class ThemeDaemon {
   }
 
   releasePidLock() {
-    if (!this.ownsPidLock || !this.paths.pidLockFile) return;
+    if (!this.ownsPidLock || !this.paths.pidFile) return;
     this.ownsPidLock = false;
     try {
-      if (existsSync(this.paths.pidLockFile)) {
-        const existing = JSON.parse(readFileSync(this.paths.pidLockFile, 'utf8'));
+      if (existsSync(this.paths.pidFile)) {
+        const existing = JSON.parse(readFileSync(this.paths.pidFile, 'utf8'));
         if (existing?.pid === process.pid) {
-          unlinkSync(this.paths.pidLockFile);
+          unlinkSync(this.paths.pidFile);
         }
       }
     } catch {}
   }
 
+  buildDrawerState(configOverride = null, customCssOverride = null) {
+    const config = configOverride || loadThemeConfigWithStatus(this.paths).config;
+    const customCss = typeof customCssOverride === 'string' ? customCssOverride : loadCustomCss(this.paths);
+    return {
+      config,
+      presets: getPresetCatalog(),
+      wallpapers: listWallpapers(this.paths),
+      customCss,
+      uiFonts: CURATED_UI_FONTS,
+      monoFonts: CURATED_MONO_FONTS,
+    };
+  }
+
   buildCurrentBundle() {
-    const { config: cfg, parseError } = loadThemeConfigWithStatus(this.paths);
+    const { config, parseError } = loadThemeConfigWithStatus(this.paths);
     if (parseError) {
       const msg = parseError.message || String(parseError);
       if (msg !== this.lastConfigErrorMsg) {
         this.lastConfigErrorMsg = msg;
-        this.logger.error(`config.json parse error (falling back to defaults): ${msg}`);
+        this.logger.error(`config.json parse error (using safe defaults): ${msg}`);
       }
     } else {
       this.lastConfigErrorMsg = '';
@@ -129,56 +195,219 @@ export class ThemeDaemon {
 
     const customCss = loadCustomCss(this.paths);
     let wpErr = '';
-    const onWpError = reason => { wpErr = reason; };
+    const onWpError = reason => {
+      wpErr = reason;
+    };
 
-    let wallpaperLightUri = '';
-    let wallpaperDarkUri = '';
-    if (cfg.themeMode === 'system') {
-      wallpaperLightUri = resolveWallpaperDataUri(cfg, this.paths, false, { onError: onWpError });
-      wallpaperDarkUri = resolveWallpaperDataUri(cfg, this.paths, true, { onError: onWpError });
-    } else {
-      const isDark = cfg.themeMode === 'dark';
-      const uri = resolveWallpaperDataUri(cfg, this.paths, isDark, { onError: onWpError });
-      wallpaperLightUri = isDark ? '' : uri;
-      wallpaperDarkUri = isDark ? uri : '';
+    let lightWallpaperDataUri = '';
+    let darkWallpaperDataUri = '';
+    if (!config.paused && config.wallpaper !== 'none') {
+      lightWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, false, { onError: onWpError });
+      darkWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, true, { onError: onWpError });
     }
 
     if (wpErr) {
       if (wpErr !== this.lastWallpaperErrorMsg) {
         this.lastWallpaperErrorMsg = wpErr;
-        this.logger.warn(`Wallpaper load warning: ${wpErr}`);
+        this.logger.warn(`Wallpaper warning: ${wpErr}`);
       }
     } else {
       this.lastWallpaperErrorMsg = '';
     }
 
-    const sig = JSON.stringify({
-      cfg,
-      customCss,
-      lightLen: wallpaperLightUri.length,
-      darkLen: wallpaperDarkUri.length,
-      lightHead: wallpaperLightUri.slice(0, 64),
-      darkHead: wallpaperDarkUri.slice(0, 64),
+    const drawerState = this.buildDrawerState(config, customCss);
+    const drawerStateSig = JSON.stringify({
+      config: drawerState.config,
+      wallpapers: drawerState.wallpapers,
+      customCss: drawerState.customCss,
     });
 
-    if (sig === this.cachedSignature && this.cachedBundle) {
-      return { bundle: this.cachedBundle, applyExpr: this.cachedApplyExpr, changed: false };
+    const bundleSig = JSON.stringify({
+      config,
+      customCss,
+      wallpapers: drawerState.wallpapers,
+      lightLen: lightWallpaperDataUri.length,
+      darkLen: darkWallpaperDataUri.length,
+      lightTail: lightWallpaperDataUri.slice(-32),
+      darkTail: darkWallpaperDataUri.slice(-32),
+    });
+
+    if (bundleSig === this.cachedSignature && this.cachedBundle) {
+      return {
+        config,
+        bundle: this.cachedBundle,
+        applyExpr: this.cachedApplyExpr,
+        drawerState,
+        drawerStateSig,
+        changed: false,
+      };
     }
 
-    const bundle = buildThemeBundle(cfg, {
+    const bundle = buildThemeBundle(config, {
       customCss,
-      wallpaperLightUri,
-      wallpaperDarkUri,
+      lightWallpaperDataUri,
+      darkWallpaperDataUri,
     });
     const applyExpr = buildApplyExpression(bundle);
     const changed = Boolean(this.cachedSignature);
-    this.cachedSignature = sig;
+
+    this.cachedSignature = bundleSig;
+    this.cachedConfig = config;
     this.cachedBundle = bundle;
     this.cachedApplyExpr = applyExpr;
+
     if (changed) {
-      this.logger.info(`Theme config hot-reloaded (preset=${cfg.preset}, mode=${cfg.themeMode}, hash=${bundle.hash})`);
+      this.logger.info(
+        `Theme updated (preset=${config.preset}, mode=${config.themeMode}, surface=${config.surface}, paused=${config.paused}, hash=${bundle.hash})`,
+      );
     }
-    return { bundle, applyExpr, changed };
+
+    return {
+      config,
+      bundle,
+      applyExpr,
+      drawerState,
+      drawerStateSig,
+      changed,
+    };
+  }
+
+  isTrustedExecutionContext(entry, executionContextId) {
+    if (!Number.isInteger(executionContextId)) return false;
+    const ctx = entry.contexts.get(executionContextId);
+    if (entry.mainFrameId) {
+      return Boolean(ctx && ctx.isDefault && ctx.frameId === entry.mainFrameId);
+    }
+    if (entry.contexts.size > 0) {
+      return Boolean(ctx && ctx.isDefault);
+    }
+    return false;
+  }
+
+  async executeRpcAction(action, payload) {
+    if (!ALLOWED_RPC_ACTIONS.has(action)) {
+      return { ok: false, error: `Action not allowed: ${action}` };
+    }
+
+    if (action === 'getState') {
+      return { ok: true, state: this.buildDrawerState() };
+    }
+
+    if (action === 'patchConfig') {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        return { ok: false, error: 'patchConfig payload must be an object' };
+      }
+      const nextRaw = patchRawConfig(loadRawConfig(this.paths), payload);
+      saveRawConfig(this.paths, nextRaw);
+      await this.syncOnce();
+      return { ok: true, state: this.buildDrawerState() };
+    }
+
+    if (action === 'resetConfig') {
+      saveRawConfig(this.paths, { ...DEFAULT_RAW_CONFIG });
+      await this.syncOnce();
+      return { ok: true, state: this.buildDrawerState() };
+    }
+
+    if (action === 'listWallpapers') {
+      const wallpapers = listWallpapers(this.paths);
+      return { ok: true, wallpapers, state: this.buildDrawerState() };
+    }
+
+    if (action === 'uploadWallpaper') {
+      const dataUri = typeof payload?.dataUri === 'string'
+        ? payload.dataUri
+        : typeof payload?.dataUrl === 'string'
+          ? payload.dataUrl
+          : '';
+      if (!dataUri || Buffer.byteLength(dataUri, 'utf8') > MAX_BINDING_PAYLOAD_BYTES) {
+        return { ok: false, error: 'Wallpaper payload missing or exceeds 16 MiB limit' };
+      }
+      const filename = payload?.filename || payload?.name || 'wallpaper';
+      const saved = saveUploadedWallpaper(this.paths, { filename, dataUri });
+      const nextRaw = patchRawConfig(loadRawConfig(this.paths), {
+        wallpaper: 'custom',
+        wallpaperPath: saved.filename,
+      });
+      saveRawConfig(this.paths, nextRaw);
+      await this.syncOnce();
+      return { ok: true, filename: saved.filename, state: this.buildDrawerState() };
+    }
+
+    if (action === 'deleteWallpaper') {
+      const filename = typeof payload?.filename === 'string'
+        ? payload.filename
+        : typeof payload?.name === 'string'
+          ? payload.name
+          : '';
+      const result = deleteWallpaper(this.paths, filename);
+      const currentRaw = loadRawConfig(this.paths);
+      const currentWp = String(currentRaw.wallpaperPath || '');
+      const sameFile =
+        process.platform === 'win32'
+          ? currentWp.toLowerCase() === filename.toLowerCase()
+          : currentWp === filename;
+      if (result.deleted && sameFile) {
+        const nextRaw = patchRawConfig(currentRaw, { wallpaper: 'none', wallpaperPath: '' });
+        saveRawConfig(this.paths, nextRaw);
+      }
+      await this.syncOnce();
+      return { ok: true, deleted: result.deleted, state: this.buildDrawerState() };
+    }
+
+    if (action === 'saveCustomCss') {
+      const rawCss = typeof payload?.css === 'string' ? payload.css : '';
+      const saved = saveCustomCss(this.paths, rawCss);
+      await this.syncOnce();
+      return { ok: true, bytes: saved.bytes, state: this.buildDrawerState() };
+    }
+
+    return { ok: false, error: `Unhandled action: ${action}` };
+  }
+
+  async handleBindingCalled(entry, params) {
+    if (!params || params.name !== BINDING_NAME) return;
+
+    if (!this.isTrustedExecutionContext(entry, params.executionContextId)) {
+      this.logger.warn(
+        `Rejected ${BINDING_NAME} call from untrusted executionContextId=${params.executionContextId}`,
+      );
+      return;
+    }
+
+    const rawPayload = params.payload;
+    if (
+      typeof rawPayload !== 'string'
+      || Buffer.byteLength(rawPayload, 'utf8') > MAX_BINDING_PAYLOAD_BYTES
+    ) {
+      this.logger.warn(`Rejected oversized or invalid ${BINDING_NAME} payload`);
+      return;
+    }
+
+    let request;
+    try {
+      request = JSON.parse(rawPayload);
+    } catch {
+      this.logger.warn(`Rejected malformed JSON in ${BINDING_NAME}`);
+      return;
+    }
+
+    const id = typeof request?.id === 'string' && request.id.length <= 128 ? request.id : '';
+    const action = typeof request?.action === 'string' ? request.action : '';
+    const payload = request?.payload;
+
+    let response;
+    try {
+      response = await this.executeRpcAction(action, payload);
+    } catch (err) {
+      response = { ok: false, error: err?.message || String(err) };
+      this.logger.warn(`RPC action "${action}" failed: ${response.error}`);
+    }
+
+    if (id && !entry.session.closed) {
+      const resolveExpr = `window.__agyPureThemeResolve?.(${JSON.stringify(id)}, ${JSON.stringify(response)})`;
+      await entry.session.evaluate(resolveExpr).catch(() => {});
+    }
   }
 
   async ensureEntry(page) {
@@ -190,15 +419,74 @@ export class ThemeDaemon {
       existing.session.close();
       this.sessions.delete(page.id);
     }
-    const session = await this.connectSession(page.webSocketDebuggerUrl);
-    await session.send('Page.enable').catch(() => {});
-    const entry = { session, wsUrl: page.webSocketDebuggerUrl, newDocId: null, hash: '' };
 
-    const handleNavigation = () => {
+    const session = await this.connectSession(page.webSocketDebuggerUrl);
+    const entry = {
+      pageId: page.id,
+      session,
+      wsUrl: page.webSocketDebuggerUrl,
+      mainFrameId: null,
+      contexts: new Map(),
+      newDocId: null,
+      hash: '',
+      drawerMounted: false,
+      drawerStateSig: '',
+    };
+
+    const register = (eventName, fn) => {
+      if (typeof session.on === 'function') session.on(eventName, fn);
+      else if (typeof session.onEvent === 'function') session.onEvent(eventName, fn);
+    };
+
+    // Register context & binding listeners BEFORE Runtime.enable so initial contexts are captured
+    register('Runtime.executionContextCreated', params => {
+      const ctx = params?.context;
+      if (ctx && Number.isInteger(ctx.id)) {
+        const aux = ctx.auxData || {};
+        entry.contexts.set(ctx.id, {
+          frameId: typeof aux.frameId === 'string' ? aux.frameId : null,
+          isDefault: aux.isDefault === true,
+        });
+      }
+    });
+
+    register('Runtime.executionContextDestroyed', params => {
+      if (Number.isInteger(params?.executionContextId)) {
+        entry.contexts.delete(params.executionContextId);
+      }
+    });
+
+    register('Runtime.executionContextsCleared', () => {
+      entry.contexts.clear();
+      entry.drawerMounted = false;
+    });
+
+    register('Runtime.bindingCalled', params => {
+      void this.handleBindingCalled(entry, params);
+    });
+
+    register('Page.frameNavigated', params => {
+      const frame = params?.frame;
+      if (frame && !frame.parentId && typeof frame.id === 'string') {
+        entry.mainFrameId = frame.id;
+        entry.drawerMounted = false;
+        if (!this.stopped) this.scheduleSync(page.id);
+      }
+    });
+
+    const onDomLifecycle = () => {
       if (!this.stopped) this.scheduleSync(page.id);
     };
-    session.onEvent?.('Page.domContentEventFired', handleNavigation);
-    session.onEvent?.('Page.loadEventFired', handleNavigation);
+    register('Page.domContentEventFired', onDomLifecycle);
+    register('Page.loadEventFired', onDomLifecycle);
+
+    await session.send('Page.enable').catch(() => {});
+    const frameTree = await session.send('Page.getFrameTree').catch(() => null);
+    if (frameTree?.frameTree?.frame?.id) {
+      entry.mainFrameId = frameTree.frameTree.frame.id;
+    }
+    await session.send('Runtime.enable').catch(() => {});
+    await session.send('Runtime.addBinding', { name: BINDING_NAME }).catch(() => {});
 
     this.sessions.set(page.id, entry);
     this.logger.info(`Attached CDP target ${page.id} (${page.title || page.url})`);
@@ -210,107 +498,169 @@ export class ThemeDaemon {
     const count = this.sessions.size;
     const tasks = [];
     for (const [id, entry] of this.sessions.entries()) {
-      tasks.push((async () => {
-        try {
-          if (entry.newDocId) {
-            await entry.session.send('Page.removeScriptToEvaluateOnNewDocument', {
-              identifier: entry.newDocId,
-            }).catch(() => {});
-            entry.newDocId = null;
+      tasks.push(
+        (async () => {
+          try {
+            if (entry.newDocId) {
+              await entry.session
+                .send('Page.removeScriptToEvaluateOnNewDocument', {
+                  identifier: entry.newDocId,
+                })
+                .catch(() => {});
+              entry.newDocId = null;
+            }
+            await entry.session.evaluate(REMOVE_EXPRESSION).catch(() => {});
+            entry.hash = '';
+            entry.drawerMounted = false;
+          } finally {
+            entry.session.close();
+            this.sessions.delete(id);
           }
-          await entry.session.evaluate(REMOVE_EXPRESSION).catch(() => {});
-          entry.hash = '';
-        } finally {
-          entry.session.close();
-          this.sessions.delete(id);
-        }
-      })());
+        })(),
+      );
     }
     await Promise.allSettled(tasks);
-    this.logger.info(`Cleaned injected DOM across ${count} target(s)`);
+    this.logger.info(`Removed injected theme & drawer from ${count} target(s)`);
+  }
+
+  async _runSyncOnce({ forcePageId = null } = {}) {
+    if (!isPluginEnabledInHostConfig(this.paths.hostConfigFile, this.pluginInstallDir)) {
+      if (this.sessions.size > 0) {
+        this.logger.info('Plugin disabled or uninstalled in host config; cleaning up targets');
+        await this.removeFromAll();
+      }
+      return { ok: true, enabled: false, attached: 0, injected: 0 };
+    }
+
+    const { port } = this.readPort();
+    if (!port) return { ok: true, enabled: true, port: 0, attached: 0, injected: 0 };
+
+    const pages = await this.listPages(port).catch(() => []);
+    const activeIds = new Set(pages.map(p => p.id));
+    for (const [id, entry] of this.sessions.entries()) {
+      if (!activeIds.has(id) || entry.session.closed) {
+        entry.session.close();
+        this.sessions.delete(id);
+        this.logger.info(`Detached stale CDP target ${id}`);
+      }
+    }
+
+    if (!pages.length) return { ok: true, enabled: true, port, attached: 0, injected: 0 };
+
+    const { bundle, applyExpr, drawerState, drawerStateSig } = this.buildCurrentBundle();
+    let drawerExprCache = '';
+    const getDrawerExpr = () => {
+      if (!drawerExprCache) {
+        drawerExprCache = buildDrawerExpression({
+          bindingName: BINDING_NAME,
+          initialState: drawerState,
+        });
+      }
+      return drawerExprCache;
+    };
+
+    let attachedCount = 0;
+    let injectedCount = 0;
+
+    for (const page of pages) {
+      try {
+        const { entry, isNew } = await this.ensureEntry(page);
+        const hashChanged = entry.hash !== bundle.hash;
+        const drawerStateChanged = entry.drawerStateSig !== drawerStateSig;
+        let needsThemeApply = isNew || hashChanged || forcePageId === page.id;
+        let needsDrawerMount = isNew || !entry.drawerMounted;
+
+        if (hashChanged || isNew) {
+          if (entry.newDocId) {
+            await entry.session
+              .send('Page.removeScriptToEvaluateOnNewDocument', {
+                identifier: entry.newDocId,
+              })
+              .catch(() => {});
+            entry.newDocId = null;
+          }
+          const combinedNewDoc = `${applyExpr};\n${getDrawerExpr()}`;
+          const added = await entry.session
+            .send('Page.addScriptToEvaluateOnNewDocument', {
+              source: combinedNewDoc,
+            })
+            .catch(() => null);
+          if (added?.identifier) entry.newDocId = added.identifier;
+          entry.hash = bundle.hash;
+        } else if (!needsThemeApply) {
+          // Tiny probe on routine polls; never resend large CSS/wallpaper bundles when hash matches
+          const probe = await entry.session.evaluate(STATE_PROBE_EXPR);
+          const domHash = typeof probe === 'string' ? probe : String(probe?.hash || '');
+          const hasDrawer = typeof probe === 'string' ? true : Boolean(probe?.drawer);
+          if (domHash !== bundle.hash) needsThemeApply = true;
+          if (!hasDrawer) needsDrawerMount = true;
+        }
+
+        if (needsThemeApply) {
+          await entry.session.evaluate(applyExpr);
+          injectedCount += 1;
+        }
+
+        if (needsDrawerMount) {
+          await entry.session.evaluate(getDrawerExpr());
+          entry.drawerMounted = true;
+          entry.drawerStateSig = drawerStateSig;
+        } else if (drawerStateChanged || needsThemeApply) {
+          await entry.session.evaluate(buildDrawerStatePushExpression(drawerState));
+          entry.drawerStateSig = drawerStateSig;
+        }
+
+        attachedCount += 1;
+      } catch (err) {
+        this.logger.warn(`Failed syncing target ${page.id}: ${err?.message || err}`);
+        const stale = this.sessions.get(page.id);
+        if (stale) {
+          stale.session.close();
+          this.sessions.delete(page.id);
+        }
+      }
+    }
+
+    return {
+      ok: true,
+      enabled: true,
+      port,
+      attached: attachedCount,
+      injected: injectedCount,
+      hash: bundle.hash,
+    };
   }
 
   async syncOnce({ forcePageId = null } = {}) {
     if (this.stopped) return { ok: false, reason: 'stopped' };
-    if (this.syncInFlight) return this.syncInFlight;
+
+    if (this.syncInFlight) {
+      this.resyncRequested = true;
+      if (forcePageId) this.pendingForcePageId = forcePageId;
+      await this.syncInFlight;
+      if (this.stopped) return { ok: false, reason: 'stopped' };
+      const nextForce = this.pendingForcePageId;
+      this.pendingForcePageId = null;
+      this.resyncRequested = false;
+      return this.syncOnce({ forcePageId: nextForce });
+    }
 
     this.syncInFlight = (async () => {
       try {
-        if (!isPluginEnabledInHostConfig(this.paths.hostConfigFile, this.paths.pluginInstallDir)) {
-          if (this.sessions.size > 0) {
-            this.logger.info('Plugin/Sidecar disabled or uninstalled in host config; cleaning up');
-            await this.removeFromAll();
-          }
-          return { ok: true, enabled: false, attached: 0 };
-        }
-
-        const { port } = this.readPort();
-        if (!port) return { ok: true, enabled: true, port: 0, attached: 0 };
-
-        const pages = await this.listPages(port).catch(() => []);
-        const activeIds = new Set(pages.map(p => p.id));
-        for (const [id, entry] of this.sessions.entries()) {
-          if (!activeIds.has(id) || entry.session.closed) {
-            entry.session.close();
-            this.sessions.delete(id);
-            this.logger.info(`Detached closed/stale CDP target ${id}`);
-          }
-        }
-
-        if (!pages.length) return { ok: true, enabled: true, port, attached: 0 };
-
-        const { bundle, applyExpr } = this.buildCurrentBundle();
-        let attachedCount = 0;
-        let injectedCount = 0;
-
-        for (const page of pages) {
-          try {
-            const { entry, isNew } = await this.ensureEntry(page);
-            const hashChanged = entry.hash !== bundle.hash;
-            let needsEvaluate = isNew || hashChanged || forcePageId === page.id;
-
-            if (hashChanged) {
-              if (entry.newDocId) {
-                await entry.session.send('Page.removeScriptToEvaluateOnNewDocument', {
-                  identifier: entry.newDocId,
-                }).catch(() => {});
-                entry.newDocId = null;
-              }
-              const added = await entry.session.send('Page.addScriptToEvaluateOnNewDocument', {
-                source: applyExpr,
-              }).catch(() => null);
-              if (added?.identifier) entry.newDocId = added.identifier;
-              entry.hash = bundle.hash;
-            } else if (!needsEvaluate) {
-              // Lightweight hash probe: never resend full CSS/wallpaper string when DOM matches
-              const domHash = await entry.session.evaluate(HASH_PROBE_EXPR);
-              if (domHash !== bundle.hash) {
-                needsEvaluate = true;
-              }
-            }
-
-            if (needsEvaluate) {
-              await entry.session.evaluate(applyExpr);
-              injectedCount += 1;
-            }
-            attachedCount += 1;
-          } catch (err) {
-            this.logger.warn(`Failed syncing target ${page.id}: ${err?.message || err}`);
-            const stale = this.sessions.get(page.id);
-            if (stale) {
-              stale.session.close();
-              this.sessions.delete(page.id);
-            }
-          }
-        }
-
-        return { ok: true, enabled: true, port, attached: attachedCount, injected: injectedCount, hash: bundle.hash };
+        return await this._runSyncOnce({ forcePageId });
       } finally {
         this.syncInFlight = null;
       }
     })();
 
-    return this.syncInFlight;
+    const result = await this.syncInFlight;
+    if (!this.stopped && this.resyncRequested) {
+      const nextForce = this.pendingForcePageId;
+      this.pendingForcePageId = null;
+      this.resyncRequested = false;
+      return this.syncOnce({ forcePageId: nextForce });
+    }
+    return result;
   }
 
   scheduleSync(forcePageId = null) {
@@ -322,23 +672,23 @@ export class ThemeDaemon {
   }
 
   startWatchers() {
-    const watchTarget = dir => {
-      if (!existsSync(dir)) return;
+    const watchDir = dir => {
+      if (!dir || !existsSync(dir)) return;
       try {
-        const w = watch(dir, { persistent: false }, () => this.scheduleSync());
-        w.on('error', () => {});
-        this.watchers.push(w);
+        const watcher = watch(dir, { persistent: false }, () => this.scheduleSync());
+        watcher.on('error', () => {});
+        this.watchers.push(watcher);
       } catch {}
     };
-    watchTarget(this.paths.userThemeDir);
-    watchTarget(this.paths.wallpapersDir);
-    watchTarget(this.paths.geminiConfigDir);
+    watchDir(this.paths.userThemeDir);
+    watchDir(this.paths.wallpapersDir);
+    watchDir(this.paths.geminiConfigDir);
   }
 
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v2.0 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();
@@ -351,8 +701,8 @@ export class ThemeDaemon {
     this.stopped = true;
     clearTimeout(this.debounceTimer);
     clearInterval(this.pollTimer);
-    for (const w of this.watchers) {
-      try { w.close(); } catch {}
+    for (const watcher of this.watchers) {
+      try { watcher.close(); } catch {}
     }
     this.watchers = [];
     if (cleanupDom) {
@@ -368,13 +718,16 @@ export class ThemeDaemon {
 
 export function isMainEntry(argv1 = process.argv[1], metaUrl = import.meta.url) {
   if (!argv1) return false;
-  try {
-    const a = realpathSync(resolve(argv1));
-    const b = realpathSync(fileURLToPath(metaUrl));
-    return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
-  } catch {
-    return false;
-  }
+  const normalizePath = p => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return resolve(p);
+    }
+  };
+  const a = normalizePath(resolve(argv1));
+  const b = normalizePath(fileURLToPath(metaUrl));
+  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 if (isMainEntry()) {

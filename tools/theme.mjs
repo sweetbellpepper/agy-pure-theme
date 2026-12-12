@@ -1,161 +1,228 @@
-import { copyFileSync, existsSync, mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
+import { basename, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  CURATED_MONO_FONTS,
+  CURATED_UI_FONTS,
+  DEFAULT_RAW_CONFIG,
+  getPresetCatalog,
+  listWallpapers,
+  loadRawConfig,
+  MAX_WALLPAPER_BYTES,
   normalizeThemeConfig,
-  PRESET_OVERRIDE_KEYS,
-  PRESETS,
-  readJsonSafe,
+  patchRawConfig,
+  PRESET_ORDER,
+  resolveConfinedWallpaperPath,
   resolvePaths,
+  resolvePresetId,
   sanitizeFontFamily,
+  saveRawConfig,
 } from '../src/config.mjs';
 
-function writeJsonAtomic(filePath, data) {
-  mkdirSync(dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-  renameSync(tmpPath, filePath);
-}
+const VALID_MODES = new Set(['light', 'dark', 'system']);
+const VALID_SURFACES = new Set(['ceramic', 'mist', 'glass']);
+const VALID_WP_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 export function parseThemeCliArgs(argv = process.argv.slice(2)) {
-  const opts = { show: false, resetOverrides: false };
+  const opts = {};
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--show') opts.show = true;
-    else if (a === '--reset') opts.resetOverrides = true;
-    else if (a === '--preset' && argv[i + 1] !== undefined) opts.preset = argv[++i];
-    else if (a === '--mode' && argv[i + 1] !== undefined) opts.themeMode = argv[++i];
-    else if (a === '--material' && argv[i + 1] !== undefined) opts.material = argv[++i];
-    else if (a === '--wallpaper' && argv[i + 1] !== undefined) opts.wallpaper = argv[++i];
-    else if (a === '--ui-font' && argv[i + 1] !== undefined) opts.uiFont = argv[++i];
-    else if (a === '--mono-font' && argv[i + 1] !== undefined) opts.monoFont = argv[++i];
-    else if (a === '--help' || a === '-h') opts.help = true;
+    const arg = argv[i];
+    if (arg === '--show') opts.show = true;
+    else if (arg === '--list') opts.list = true;
+    else if (arg === '--reset') opts.reset = true;
+    else if (arg === '--pause') opts.paused = true;
+    else if (arg === '--resume') opts.paused = false;
+    else if (arg === '--help' || arg === '-h') opts.help = true;
+    else if (arg === '--preset' && argv[i + 1] !== undefined) opts.preset = argv[++i];
+    else if (arg === '--mode' && argv[i + 1] !== undefined) opts.themeMode = argv[++i];
+    else if (arg === '--surface' && argv[i + 1] !== undefined) opts.surface = argv[++i];
+    else if (arg === '--material' && argv[i + 1] !== undefined) opts.material = argv[++i];
+    else if (arg === '--wallpaper' && argv[i + 1] !== undefined) opts.wallpaper = argv[++i];
+    else if (arg === '--ui-font' && argv[i + 1] !== undefined) opts.uiFont = argv[++i];
+    else if (arg === '--mono-font' && argv[i + 1] !== undefined) opts.monoFont = argv[++i];
+    else if (arg === '--blur' && argv[i + 1] !== undefined) opts.glassBlur = argv[++i];
+    else if (arg === '--radius' && argv[i + 1] !== undefined) opts.cornerRadius = argv[++i];
+    else if (arg.startsWith('--')) {
+      throw new Error(`Unknown or incomplete option: ${arg}`);
+    }
   }
   return opts;
 }
 
-export function applyThemeCliUpdate(opts, paths = resolvePaths()) {
-  const existing = readJsonSafe(paths.userConfigFile, {});
-  const next = existing && typeof existing === 'object' ? { ...existing } : {};
+function parseBoundedNumber(raw, min, max, flagName) {
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < min || num > max) {
+    throw new Error(`Invalid ${flagName} "${raw}". Expected number between ${min} and ${max}`);
+  }
+  return num;
+}
 
-  if (opts.resetOverrides) {
-    for (const k of PRESET_OVERRIDE_KEYS) delete next[k];
-    delete next.uiFont;
-    delete next.monoFont;
-    delete next.overrides;
+function resolveWallpaperOption(rawVal, paths) {
+  const val = String(rawVal || '').trim();
+  if (val === 'none') return { wallpaper: 'none' };
+  if (val === 'ambient' || val === 'builtin') return { wallpaper: 'ambient' };
+
+  const ext = extname(val).toLowerCase();
+  if (!VALID_WP_EXTS.has(ext)) {
+    throw new Error(
+      `Unsupported --wallpaper "${val}". Use none, ambient, or a .png/.jpg/.jpeg/.webp filename/path`,
+    );
   }
 
+  mkdirSync(paths.wallpapersDir, { recursive: true });
+  const existingInside = resolveConfinedWallpaperPath(paths.wallpapersDir, val);
+  if (existingInside) {
+    return { wallpaper: 'custom', wallpaperPath: basename(existingInside) };
+  }
+
+  const absSource = resolve(val);
+  if (!existsSync(absSource)) {
+    throw new Error(`Wallpaper file not found: ${absSource}`);
+  }
+  const stat = lstatSync(absSource);
+  if (!stat.isFile() || stat.isSymbolicLink()) {
+    throw new Error(`Wallpaper must be a regular non-symlink file: ${absSource}`);
+  }
+  if (stat.size <= 0 || stat.size > MAX_WALLPAPER_BYTES) {
+    throw new Error(`Wallpaper size exceeds limit (${MAX_WALLPAPER_BYTES} bytes): ${absSource}`);
+  }
+
+  const cleanName = basename(absSource)
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^[.-]+/, '') || `wallpaper${ext}`;
+  const dest = resolve(paths.wallpapersDir, cleanName);
+  if (absSource.toLowerCase() !== dest.toLowerCase()) {
+    copyFileSync(absSource, dest);
+  }
+  return { wallpaper: 'custom', wallpaperPath: cleanName };
+}
+
+export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
+  let baseRaw = opts.reset ? { ...DEFAULT_RAW_CONFIG } : loadRawConfig(paths);
+  const patch = {};
+
   if (opts.preset !== undefined) {
-    if (!PRESETS[opts.preset]) {
-      throw new Error(`Unknown preset "${opts.preset}". Available: ${Object.keys(PRESETS).join(', ')}`);
+    const resolved = resolvePresetId(opts.preset);
+    if (!resolved) {
+      throw new Error(`Unknown preset "${opts.preset}". Available: ${PRESET_ORDER.join(', ')}`);
     }
-    next.preset = opts.preset;
-    // Clear stale visual overrides so preset switch takes effect cleanly
-    for (const k of PRESET_OVERRIDE_KEYS) delete next[k];
-    if (!next.uiFont) delete next.uiFont;
-    if (!next.monoFont) delete next.monoFont;
-    delete next.overrides;
-  } else if (!next.preset || !PRESETS[next.preset]) {
-    next.preset = 'liquid-light';
+    patch.preset = resolved;
   }
 
   if (opts.themeMode !== undefined) {
-    if (!['light', 'dark', 'system'].includes(opts.themeMode)) {
+    if (!VALID_MODES.has(opts.themeMode)) {
       throw new Error(`Invalid --mode "${opts.themeMode}". Allowed: light, dark, system`);
     }
-    next.themeMode = opts.themeMode;
+    patch.themeMode = opts.themeMode;
   }
 
-  if (opts.material !== undefined) {
-    if (!['liquid', 'frosted', 'solid'].includes(opts.material)) {
-      throw new Error(`Invalid --material "${opts.material}". Allowed: liquid, frosted, solid`);
+  if (opts.surface !== undefined) {
+    if (!VALID_SURFACES.has(opts.surface)) {
+      throw new Error(`Invalid --surface "${opts.surface}". Allowed: ceramic, mist, glass`);
     }
-    next.material = opts.material;
+    patch.surface = opts.surface;
+  } else if (opts.material !== undefined) {
+    patch.material = opts.material;
+  }
+
+  if (opts.glassBlur !== undefined) {
+    patch.glassBlur = parseBoundedNumber(opts.glassBlur, 0, 28, '--blur');
+  }
+
+  if (opts.cornerRadius !== undefined) {
+    patch.cornerRadius = parseBoundedNumber(opts.cornerRadius, 6, 20, '--radius');
   }
 
   if (opts.wallpaper !== undefined) {
-    const val = String(opts.wallpaper).trim();
-    if (val === 'builtin' || val === 'none') {
-      next.wallpaper = val;
-      delete next.wallpaperPath;
-    } else {
-      const ext = extname(val).toLowerCase();
-      if (!['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
-        throw new Error(`Unsupported wallpaper "${val}". Use builtin, none, or a .png/.jpg/.jpeg/.webp file`);
-      }
-      mkdirSync(paths.wallpapersDir, { recursive: true });
-      const baseDir = resolve(paths.wallpapersDir);
-      const insideCandidate = resolve(baseDir, val);
-      const rel = relative(
-        process.platform === 'win32' ? baseDir.toLowerCase() : baseDir,
-        process.platform === 'win32' ? insideCandidate.toLowerCase() : insideCandidate,
-      );
-      let fileName = basename(val);
-      if (rel && !rel.startsWith('..') && !isAbsolute(rel) && existsSync(insideCandidate)) {
-        fileName = val;
-      } else {
-        const absSource = resolve(val);
-        if (!existsSync(absSource)) {
-          throw new Error(`Wallpaper file not found: ${absSource}`);
-        }
-        const dest = resolve(paths.wallpapersDir, fileName);
-        if (absSource !== dest) copyFileSync(absSource, dest);
-      }
-      next.wallpaper = 'custom';
-      next.wallpaperPath = fileName;
-    }
+    Object.assign(patch, resolveWallpaperOption(opts.wallpaper, paths));
   }
 
   if (opts.uiFont !== undefined) {
-    const cleaned = opts.uiFont === 'none' ? '' : sanitizeFontFamily(opts.uiFont);
-    if (cleaned) next.uiFont = cleaned;
-    else delete next.uiFont;
+    patch.uiFont = opts.uiFont === 'none' ? '' : sanitizeFontFamily(opts.uiFont);
   }
 
   if (opts.monoFont !== undefined) {
-    const cleaned = opts.monoFont === 'none' ? '' : sanitizeFontFamily(opts.monoFont);
-    if (cleaned) next.monoFont = cleaned;
-    else delete next.monoFont;
+    patch.monoFont = opts.monoFont === 'none' ? '' : sanitizeFontFamily(opts.monoFont);
   }
 
-  writeJsonAtomic(paths.userConfigFile, next);
+  if (typeof opts.paused === 'boolean') {
+    patch.paused = opts.paused;
+  }
+
+  const nextRaw = Object.keys(patch).length > 0 ? patchRawConfig(baseRaw, patch) : baseRaw;
+  saveRawConfig(paths, nextRaw);
+
   return {
     configFile: paths.userConfigFile,
-    overrides: next,
-    effective: normalizeThemeConfig(next),
+    overrides: nextRaw,
+    effective: normalizeThemeConfig(nextRaw),
   };
+}
+
+function printUsage() {
+  console.log(
+    [
+      'AGY Pure Theme v2.0 CLI',
+      'Usage:',
+      '  npm run theme -- --show',
+      '  npm run theme -- --list',
+      `  npm run theme -- --preset <${PRESET_ORDER.join('|')}>`,
+      '  npm run theme -- --mode <light|dark|system>',
+      '  npm run theme -- --surface <ceramic|mist|glass>',
+      '  npm run theme -- --blur <0-28> --radius <6-20>',
+      '  npm run theme -- --wallpaper <none|ambient|filename-or-path>',
+      '  npm run theme -- --ui-font <font-name|none> --mono-font <font-name|none>',
+      '  npm run theme -- --pause | --resume',
+      '  npm run theme -- --reset',
+    ].join('\n'),
+  );
 }
 
 function main() {
   const opts = parseThemeCliArgs();
-  if (opts.help) {
-    console.log([
-      'AGY Pure Theme Config CLI',
-      'Usage:',
-      '  npm run theme -- --show',
-      '  npm run theme -- --preset <liquid-light|liquid-dark|obsidian-minimal|porcelain-minimal>',
-      '  npm run theme -- --mode <light|dark|system>',
-      '  npm run theme -- --material <liquid|frosted|solid>',
-      '  npm run theme -- --wallpaper <builtin|none|path-to-image>',
-      '  npm run theme -- --ui-font <font-name|none> --mono-font <font-name|none>',
-      '  npm run theme -- --reset',
-    ].join('\n'));
+  if (opts.help || Object.keys(opts).length === 0) {
+    printUsage();
     return;
   }
 
   const paths = resolvePaths();
-  if (opts.show && Object.keys(opts).length === 1) {
-    const overrides = readJsonSafe(paths.userConfigFile, { preset: 'liquid-light' });
-    console.log(JSON.stringify({
-      configFile: paths.userConfigFile,
-      overrides,
-      effective: normalizeThemeConfig(overrides),
-    }, null, 2));
+
+  if (opts.list) {
+    console.log(
+      JSON.stringify(
+        {
+          presets: getPresetCatalog(),
+          uiFonts: CURATED_UI_FONTS,
+          monoFonts: CURATED_MONO_FONTS,
+          wallpapers: listWallpapers(paths),
+        },
+        null,
+        2,
+      ),
+    );
     return;
   }
 
-  const res = applyThemeCliUpdate(opts, paths);
-  console.log(JSON.stringify(res, null, 2));
+  const hasMutations = Object.keys(opts).some(k => k !== 'show');
+  if (opts.show && !hasMutations) {
+    const raw = loadRawConfig(paths);
+    console.log(
+      JSON.stringify(
+        {
+          configFile: paths.userConfigFile,
+          overrides: raw,
+          effective: normalizeThemeConfig(raw),
+          wallpapers: listWallpapers(paths),
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+
+  const result = applyThemeCliUpdate(opts, paths);
+  console.log(JSON.stringify(result, null, 2));
 }
 
 function isMainEntry() {

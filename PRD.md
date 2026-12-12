@@ -1,80 +1,100 @@
-# 产品需求文档（PRD）：AGY Pure Theme
+# 产品需求文档（PRD）：AGY Pure Theme v2.0
 
-**文档状态**：v1.1（已对齐最终插件形态、最小覆盖配置模型与 P0-P2 修复基线）  
+**文档状态**：v2.0（高颜值原创主题系统 + 应用内零端口悬浮设置抽屉 + 全量健壮性与协议加固）  
 **项目目录**：`e:\AgentWorkSpace\Antigravity\explore\agy-pure-theme`  
-**技术路线**：路线 A —— 标准 Antigravity 插件（`plugin.json` + 内置极简 `Sidecar`），零联网、零内部 RPC、零汉化、纯 CSS 注入  
-**协议与署名**：MIT License 独立实现（CSS 令牌命名参考自 MIT 协议项目 `hongyanmo/agy-beautify`，详见 `THIRD_PARTY_NOTICES.md`；零 GPL-3.0 源码复用）。
+**技术形态**：标准 Antigravity 插件（`plugin.json` + 内置极简 `Sidecar`），零第三方 npm 依赖，MIT 协议 100% 独立源码  
 
 ---
 
-## 1. 产品定位与非目标（Out of Scope）
+## 1. 产品定位与核心原则
 
-打造一款**极简、可审计、只做外观修饰**的 Antigravity 桌面端主题插件：
-- **禁止汉化与文本改写**：不引入 i18n 词典，不扫描或修改任何 DOM 文本节点。
-- **禁止内部私有 RPC**：不调用 `LanguageServerService`（如 `RetrieveUserQuotaSummary`）、`ConversationService` 或 `agentapi`。
-- **禁止本地数据库与网络服务**：不引入 `node:sqlite`，无任何外网请求（无外链字体/遥测/自动更新），不启动本地 HTTP/WebSocket 服务。
-- **禁止修改二进制**：不解包/修改 `app.asar`、不注入 DLL/dylib；不留多余外部常驻形态。
-
----
-
-## 2. 核心功能需求
-
-### F1. 标准插件形态、快捷方式备份与无损卸载
-1. **标准插件部署**：包含 `plugin.json` 与 `sidecars/theme_daemon/sidecar.json`，通过 `tools/install.mjs --install` 部署至 `~/.gemini/config/plugins/agy-pure-theme/` 并在 `~/.gemini/config/config.json` 启用插件与 Sidecar。
-2. **原生快捷方式一次性补全与无损备份**：安装时自动扫描桌面、OneDrive 桌面、开始菜单子目录及任务栏固定区的 `Antigravity*.lnk`，使用支持引号路径的词法解析将原始参数备份至 `~/.gemini/config/agy-pure-theme/shortcut-backup.json`，随后追加 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`。
-3. **竞态安全的卸载与独立清理兜底**：`tools/install.mjs --uninstall` 按顺序执行：① 在宿主 `config.json` 标记停用；② 通过 `daemon.pid` 校验命令行并优雅停止运行中的 `daemon.mjs`（防 Windows `EBUSY`）；③ 经 CDP 清理 DOM；④ 还原快捷方式；⑤ 删除插件目录。同时提供零参独立清理入口 `tools/cleanup.mjs`（`npm run clean`）。
-
-### F2. 零冗余本地回环 CDP 注入引擎
-1. **严格回环发现**：仅扫描 Electron 标准 `DevToolsActivePort` 路径，仅请求 `http://127.0.0.1:<port>/json/list` 与本地回环 WebSocket。
-2. **最小 CDP 白名单**：仅使用 `Page.*`（`Page.enable`、`Page.addScriptToEvaluateOnNewDocument`、`Page.removeScriptToEvaluateOnNewDocument`、`Page.domContentEventFired`、`Page.loadEventFired`）与 `Runtime.evaluate`。
-3. **按需增量同步与 `document_start` 防闪屏**：
-   - 监听 `Page.domContentEventFired` / `Page.loadEventFired` 与本地配置/壁纸目录变更；常规保活轮询（8s）仅发送极轻量哈希探针，DOM 哈希一致时不重发全量 CSS/壁纸字符串；
-   - 注入脚本在 `document_start`（`document.body === null`）阶段即先行向 `document.documentElement` 挂载 `<style>` 消除白屏/黑屏闪烁，并在 `<body>` 就绪时通过 `replaceChildren`（兼容 Trusted Types）挂载壁纸与同步标题栏。
-4. **单实例 PID 锁与结构化日志**：在 Sidecar 数据目录维护 `daemon.pid`，输出带时间戳的简洁结构化日志以便排查。
-
-### F3. 最小覆盖配置模型与 `theme` CLI
-1. **最小覆盖模型**：`~/.gemini/config/agy-pure-theme/config.json` 初始化仅写入 `{"preset": "liquid-light"}`，所有未显式声明的字段自动跟随所选 `preset` 的默认值，彻底避免切换预设时被旧字段覆盖失效。
-2. **内置 4 套高区分度预设**：
-   - `liquid-light`（默认，琉璃浅色玻璃）
-   - `liquid-dark`（深海液态玻璃）
-   - `obsidian-minimal`（纯黑曜中性高对比）
-   - `porcelain-minimal`（暖瓷白高对比）
-3. **真·系统明暗跟随（`themeMode: "system"`）**：同时预生成 `light` / `dark` 两套完整载荷，页面端注册 `window.matchMedia('(prefers-color-scheme: dark)')` `change` 监听器实时无感切换，卸载时自动注销监听。
-4. **配置 CLI（`tools/theme.mjs`）**：通过 `npm run theme -- --preset ... --mode ... --material ... --wallpaper ... --ui-font ... --mono-font ... --show` 一键配置，切换预设时自动清理旧视觉覆写项。
-
-### F4. 视觉打磨、标题栏同步与本地壁纸/字体安全边界
-1. **视觉与长列表性能**：补齐细圆角滚动条与宽 Markdown 表格防溢出；仅对顶栏/侧边栏/输入框/菜单等核心浮层启用 `backdrop-filter`，长对话列表中的单条回复卡片使用半透明柔光底色与柔和投影，保障长对话滚动流畅；同步 `setTitleBarOverlay` 并记录初始标题栏颜色用于无损还原。
-2. **壁纸路径沙盒与缓存**：仅允许读取 `wallpapersDir` 内部（含 `realpathSync` 越界/符号链接校验）的 `.png` / `.jpg` / `.jpeg` / `.webp` 文件（<= 15 MiB），按 `(realPath, mtimeMs, size)` 缓存 Data URI 避免重复读盘编码。
-3. **字体保护与 `custom.css` 安全清洗**：安全清洗字体名，仅保护 `.katex` 根字体及图标字体（不覆盖 `.katex *` 子数学字体）；`custom.css` 按完整 UTF-8 字符边界截断至 64 KiB 并剥离各类 `@import` 与外链/协议相对 `url()`。
+打造一款 **“高审美、零摩擦切换、绝对纯净、可审计”** 的 Google Antigravity 2.0+ 外观主题插件：
+1. **所见即所得，无需手改 JSON**：在 Antigravity 应用内提供极克制的 Shadow DOM 悬浮设置抽屉（顶栏微图标 + `Alt+Shift+T` 快捷键），通过 CDP `Runtime.addBinding` 与 Sidecar 通信，**零本地 HTTP 服务器、零开放端口**。
+2. **建筑级克制美学**：彻底摒弃廉价高饱和泡泡渐变与“全员厚模糊边框盒子”，内置 6 套独立原创调色板（默认旗舰：`porcelain-daylight` 瓷白晨光），聚焦画布层次、排版呼吸感、悬浮输入 Dock、代码块与细圆角滚动条。
+3. **硬性纯净底线（自动化安全门禁锁死）**：
+   - 严禁汉化与 DOM 文本改写；
+   - 严禁调用内部私有 RPC（`LanguageServerService`、`RetrieveUserQuotaSummary`、`ConversationService`、`agentapi`）；
+   - 严禁引入 `node:sqlite` 或读取对话数据库；
+   - 严禁任何外网请求（零遥测、零自动更新、零外链字体 CDN）；
+   - 严禁启动任何本地 HTTP / WebSocket / UDP 服务器；
+   - 严禁修改 `app.asar`、注入 DLL/dylib 或改动 Windows 注册表；
+   - CDP 权限严格锁定在 `Page.*` 与 `Runtime.*` 两个域内，且仅连接本机 `127.0.0.1` / `localhost` / `::1`。
 
 ---
 
-## 3. 项目结构
+## 2. 核心功能规格（F1–F6）
+
+### F1. 6 套独立原创视觉主题（默认：`porcelain-daylight`）
+每套主题均具备独立 5 级表面色阶、1px 极细蚀刻/镜面描边、接触影+环境影、专属 `--syntax-*` 语法高亮、细圆角滚动条及 Windows 原生标题栏配色：
+1. **`porcelain-daylight`（瓷白晨光 · 浅色默认）**：温润建筑瓷白 `#FAF9F6` + 柔石板侧栏 `#F1EFEA` + 钴蓝点缀，清爽耐看；
+2. **`nordic-frost`（北欧冰雾 · 浅色玻璃）**：冷银冰雾底色 + 细腻磨砂顶栏与输入岛，克制低噪；
+3. **`kyoto-paper`（京都和纸 · 浅色护眼）**：低蓝光宣纸暖底 `#F5F1E8` + 墨炭字色 + 暖陶/松绿强调色；
+4. **`obsidian-ceramic`（黑曜陶瓷 · 深色旗舰）**：零蓝偏纯中性炭黑 `#0B0B0E` + 顶部 1px 受光高光；
+5. **`midnight-mist`（静谧深岚 · 深色柔光）**：极低饱和深靛暗底 + 柔和微光磨砂层次；
+6. **`sage-dusk`（森雾暮霭 · 护眼深灰绿）**：低饱和鼠尾草灰绿暗夜主题。
+
+### F2. 应用内极简悬浮设置抽屉（Shadow DOM + `Runtime.addBinding`）
+- **入口**：顶栏安全区右侧极淡 22px 触发微图标（不遮挡 Windows 窗口按钮，支持在面板内隐藏图标），全程支持 `Alt+Shift+T` 唤出/关闭；
+- **实时控制**：
+  - 2×3 视觉色卡画廊（点击 0ms 切换预设）；
+  - `浅色 / 深色 / 跟随系统` 分段开关；
+  - `陶瓷 / 柔雾 / 玻璃` 表面材质切换；
+  - 模糊强度、圆角半径、阅读行距实时滑块；
+  - 壁纸控制（无 / 极简微光底纹 / 本地图片上传与缩略图删除 + 透明度/模糊/遮罩 + 阅读衬底开关）；
+  - 折叠进阶区：UI/代码字体快选与输入、`custom.css` 在线编辑保存、顶栏触发按钮显隐；
+  - 底部快捷动作：**原版对比开关**（一键暂隐美化对照原生界面）、恢复默认。
+
+### F3. 最小覆盖配置模型与 `themeMode: "system"`
+- `config.json` 默认仅保存 `{"preset": "porcelain-daylight"}` 及用户显式修改的字段；切换预设时自动应用目标预设全部默认参数，并兼容 v1.0 旧配置字段平滑迁移。
+- 提供轻量命令行 `npm run theme`（`tools/theme.mjs`）供键盘党或脚本快速切换。
+- `themeMode: "system"` 预构建浅/深双套完整载荷，前端通过 `matchMedia('(prefers-color-scheme: dark)')` 监听 `change` 事件实时切换并同步标题栏，卸载时清理监听器。
+
+### F4. 高效事件驱动 CDP 注入与防 FOUC
+- `Page.addScriptToEvaluateOnNewDocument` 在 `document_start` 阶段先将 `<style>` 挂载至 `document.documentElement` 消除刷新闪烁，待 `DOMContentLoaded` / `document.body` 就绪后再挂载壁纸层与抽屉入口。
+- 壁纸按 `(absPath, mtimeMs, size)` 内存缓存，严禁每次轮询重复读盘与编码。
+- 监听 `Page.domContentEventFired` / `Page.loadEventFired` 与配置目录 + `wallpapers/` 目录变更；仅在首次连接、配置哈希变动或页面重载时发送完整注入载荷，常规保活只做低频轻量哈希探针。
+- 使用 `replaceChildren()` 兼容 Trusted Types；注入前记录宿主原始样式类与标题栏背景色以便无损还原；严格保护 `.codicon`、`.material-symbols-outlined`、Monaco 与 KaTeX 内部数学字体。
+
+### F5. 可靠启停、单实例锁、无损卸载与快捷方式管理
+- Sidecar 在 `ANTIGRAVITY_EXECUTABLE_DATA_DIR`（或配置目录）维护单实例 PID 锁，Windows 下 `isMainEntry()` 使用 `realpathSync` 与大小写不敏感路径校验，并向 stdout/stderr 输出简洁可读日志供 `sidecar.log` 排查。
+- `isPluginEnabledInHostConfig()` 在插件被禁用、配置键缺失或插件安装目录不存在时均返回 `false`，立即清理注入 DOM、解绑监听并退出。
+- `uninstallPlugin()` 按安全顺序执行：**先通过 PID 锁停掉运行中的 Sidecar → CDP 清理 DOM → 还原所有备份快捷方式 → 移除宿主配置项 → 删除插件目录**，避免残留回注与 Windows `EBUSY`。
+- Windows 快捷方式扫描覆盖桌面、OneDrive 桌面、开始菜单（含子目录）及**任务栏固定图标**；参数增删采用支持引号空格的词法解析器。
+
+### F6. 视觉实测闭环与自动化安全门禁
+- 通过 `tools/build-preview.mjs` 生成零服务器离线静态交互预览页，在真实浏览器中渲染并截图审查全部 6 套主题与设置浮层。
+- 单元测试覆盖配置迁移/最小覆盖、壁纸缓存与路径穿越防护、CSS 清洗边界、`system` 模式、`document_start` 防 FOUC、零重复注入、Binding 白名单与主 Frame 校验、卸载顺序及 5 项静态安全门禁。
+
+---
+
+## 3. 目录结构
 
 ```text
 agy-pure-theme/
-├── PRD.md                      # 产品需求文档（v1.1）
-├── README.md                   # 安装、theme CLI 与配置说明
-├── LICENSE                     # MIT License
-├── THIRD_PARTY_NOTICES.md      # MIT 第三方参考声明
-├── package.json                # 零依赖 Node.js ESM 配置
-├── plugin.json                 # Antigravity 官方插件清单
-├── assets/logo.svg             # 插件 1:1 矢量图标
+├── PRD.md                           # 产品需求文档（v2.0）
+├── README.md                        # 使用说明与配置/维护指南
+├── LICENSE                          # MIT License（100% 独立原创源码）
+├── package.json                     # 零第三方依赖 ESM 配置
+├── plugin.json                      # Antigravity 官方插件清单
+├── assets/logo.svg                  # 1:1 矢量图标
 ├── sidecars/theme_daemon/
-│   ├── sidecar.json            # Antigravity Sidecar 声明
-│   └── daemon.mjs              # 极简守护进程（PID 锁、事件监听、结构化日志）
+│   ├── sidecar.json                 # Sidecar 声明
+│   └── daemon.mjs                   # 事件驱动守护进程 + Binding 调度器 + PID 锁
 ├── src/
-│   ├── config.mjs              # 最小覆盖配置、壁纸缓存/沙盒、UTF-8/CSS 清洗
-│   ├── theme-css.mjs           # 4 套预设、system 双载荷、document_start 挂载
-│   ├── cdp-transport.mjs       # 严格 127.0.0.1 回环 CDP 客户端
-│   └── installer.mjs           # 插件部署、引号感知快捷方式备份/还原、安全卸载
+│   ├── palettes.mjs                 # 6 套原创主题调色板、微光底纹与色卡元数据
+│   ├── config.mjs                   # 最小覆盖配置、壁纸缓存/上传/目录隔离、CSS 清洗
+│   ├── theme-css.mjs                # CSS 编译器、双套 system 载荷、防 FOUC 注入与无损清理
+│   ├── drawer-ui.mjs                # Shadow DOM 应用内悬浮设置抽屉与客户端桥接
+│   ├── cdp-transport.mjs            # 100% 原创回环 CDP 会话（仅 Page.* / Runtime.*）
+│   └── installer.mjs                # 插件部署、PID 停服、全路径快捷方式备份/还原
 ├── tools/
-│   ├── theme.mjs               # npm run theme 配置 CLI
-│   ├── install.mjs             # 安装 / 卸载 / 清理 / 还原 / 状态查询
-│   ├── cleanup.mjs             # 零参独立 CDP DOM 清理兜底脚本
-│   └── doctor.mjs              # 诊断工具（含真实运行中 Sidecar 内存探测）
+│   ├── install.mjs                  # 安装 / 卸载 / 还原快捷方式 / 状态 CLI
+│   ├── theme.mjs                    # 命令行主题快速切换工具
+│   ├── doctor.mjs                   # 环境诊断（含真实运行中 Sidecar 内存探测）
+│   └── build-preview.mjs            # 离线高保真静态预览工作台生成器（零 HTTP Server）
 └── test/
     ├── config-and-theme.test.mjs
     ├── cdp-and-installer.test.mjs
+    ├── drawer-and-binding.test.mjs
     └── security-gates.test.mjs
 ```

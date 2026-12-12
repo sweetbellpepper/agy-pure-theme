@@ -1,20 +1,21 @@
 import { resolvePaths } from '../src/config.mjs';
 import {
-  discoverDebugPort,
-  fetchDebugTargets,
-  resolveDevToolsPortPaths,
+  discoverDevToolsPort,
+  fetchAttachablePages,
+  locateDevToolsPortFiles,
 } from '../src/cdp-transport.mjs';
-import { getInstallStatus } from '../src/installer.mjs';
+import { getInstallStatus, getLiveSidecarProcesses } from '../src/installer.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
 async function main() {
   const paths = resolvePaths();
   const status = getInstallStatus(paths);
-  const candidates = resolveDevToolsPortPaths();
-  const portInfo = discoverDebugPort(candidates);
+  const candidates = locateDevToolsPortFiles();
+  const portInfo = discoverDevToolsPort(candidates);
+
   let eligiblePages = [];
   if (portInfo.port) {
-    eligiblePages = await fetchDebugTargets(portInfo.port).catch(() => []);
+    eligiblePages = await fetchAttachablePages(portInfo.port).catch(() => []);
   }
 
   const silentLogger = { info() {}, warn() {}, error() {} };
@@ -24,37 +25,53 @@ async function main() {
     logger: silentLogger,
     usePidLock: false,
   });
-  const { bundle } = probeDaemon.buildCurrentBundle();
+  const { bundle, config } = probeDaemon.buildCurrentBundle();
   const selfMem = process.memoryUsage();
   await probeDaemon.stop({ cleanupDom: false });
 
   const cssBytes = bundle.variants
-    ? Buffer.byteLength(bundle.variants.light.css, 'utf8') + Buffer.byteLength(bundle.variants.dark.css, 'utf8')
-    : Buffer.byteLength(bundle.css, 'utf8');
+    ? Buffer.byteLength(bundle.variants.light?.css || '', 'utf8')
+      + Buffer.byteLength(bundle.variants.dark?.css || '', 'utf8')
+    : Buffer.byteLength(bundle.css || '', 'utf8');
 
-  console.log(JSON.stringify({
-    nodeVersion: process.version,
-    status,
-    cdp: {
-      port: portInfo.port,
-      portFile: portInfo.file || null,
-      eligiblePageCount: eligiblePages.length,
-    },
-    bundle: {
-      hash: bundle.hash,
-      themeMode: bundle.themeMode,
-      cssBytes,
-      hasWallpaper: Boolean(bundle.wallpaper || bundle.variants?.light?.wallpaper || bundle.variants?.dark?.wallpaper),
-    },
-    runningSidecarMemoryMB: status.daemon?.running
-      ? { pid: status.daemon.pid, workingSetMB: status.daemon.workingSetMB }
-      : { running: false, note: 'Sidecar is not running yet (starts on next Antigravity launch with CDP port)' },
-    selfCheckMemoryMB: {
-      rss: Number((selfMem.rss / 1048576).toFixed(1)),
-      heapUsed: Number((selfMem.heapUsed / 1048576).toFixed(1)),
-      external: Number((selfMem.external / 1048576).toFixed(1)),
-    },
-  }, null, 2));
+  const liveSidecarProcesses = Array.isArray(status.liveSidecarProcesses)
+    ? status.liveSidecarProcesses
+    : getLiveSidecarProcesses();
+
+  console.log(
+    JSON.stringify(
+      {
+        nodeVersion: process.version,
+        status,
+        cdp: {
+          port: portInfo.port,
+          portFile: portInfo.file || null,
+          eligiblePageCount: eligiblePages.length,
+        },
+        bundle: {
+          hash: bundle.hash,
+          preset: config.preset,
+          themeMode: bundle.themeMode,
+          surface: config.surface,
+          paused: Boolean(config.paused),
+          cssBytes,
+          hasWallpaper: Boolean(
+            bundle.wallpaper
+              || bundle.variants?.light?.wallpaper
+              || bundle.variants?.dark?.wallpaper,
+          ),
+        },
+        liveSidecarProcesses,
+        doctorProcessMemoryMB: {
+          rss: Number((selfMem.rss / 1048576).toFixed(1)),
+          heapUsed: Number((selfMem.heapUsed / 1048576).toFixed(1)),
+          external: Number((selfMem.external / 1048576).toFixed(1)),
+        },
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 await main();

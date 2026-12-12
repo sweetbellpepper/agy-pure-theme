@@ -4,24 +4,24 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
-  renameSync,
   rmSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
-  DEFAULT_CONFIG,
+  DEFAULT_RAW_CONFIG,
   PLUGIN_ID,
   readJsonSafe,
   resolvePaths,
   SIDECAR_KEY,
+  writeJsonAtomic,
 } from './config.mjs';
 import {
   CdpClient,
-  discoverDebugPort,
-  fetchDebugTargets,
-  resolveDevToolsPortPaths,
+  discoverDevToolsPort,
+  fetchAttachablePages,
+  locateDevToolsPortFiles,
 } from './cdp-transport.mjs';
 import { REMOVE_EXPRESSION } from './theme-css.mjs';
 
@@ -30,54 +30,61 @@ export const CDP_FLAGS = Object.freeze([
   '--remote-debugging-address=127.0.0.1',
 ]);
 
-const DEPLOY_FILES = Object.freeze([
+export const DEPLOY_FILES = Object.freeze([
   'plugin.json',
   'package.json',
   'assets/logo.svg',
   'sidecars/theme_daemon/sidecar.json',
   'sidecars/theme_daemon/daemon.mjs',
+  'src/palettes.mjs',
   'src/config.mjs',
   'src/theme-css.mjs',
+  'src/drawer-ui.mjs',
   'src/cdp-transport.mjs',
 ]);
 
-function writeJsonAtomic(filePath, data) {
-  mkdirSync(dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-  renameSync(tmpPath, filePath);
-}
-
 export function splitArgsQuoteAware(rawArgs = '') {
-  const str = String(rawArgs || '').trim();
-  if (!str) return [];
+  const input = String(rawArgs || '').trim();
+  if (!input) return [];
   const tokens = [];
-  let current = '';
-  let inQuotes = false;
+  let token = '';
+  let quoteChar = '';
 
-  for (let i = 0; i < str.length; i++) {
-    const ch = str[i];
-    if (ch === '"') {
-      inQuotes = !inQuotes;
-      current += ch;
-    } else if (!inQuotes && /\s/.test(ch)) {
-      if (current) {
-        tokens.push(current);
-        current = '';
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quoteChar) {
+      token += ch;
+      if (ch === quoteChar && input[i - 1] !== '\\') {
+        quoteChar = '';
+      }
+    } else if (ch === '"' || ch === "'") {
+      quoteChar = ch;
+      token += ch;
+    } else if (/\s/.test(ch)) {
+      if (token) {
+        tokens.push(token);
+        token = '';
       }
     } else {
-      current += ch;
+      token += ch;
     }
   }
-  if (current) tokens.push(current);
+  if (token) tokens.push(token);
   return tokens;
+}
+
+function unquoteArgToken(token) {
+  const s = String(token || '');
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    return s.slice(1, -1);
+  }
+  return s;
 }
 
 export function appendCdpFlags(rawArgs = '') {
   const tokens = splitArgsQuoteAware(rawArgs);
-  const stripQuotes = s => s.replace(/^"|"$/g, '');
-  const hasPort = tokens.some(t => /^--remote-debugging-port(?:=|$)/i.test(stripQuotes(t)));
-  const hasAddr = tokens.some(t => /^--remote-debugging-address(?:=|$)/i.test(stripQuotes(t)));
+  const hasPort = tokens.some(t => /^--remote-debugging-port(?:=|$)/i.test(unquoteArgToken(t)));
+  const hasAddr = tokens.some(t => /^--remote-debugging-address(?:=|$)/i.test(unquoteArgToken(t)));
   if (!hasPort) tokens.push('--remote-debugging-port=0');
   if (!hasAddr) tokens.push('--remote-debugging-address=127.0.0.1');
   return tokens.join(' ');
@@ -85,56 +92,80 @@ export function appendCdpFlags(rawArgs = '') {
 
 export function stripCdpFlags(rawArgs = '') {
   const tokens = splitArgsQuoteAware(rawArgs);
-  const stripQuotes = s => s.replace(/^"|"$/g, '');
-  return tokens
-    .filter(t => {
-      const clean = stripQuotes(t);
-      return !/^--remote-debugging-port(?:=|$)/i.test(clean)
-        && !/^--remote-debugging-address(?:=|$)/i.test(clean);
-    })
-    .join(' ');
+  const kept = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const clean = unquoteArgToken(tokens[i]);
+    if (/^--remote-debugging-(?:port|address)=/i.test(clean)) {
+      continue;
+    }
+    if (/^--remote-debugging-(?:port|address)$/i.test(clean)) {
+      if (i + 1 < tokens.length && !unquoteArgToken(tokens[i + 1]).startsWith('-')) {
+        i += 1;
+      }
+      continue;
+    }
+    kept.push(tokens[i]);
+  }
+  return kept.join(' ');
 }
 
-function collectAntigravityLinks(dir, out = []) {
-  if (!dir || !existsSync(dir)) return out;
+function collectAntigravityLinks(dir, maxDepth = 2, depth = 0, out = []) {
+  if (!dir || depth > maxDepth || !existsSync(dir)) return out;
   try {
-    for (const ent of readdirSync(dir, { withFileTypes: true })) {
-      const abs = join(dir, ent.name);
-      if (ent.isDirectory()) collectAntigravityLinks(abs, out);
-      else if (ent.isFile() && /^antigravity.*\.lnk$/i.test(ent.name)) out.push(abs);
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (depth < maxDepth) {
+          collectAntigravityLinks(abs, maxDepth, depth + 1, out);
+        }
+      } else if (entry.isFile() && /^antigravity.*\.lnk$/i.test(entry.name)) {
+        out.push(abs);
+      }
     }
-  } catch {}
+  } catch {
+    // Skip inaccessible folders
+  }
   return out;
 }
 
 export function findWindowsShortcuts({ home, env = process.env } = {}) {
   const appData = env.APPDATA || join(home, 'AppData', 'Roaming');
   const found = [];
-  const push = p => {
-    if (p && existsSync(p) && !found.some(x => x.toLowerCase() === p.toLowerCase())) {
-      found.push(p);
+  const pushUnique = lnkPath => {
+    if (lnkPath && existsSync(lnkPath) && !found.some(x => x.toLowerCase() === lnkPath.toLowerCase())) {
+      found.push(lnkPath);
     }
   };
 
-  push(join(home, 'Desktop', 'Antigravity.lnk'));
-  push(join(home, 'OneDrive', 'Desktop', 'Antigravity.lnk'));
+  for (const lnk of collectAntigravityLinks(join(home, 'Desktop'), 0)) pushUnique(lnk);
+  for (const lnk of collectAntigravityLinks(join(home, 'OneDrive', 'Desktop'), 0)) pushUnique(lnk);
+  if (env.OneDrive) {
+    for (const lnk of collectAntigravityLinks(join(env.OneDrive, 'Desktop'), 0)) pushUnique(lnk);
+  }
 
   const startMenuDir = join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
-  for (const lnk of collectAntigravityLinks(startMenuDir)) push(lnk);
+  for (const lnk of collectAntigravityLinks(startMenuDir, 2)) pushUnique(lnk);
 
-  const taskbarDir = join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar');
-  for (const lnk of collectAntigravityLinks(taskbarDir)) push(lnk);
+  const taskbarDir = join(
+    appData,
+    'Microsoft',
+    'Internet Explorer',
+    'Quick Launch',
+    'User Pinned',
+    'TaskBar',
+  );
+  for (const lnk of collectAntigravityLinks(taskbarDir, 0)) pushUnique(lnk);
 
   return found;
 }
 
-function runPowerShellEncoded(script) {
+function runPowerShellEncoded(script, timeoutMs = 10000) {
   const fullScript = `$ProgressPreference = 'SilentlyContinue'; ${script}`;
   const encoded = Buffer.from(fullScript, 'utf16le').toString('base64');
   return execFileSync(
     'powershell.exe',
     ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
-    { encoding: 'utf8', windowsHide: true, timeout: 10000, stdio: ['ignore', 'pipe', 'pipe'] },
+    { encoding: 'utf8', windowsHide: true, timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'] },
   ).trim();
 }
 
@@ -180,17 +211,14 @@ export function deployPluginFiles(sourceRoot, paths = resolvePaths()) {
   return { installDir: paths.pluginInstallDir, copied };
 }
 
-export function ensureUserThemeDefaults(paths = resolvePaths()) {
+export function ensureUserThemeDefaults(paths = resolvePaths(), { resetConfig = false } = {}) {
   mkdirSync(paths.userThemeDir, { recursive: true });
   mkdirSync(paths.wallpapersDir, { recursive: true });
   let createdConfig = false;
   let createdCustomCss = false;
 
-  if (!existsSync(paths.userConfigFile)) {
-    // Minimal override model: only write preset so switching preset never leaves stale overrides
-    writeJsonAtomic(paths.userConfigFile, {
-      preset: DEFAULT_CONFIG.preset,
-    });
+  if (resetConfig || !existsSync(paths.userConfigFile)) {
+    writeJsonAtomic(paths.userConfigFile, { ...DEFAULT_RAW_CONFIG });
     createdConfig = true;
   }
 
@@ -198,8 +226,8 @@ export function ensureUserThemeDefaults(paths = resolvePaths()) {
     writeFileSync(
       paths.customCssFile,
       [
-        '/* AGY Pure Theme — Optional custom CSS overrides (hot-reloaded automatically) */',
-        '/* External @import and http(s) url() are stripped for strict offline safety. */',
+        '/* AGY Pure Theme v2.0 — Optional custom CSS overrides (hot-reloaded automatically) */',
+        '/* External @import and remote url() are stripped for strict offline safety. */',
         '',
       ].join('\n'),
       'utf8',
@@ -207,7 +235,12 @@ export function ensureUserThemeDefaults(paths = resolvePaths()) {
     createdCustomCss = true;
   }
 
-  return { userThemeDir: paths.userThemeDir, createdConfig, createdCustomCss };
+  return {
+    userThemeDir: paths.userThemeDir,
+    createdConfig,
+    resetConfig: Boolean(resetConfig),
+    createdCustomCss,
+  };
 }
 
 export function updateHostConfig(hostConfigFile, { enable = true } = {}) {
@@ -218,13 +251,15 @@ export function updateHostConfig(hostConfigFile, { enable = true } = {}) {
 
   if (enable) {
     const prevPlugin = next.plugins[PLUGIN_ID];
-    next.plugins[PLUGIN_ID] = prevPlugin && typeof prevPlugin === 'object'
-      ? { ...prevPlugin, enabled: true }
-      : { enabled: true };
+    next.plugins[PLUGIN_ID] =
+      prevPlugin && typeof prevPlugin === 'object'
+        ? { ...prevPlugin, enabled: true }
+        : { enabled: true };
     const prevSidecar = next.sidecars[SIDECAR_KEY];
-    next.sidecars[SIDECAR_KEY] = prevSidecar && typeof prevSidecar === 'object'
-      ? { ...prevSidecar, enabled: true }
-      : { enabled: true };
+    next.sidecars[SIDECAR_KEY] =
+      prevSidecar && typeof prevSidecar === 'object'
+        ? { ...prevSidecar, enabled: true }
+        : { enabled: true };
   } else {
     delete next.plugins[PLUGIN_ID];
     delete next.sidecars[SIDECAR_KEY];
@@ -234,11 +269,10 @@ export function updateHostConfig(hostConfigFile, { enable = true } = {}) {
   return { hostConfigFile, enabled: enable };
 }
 
-export function patchShortcutsWithBackup(paths = resolvePaths(), {
-  platform = process.platform,
-  shortcutPaths = null,
-  adapter = defaultShortcutAdapter,
-} = {}) {
+export function patchShortcutsWithBackup(
+  paths = resolvePaths(),
+  { platform = process.platform, shortcutPaths = null, adapter = defaultShortcutAdapter } = {},
+) {
   if (platform !== 'win32') {
     return { supported: false, patched: [], backupFile: paths.shortcutBackupFile };
   }
@@ -246,10 +280,12 @@ export function patchShortcutsWithBackup(paths = resolvePaths(), {
   const targets = Array.isArray(shortcutPaths)
     ? shortcutPaths.filter(p => existsSync(p))
     : findWindowsShortcuts({ home: paths.home });
+
   const existingBackup = readJsonSafe(paths.shortcutBackupFile, null);
-  const backup = existingBackup && typeof existingBackup === 'object' && existingBackup.shortcuts
-    ? { ...existingBackup, shortcuts: { ...existingBackup.shortcuts } }
-    : { version: 1, createdAt: new Date().toISOString(), shortcuts: {} };
+  const backup =
+    existingBackup && typeof existingBackup === 'object' && existingBackup.shortcuts
+      ? { ...existingBackup, shortcuts: { ...existingBackup.shortcuts } }
+      : { version: 1, createdAt: new Date().toISOString(), shortcuts: {} };
 
   const patched = [];
   for (const lnk of targets) {
@@ -261,7 +297,11 @@ export function patchShortcutsWithBackup(paths = resolvePaths(), {
     if (nextArgs !== String(currentArgs || '').trim()) {
       adapter.writeArgs(lnk, nextArgs);
     }
-    patched.push({ path: lnk, originalArgs: backup.shortcuts[lnk].originalArgs, currentArgs: nextArgs });
+    patched.push({
+      path: lnk,
+      originalArgs: backup.shortcuts[lnk].originalArgs,
+      currentArgs: nextArgs,
+    });
   }
 
   if (patched.length > 0) {
@@ -270,11 +310,10 @@ export function patchShortcutsWithBackup(paths = resolvePaths(), {
   return { supported: true, patched, backupFile: paths.shortcutBackupFile };
 }
 
-export function restoreShortcutsFromBackup(paths = resolvePaths(), {
-  platform = process.platform,
-  shortcutPaths = null,
-  adapter = defaultShortcutAdapter,
-} = {}) {
+export function restoreShortcutsFromBackup(
+  paths = resolvePaths(),
+  { platform = process.platform, shortcutPaths = null, adapter = defaultShortcutAdapter } = {},
+) {
   if (platform !== 'win32') {
     return { supported: false, restored: [] };
   }
@@ -285,11 +324,16 @@ export function restoreShortcutsFromBackup(paths = resolvePaths(), {
   if (backup?.shortcuts && typeof backup.shortcuts === 'object') {
     for (const [lnk, rec] of Object.entries(backup.shortcuts)) {
       if (!existsSync(lnk)) continue;
-      const orig = typeof rec?.originalArgs === 'string' ? rec.originalArgs : stripCdpFlags(adapter.readArgs(lnk));
+      const orig =
+        typeof rec?.originalArgs === 'string'
+          ? rec.originalArgs
+          : stripCdpFlags(adapter.readArgs(lnk));
       adapter.writeArgs(lnk, orig);
       restored.push({ path: lnk, restoredArgs: orig });
     }
-    try { unlinkSync(paths.shortcutBackupFile); } catch {}
+    try {
+      unlinkSync(paths.shortcutBackupFile);
+    } catch {}
   } else if (Array.isArray(shortcutPaths)) {
     for (const lnk of shortcutPaths) {
       if (!existsSync(lnk)) continue;
@@ -303,8 +347,8 @@ export function restoreShortcutsFromBackup(paths = resolvePaths(), {
 }
 
 export async function clearInjectedDomViaCdp({
-  readPort = () => discoverDebugPort(resolveDevToolsPortPaths()),
-  listPages = fetchDebugTargets,
+  readPort = () => discoverDevToolsPort(locateDevToolsPortFiles()),
+  listPages = fetchAttachablePages,
   connectSession = wsUrl => CdpClient.connect(wsUrl),
 } = {}) {
   const { port } = readPort();
@@ -312,14 +356,15 @@ export async function clearInjectedDomViaCdp({
   const pages = await listPages(port).catch(() => []);
   let cleaned = 0;
   for (const page of pages) {
-    let s = null;
+    let session = null;
     try {
-      s = await connectSession(page.webSocketDebuggerUrl);
-      await s.evaluate(REMOVE_EXPRESSION);
+      session = await connectSession(page.webSocketDebuggerUrl);
+      await session.evaluate(REMOVE_EXPRESSION);
       cleaned += 1;
     } catch {
+      // Ignore closed/inaccessible pages
     } finally {
-      s?.close();
+      session?.close();
     }
   }
   return { port, cleaned };
@@ -335,15 +380,27 @@ function isPidRunning(pid) {
   }
 }
 
-function defaultProcessInspector(pid) {
+function inspectProcessByPid(pid) {
   if (process.platform === 'win32') {
     try {
-      const cmd = runPowerShellEncoded(
-        `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${Number(pid)}" -ErrorAction SilentlyContinue; if ($p) { @{ cmd=$p.CommandLine; ws=$p.WorkingSetSize } | ConvertTo-Json -Compress }`,
-      );
-      if (!cmd) return null;
-      const parsed = JSON.parse(cmd);
-      return { commandLine: String(parsed?.cmd || ''), workingSetBytes: Number(parsed?.ws) || 0 };
+      const ps = [
+        `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${Number(pid)}" -ErrorAction SilentlyContinue`,
+        'if ($p) {',
+        '  $gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue',
+        '  $ws = if ($gp) { $gp.WorkingSet64 } else { [int64]$p.WorkingSetSize }',
+        '  $priv = if ($gp) { $gp.PrivateMemorySize64 } else { [int64]$p.PrivatePageCount }',
+        '  @{ pid=[int]$p.ProcessId; cmd=[string]$p.CommandLine; ws=$ws; priv=$priv } | ConvertTo-Json -Compress',
+        '}',
+      ].join('; ');
+      const out = runPowerShellEncoded(ps, 8000);
+      if (!out) return null;
+      const parsed = JSON.parse(out);
+      return {
+        pid: Number(parsed?.pid) || Number(pid),
+        commandLine: String(parsed?.cmd || ''),
+        workingSetBytes: Number(parsed?.ws) || 0,
+        privateBytes: Number(parsed?.priv) || 0,
+      };
     } catch {
       return null;
     }
@@ -351,59 +408,143 @@ function defaultProcessInspector(pid) {
   return null;
 }
 
-export function inspectRunningDaemon(paths = resolvePaths(), inspector = defaultProcessInspector) {
-  const lock = readJsonSafe(paths.pidLockFile, null);
+export function getLiveSidecarProcesses({ platform = process.platform, runner = runPowerShellEncoded } = {}) {
+  if (platform !== 'win32') return [];
+  try {
+    const ps = [
+      "$all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue",
+      "$agyPids = @($all | Where-Object { $_.Name -match '^Antigravity' } | ForEach-Object { [int]$_.ProcessId })",
+      "$procs = $all | Where-Object { ($_.Name -match '^(?:node|Antigravity)\\.exe$') -and $_.CommandLine -and ($_.CommandLine -match 'daemon\\.mjs') -and (($_.CommandLine -match 'agy-pure-theme|theme_daemon|sidecar_sdk') -or ($agyPids -contains [int]$_.ParentProcessId)) }",
+      '$items = @()',
+      'foreach ($p in $procs) {',
+      '  $gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue',
+      '  $ws = if ($gp) { [int64]$gp.WorkingSet64 } else { [int64]$p.WorkingSetSize }',
+      '  $priv = if ($gp) { [int64]$gp.PrivateMemorySize64 } else { [int64]$p.PrivatePageCount }',
+      '  $items += @{ pid=[int]$p.ProcessId; ws=$ws; priv=$priv; cmd=[string]$p.CommandLine }',
+      '}',
+      'ConvertTo-Json -InputObject $items -Compress',
+    ].join('; ');
+    const out = runner(ps, 8000);
+    if (!out) return [];
+    const parsed = JSON.parse(out);
+    const list = Array.isArray(parsed) ? parsed : [parsed];
+    return list
+      .filter(item => item && Number.isInteger(Number(item.pid)) && Number(item.pid) !== process.pid)
+      .map(item => ({
+        pid: Number(item.pid),
+        workingSetMB: Number(((Number(item.ws) || 0) / 1048576).toFixed(1)),
+        privateMB: Number(((Number(item.priv) || 0) / 1048576).toFixed(1)),
+        commandLine: String(item.cmd || ''),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+export function inspectRunningDaemon(paths = resolvePaths(), inspector = inspectProcessByPid) {
+  const lock = readJsonSafe(paths.pidFile, null);
   const pid = Number(lock?.pid);
   if (!Number.isInteger(pid) || pid <= 0 || !isPidRunning(pid)) {
-    return { running: false, pid: null, workingSetMB: null };
+    return { running: false, pid: null, workingSetMB: null, privateMB: null };
   }
   const info = inspector(pid);
   if (info && info.commandLine && !/theme_daemon|daemon\.mjs/i.test(info.commandLine)) {
-    return { running: false, pid: null, workingSetMB: null };
+    return { running: false, pid: null, workingSetMB: null, privateMB: null };
   }
   return {
     running: true,
     pid,
     workingSetMB: info?.workingSetBytes ? Number((info.workingSetBytes / 1048576).toFixed(1)) : null,
+    privateMB: info?.privateBytes ? Number((info.privateBytes / 1048576).toFixed(1)) : null,
   };
 }
 
-export async function stopRunningDaemon(paths = resolvePaths(), {
-  inspector = defaultProcessInspector,
-  killFn = (pid, sig) => process.kill(pid, sig),
-  sleepMs = ms => new Promise(r => setTimeout(r, ms)),
-  maxWaitMs = 1500,
-} = {}) {
+export async function stopRunningDaemon(
+  paths = resolvePaths(),
+  {
+    inspector = inspectProcessByPid,
+    killFn = (pid, sig) => process.kill(pid, sig),
+    sleepMs = ms => new Promise(r => setTimeout(r, ms)),
+    maxWaitMs = 2000,
+    findLive = null,
+  } = {},
+) {
+  const pidsToStop = new Set();
   const status = inspectRunningDaemon(paths, inspector);
-  if (!status.running || !status.pid) return { stopped: false, pid: null };
+  if (status.running && status.pid) {
+    pidsToStop.add(status.pid);
+  }
+  if (typeof findLive === 'function') {
+    for (const proc of findLive()) {
+      if (proc?.pid) pidsToStop.add(proc.pid);
+    }
+  }
 
-  try {
-    killFn(status.pid, 'SIGTERM');
-  } catch {
-    return { stopped: false, pid: status.pid };
+  if (pidsToStop.size === 0) {
+    try {
+      if (paths.pidFile && existsSync(paths.pidFile)) unlinkSync(paths.pidFile);
+    } catch {}
+    return { stopped: false, pid: null, stoppedPids: [] };
+  }
+
+  const stoppedPids = [];
+  for (const pid of pidsToStop) {
+    try {
+      killFn(pid, 'SIGTERM');
+    } catch {
+      // Ignore already exited
+    }
   }
 
   const deadline = Date.now() + maxWaitMs;
   while (Date.now() < deadline) {
-    if (!isPidRunning(status.pid)) break;
+    const remaining = [...pidsToStop].filter(pid => isPidRunning(pid));
+    if (remaining.length === 0) break;
     await sleepMs(60);
   }
 
+  for (const pid of pidsToStop) {
+    if (!isPidRunning(pid)) stoppedPids.push(pid);
+  }
+
   try {
-    if (existsSync(paths.pidLockFile)) unlinkSync(paths.pidLockFile);
+    if (paths.pidFile && existsSync(paths.pidFile)) unlinkSync(paths.pidFile);
   } catch {}
-  return { stopped: !isPidRunning(status.pid), pid: status.pid };
+
+  return {
+    stopped: stoppedPids.length > 0,
+    pid: stoppedPids[0] ?? [...pidsToStop][0] ?? null,
+    stoppedPids,
+  };
+}
+
+async function rmDirWithRetry(dirPath, { retries = 5, delayMs = 150 } = {}) {
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      rmSync(dirPath, { recursive: true, force: true });
+      return true;
+    } catch (err) {
+      lastErr = err;
+      const transient = err?.code === 'EBUSY' || err?.code === 'EPERM' || err?.code === 'ENOTEMPTY';
+      if (!transient || attempt === retries) throw err;
+      await new Promise(r => setTimeout(r, delayMs * (attempt + 1)));
+    }
+  }
+  if (lastErr) throw lastErr;
+  return false;
 }
 
 export function installPlugin({
   sourceRoot,
   paths = resolvePaths(),
   platform = process.platform,
+  resetConfig = false,
   shortcutPaths = null,
   adapter = defaultShortcutAdapter,
 } = {}) {
   const deployed = deployPluginFiles(sourceRoot, paths);
-  const userDefaults = ensureUserThemeDefaults(paths);
+  const userDefaults = ensureUserThemeDefaults(paths, { resetConfig });
   const host = updateHostConfig(paths.hostConfigFile, { enable: true });
   const shortcuts = patchShortcutsWithBackup(paths, { platform, shortcutPaths, adapter });
   return { ok: true, deployed, userDefaults, host, shortcuts };
@@ -416,26 +557,33 @@ export async function uninstallPlugin({
   shortcutPaths = null,
   adapter = defaultShortcutAdapter,
   cdpCleaner = clearInjectedDomViaCdp,
-  daemonStopper = p => stopRunningDaemon(p),
+  daemonStopper = p => stopRunningDaemon(p, { findLive: () => getLiveSidecarProcesses({ platform }) }),
 } = {}) {
-  // 1. Mark disabled first so any watching daemon halts re-injection immediately
-  const host = updateHostConfig(paths.hostConfigFile, { enable: false });
-  // 2. Stop running daemon process before touching plugin files (prevents Windows EBUSY)
-  const daemonStop = await daemonStopper(paths).catch(() => ({ stopped: false, pid: null }));
-  // 3. Clean injected DOM over CDP as guarantee
+  // 1. Disable in host config first so host/daemon cease restarting or re-injecting immediately
+  updateHostConfig(paths.hostConfigFile, { enable: false });
+
+  // 2. Stop running daemon process and wait for handle release
+  const daemonStop = await daemonStopper(paths).catch(() => ({ stopped: false, pid: null, stoppedPids: [] }));
+
+  // 3. Remove any injected DOM via CDP
   const domCleanup = await cdpCleaner().catch(() => ({ port: 0, cleaned: 0 }));
-  // 4. Restore backed-up shortcut arguments
+
+  // 4. Restore shortcut arguments from backup
   const shortcuts = restoreShortcutsFromBackup(paths, { platform, shortcutPaths, adapter });
 
+  // 5. Ensure host config keys remain cleanly removed
+  const host = updateHostConfig(paths.hostConfigFile, { enable: false });
+
+  // 6. Remove installed plugin directory (with Windows EBUSY retry)
   let removedInstallDir = false;
   if (existsSync(paths.pluginInstallDir)) {
-    rmSync(paths.pluginInstallDir, { recursive: true, force: true });
+    await rmDirWithRetry(paths.pluginInstallDir);
     removedInstallDir = true;
   }
 
   let purgedUserDir = false;
   if (purge && existsSync(paths.userThemeDir)) {
-    rmSync(paths.userThemeDir, { recursive: true, force: true });
+    await rmDirWithRetry(paths.userThemeDir);
     purgedUserDir = true;
   }
 
@@ -450,32 +598,35 @@ export async function uninstallPlugin({
   };
 }
 
-export function getInstallStatus(paths = resolvePaths(), {
-  platform = process.platform,
-  adapter = defaultShortcutAdapter,
-  inspector = defaultProcessInspector,
-} = {}) {
+export function getInstallStatus(
+  paths = resolvePaths(),
+  { platform = process.platform, adapter = defaultShortcutAdapter, inspector = inspectProcessByPid } = {},
+) {
   const hostCfg = readJsonSafe(paths.hostConfigFile, {});
   const backup = readJsonSafe(paths.shortcutBackupFile, null);
   const userCfg = readJsonSafe(paths.userConfigFile, null);
   const daemon = inspectRunningDaemon(paths, inspector);
-  const shortcuts = platform === 'win32'
-    ? findWindowsShortcuts({ home: paths.home }).map(p => ({
-        path: p,
-        args: adapter.readArgs(p),
-        hasBackup: Boolean(backup?.shortcuts?.[p]),
-      }))
-    : [];
+  const liveSidecarProcesses = getLiveSidecarProcesses({ platform });
+  const shortcuts =
+    platform === 'win32'
+      ? findWindowsShortcuts({ home: paths.home }).map(p => ({
+          path: p,
+          args: adapter.readArgs(p),
+          hasBackup: Boolean(backup?.shortcuts?.[p]),
+        }))
+      : [];
 
   return {
     pluginId: PLUGIN_ID,
     sidecarKey: SIDECAR_KEY,
-    installed: existsSync(join(paths.pluginInstallDir, 'plugin.json'))
+    installed:
+      existsSync(join(paths.pluginInstallDir, 'plugin.json'))
       && existsSync(join(paths.pluginInstallDir, 'sidecars', 'theme_daemon', 'sidecar.json')),
     installDir: paths.pluginInstallDir,
     pluginEnabledInHostConfig: hostCfg?.plugins?.[PLUGIN_ID]?.enabled === true,
     sidecarEnabledInHostConfig: hostCfg?.sidecars?.[SIDECAR_KEY]?.enabled === true,
     daemon,
+    liveSidecarProcesses,
     userThemeDir: paths.userThemeDir,
     userConfig: userCfg,
     shortcuts,

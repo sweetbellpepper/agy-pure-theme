@@ -15,7 +15,11 @@ const paths = resolvePaths();
 
 async function main() {
   if (args.has('--install')) {
-    const res = installPlugin({ sourceRoot: ROOT_DIR, paths });
+    const res = installPlugin({
+      sourceRoot: ROOT_DIR,
+      paths,
+      resetConfig: args.has('--reset-config'),
+    });
     console.log(JSON.stringify(res, null, 2));
     return;
   }
@@ -40,15 +44,17 @@ async function main() {
     return;
   }
 
-  console.log([
-    'AGY Pure Theme Installer',
-    'Usage:',
-    '  node tools/install.mjs --install            Deploy plugin, enable Sidecar, backup & patch shortcuts',
-    '  node tools/install.mjs --uninstall [--purge] Disable, stop daemon, clean DOM, restore shortcuts, remove plugin',
-    '  node tools/install.mjs --clean              Remove injected DOM via CDP without uninstalling',
-    '  node tools/install.mjs --restore-shortcuts  Restore original shortcut arguments only',
-    '  node tools/install.mjs --status             Print current install, daemon & shortcut status',
-  ].join('\n'));
+  console.log(
+    [
+      'AGY Pure Theme v2.0 Installer',
+      'Usage:',
+      '  node tools/install.mjs --install [--reset-config]  Deploy plugin, enable Sidecar, backup & patch shortcuts',
+      '  node tools/install.mjs --uninstall [--purge]       Disable, stop daemon, clean DOM, restore shortcuts, remove plugin',
+      '  node tools/install.mjs --clean                     Remove injected DOM via CDP without uninstalling',
+      '  node tools/install.mjs --restore-shortcuts         Restore original shortcut arguments only',
+      '  node tools/install.mjs --status                    Print current install, daemon & shortcut status',
+    ].join('\n'),
+  );
 }
 
 await main();

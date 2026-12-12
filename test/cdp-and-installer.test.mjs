@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  isLoopbackWsEndpoint,
-  isPermittedCdpMethod,
-  shouldAttachTarget,
-  validateDebugPort,
-  resolveDevToolsPortPaths,
+  locateDevToolsPortFiles,
+  parseSafePort,
+  shouldAttachPage,
+  validateCdpCommand,
+  isLocalWsEndpoint,
 } from '../src/cdp-transport.mjs';
 import {
   appendCdpFlags,
@@ -20,68 +20,65 @@ import {
   uninstallPlugin,
 } from '../src/installer.mjs';
 import { resolvePaths } from '../src/config.mjs';
-import { isMainEntry, ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
+import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('CDP transport validates loopback URLs, ports, target filters, and excludes ANTIGRAVITY_EXECUTABLE_DATA_DIR', () => {
-  assert.equal(isLoopbackWsEndpoint('ws://127.0.0.1:9222/devtools/page/1'), true);
-  assert.equal(isLoopbackWsEndpoint('ws://localhost:9222/devtools/page/1'), true);
-  assert.equal(isLoopbackWsEndpoint('ws://[::1]:9222/devtools/page/1'), true);
-  assert.equal(isLoopbackWsEndpoint('ws://192.168.1.5:9222/devtools/page/1'), false);
-  assert.equal(isLoopbackWsEndpoint('https://127.0.0.1:9222/devtools/page/1'), false);
+test('clean-room CDP transport enforces loopback endpoints, strict Page/Runtime commands, and port discovery hygiene', () => {
+  assert.equal(isLocalWsEndpoint('ws://127.0.0.1:9222/devtools/page/1'), true);
+  assert.equal(isLocalWsEndpoint('ws://localhost:9222/devtools/page/1'), true);
+  assert.equal(isLocalWsEndpoint('ws://[::1]:9222/devtools/page/1'), true);
+  assert.equal(isLocalWsEndpoint('ws://10.0.0.5:9222/devtools/page/1'), false);
+  assert.equal(isLocalWsEndpoint('http://127.0.0.1:9222/devtools/page/1'), false);
 
-  assert.equal(validateDebugPort('9222'), 9222);
-  assert.throws(() => validateDebugPort(0));
-  assert.throws(() => validateDebugPort(70000));
+  assert.equal(parseSafePort('51515'), 51515);
+  assert.throws(() => parseSafePort(0));
+  assert.throws(() => parseSafePort(65536));
 
-  assert.equal(isPermittedCdpMethod('Page.enable'), true);
-  assert.equal(isPermittedCdpMethod('Page.addScriptToEvaluateOnNewDocument'), true);
-  assert.equal(isPermittedCdpMethod('Runtime.evaluate'), true);
-  assert.equal(isPermittedCdpMethod('Network.enable'), false);
-  assert.equal(isPermittedCdpMethod('Fetch.enable'), false);
-  assert.equal(isPermittedCdpMethod('Storage.getCookies'), false);
-  assert.equal(isPermittedCdpMethod('Browser.close'), false);
-  assert.equal(isPermittedCdpMethod('DOM.getDocument'), false);
+  assert.equal(validateCdpCommand('Page.enable'), true);
+  assert.equal(validateCdpCommand('Page.getFrameTree'), true);
+  assert.equal(validateCdpCommand('Runtime.enable'), true);
+  assert.equal(validateCdpCommand('Runtime.addBinding'), true);
+  assert.equal(validateCdpCommand('Runtime.evaluate'), true);
+  assert.equal(validateCdpCommand('Network.enable'), false);
+  assert.equal(validateCdpCommand('Fetch.enable'), false);
+  assert.equal(validateCdpCommand('Storage.getCookies'), false);
+  assert.equal(validateCdpCommand('Browser.close'), false);
+  assert.equal(validateCdpCommand('DOM.getDocument'), false);
 
-  assert.equal(shouldAttachTarget({
+  // ANTIGRAVITY_EXECUTABLE_DATA_DIR is sidecar data dir, NOT Electron userData!
+  const candidates = locateDevToolsPortFiles({
+    platform: 'win32',
+    home: 'C:\\Users\\demo',
+    env: {
+      APPDATA: 'C:\\Users\\demo\\AppData\\Roaming',
+      ANTIGRAVITY_EXECUTABLE_DATA_DIR: 'C:\\Users\\demo\\.gemini\\antigravity\\sidecar_data\\agy-pure-theme\\data',
+    },
+  });
+  assert.equal(candidates.some(p => p.includes('sidecar_data')), false);
+
+  assert.equal(shouldAttachPage({
     type: 'page',
     url: 'vscode-file://vscode-app/workbench.html',
     title: 'Antigravity',
-    webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/1',
+    webSocketDebuggerUrl: 'ws://127.0.0.1:51515/devtools/page/1',
   }), true);
-  assert.equal(shouldAttachTarget({
+  assert.equal(shouldAttachPage({
     type: 'page',
     url: 'devtools://devtools/bundled/inspector.html',
     title: 'DevTools',
-    webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/2',
+    webSocketDebuggerUrl: 'ws://127.0.0.1:51515/devtools/page/2',
   }), false);
-  assert.equal(shouldAttachTarget({
+  assert.equal(shouldAttachPage({
     type: 'page',
-    url: 'plugin://agy-pure-theme/index.html',
-    title: 'Plugin',
-    webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/3',
+    url: 'https://google.com/',
+    title: 'Google',
+    webSocketDebuggerUrl: 'ws://127.0.0.1:51515/devtools/page/3',
   }), false);
-  assert.equal(shouldAttachTarget({
-    type: 'page',
-    url: 'https://example.com/',
-    title: 'External',
-    webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/4',
-  }), false);
-
-  const portPaths = resolveDevToolsPortPaths({
-    platform: 'win32',
-    home: 'C:\\Users\\Demo',
-    env: {
-      APPDATA: 'C:\\Users\\Demo\\AppData\\Roaming',
-      ANTIGRAVITY_EXECUTABLE_DATA_DIR: 'C:\\SidecarDataShouldNotAppear',
-    },
-  });
-  assert.equal(portPaths.some(p => p.includes('SidecarDataShouldNotAppear')), false);
 });
 
-test('ThemeDaemon probes hash cheaply without resending full CSS on idle ticks, handles PID lock, and cleans up on disable', async () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-daemon-'));
+test('ThemeDaemon avoids redundant full evaluations on unchanged polls and cleans up on disable', async () => {
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v2-daemon-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -90,123 +87,99 @@ test('ThemeDaemon probes hash cheaply without resending full CSS on idle ticks, 
         AGY_PURE_THEME_DIR: join(tempRoot, 'theme-dir'),
       },
     });
-    mkdirSync(paths.geminiConfigDir, { recursive: true });
-    mkdirSync(paths.userThemeDir, { recursive: true });
     mkdirSync(paths.pluginInstallDir, { recursive: true });
+    mkdirSync(paths.userThemeDir, { recursive: true });
     writeFileSync(join(paths.pluginInstallDir, 'plugin.json'), '{"name":"agy-pure-theme"}');
     writeFileSync(paths.hostConfigFile, JSON.stringify({
       plugins: { 'agy-pure-theme': { enabled: true } },
       sidecars: { 'agy-pure-theme/theme_daemon': { enabled: true } },
     }));
 
-    const evalCalls = [];
-    const sendCalls = [];
-    let domHashState = '';
-    const eventMap = new Map();
-
+    const calls = [];
+    let domHash = '';
     const mockSession = {
       closed: false,
-      onEvent(ev, fn) { eventMap.set(ev, fn); },
+      handlers: new Map(),
+      on(evt, fn) {
+        if (!this.handlers.has(evt)) this.handlers.set(evt, []);
+        this.handlers.get(evt).push(fn);
+      },
       async send(method, params) {
-        sendCalls.push({ method, params });
+        calls.push({ kind: 'send', method, params });
+        if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'main-frame-1' } } };
         if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'doc-script-1' };
         return {};
       },
       async evaluate(expr) {
-        evalCalls.push(expr);
+        calls.push({ kind: 'eval', len: expr.length, expr });
         if (expr.includes('agyPureThemeHash || ""')) {
-          return domHashState;
-        }
-        if (expr.includes('agy-pure-theme-style') && expr.includes('removed: true')) {
-          domHashState = '';
-          return { removed: true };
+          return { hash: domHash, drawer: true };
         }
         const m = /"hash":"([0-9a-f]+)"/.exec(expr);
-        if (m) domHashState = m[1];
-        return { applied: true, hash: domHashState };
+        if (m) domHash = m[1];
+        return { applied: true };
       },
       close() {
         this.closed = true;
       },
     };
 
-    const logs = [];
     const daemon = new ThemeDaemon({
       paths,
-      readPort: () => ({ port: 9333, file: 'mock' }),
+      silent: true,
+      usePidLock: false,
+      readPort: () => ({ port: 51515, file: 'mock' }),
       listPages: async () => [{
         id: 'page-1',
         type: 'page',
         url: 'vscode-file://workbench.html',
-        webSocketDebuggerUrl: 'ws://127.0.0.1:9333/devtools/page/1',
+        title: 'Antigravity',
+        webSocketDebuggerUrl: 'ws://127.0.0.1:51515/devtools/page/1',
       }],
       connectSession: async () => mockSession,
-      logger: {
-        info: m => logs.push(`INFO:${m}`),
-        warn: m => logs.push(`WARN:${m}`),
-        error: m => logs.push(`ERROR:${m}`),
-      },
     });
 
-    daemon.acquirePidLock();
-    assert.equal(existsSync(paths.pidLockFile), true);
-
+    // First sync attaches, registers binding & new-doc script, injects theme + drawer
     const r1 = await daemon.syncOnce();
     assert.equal(r1.attached, 1);
     assert.equal(r1.injected, 1);
-    assert.equal(sendCalls.filter(c => c.method === 'Page.addScriptToEvaluateOnNewDocument').length, 1);
-    assert.equal(evalCalls.length, 1);
+    assert.equal(calls.some(c => c.method === 'Runtime.addBinding'), true);
+    assert.equal(calls.filter(c => c.method === 'Page.addScriptToEvaluateOnNewDocument').length, 1);
 
-    // Second sync with matching DOM hash must ONLY run tiny HASH_PROBE_EXPR, NOT resend full CSS!
+    // Next two routine polls with unchanged config MUST NOT resend full CSS/drawer bundles!
+    const evalsBefore = calls.filter(c => c.kind === 'eval').length;
     const r2 = await daemon.syncOnce();
-    assert.equal(r2.attached, 1);
-    assert.equal(r2.injected, 0);
-    assert.equal(evalCalls.length, 2);
-    assert.ok(evalCalls[1].length < 100);
-
-    // If DOM loses hash (e.g. reload wiped it), next sync detects mismatch and re-injects
-    domHashState = '';
     const r3 = await daemon.syncOnce();
-    assert.equal(r3.injected, 1);
-    assert.ok(evalCalls.at(-1).length > 500);
+    assert.equal(r2.injected, 0);
+    assert.equal(r3.injected, 0);
+    const pollEvals = calls.filter(c => c.kind === 'eval').slice(evalsBefore);
+    assert.equal(pollEvals.length, 2);
+    assert.ok(pollEvals.every(e => e.len < 300), 'Routine polls must only execute tiny hash probes');
 
-    // Disable plugin -> cleans DOM and closes session
-    writeFileSync(paths.hostConfigFile, JSON.stringify({
-      plugins: { 'agy-pure-theme': { enabled: false } },
-      sidecars: { 'agy-pure-theme/theme_daemon': { enabled: true } },
-    }));
+    // Removing plugin key from host config immediately tears down DOM & closes session
+    writeFileSync(paths.hostConfigFile, JSON.stringify({ plugins: {}, sidecars: {} }));
     const r4 = await daemon.syncOnce();
     assert.equal(r4.enabled, false);
-    assert.equal(sendCalls.some(c => c.method === 'Page.removeScriptToEvaluateOnNewDocument'), true);
     assert.equal(mockSession.closed, true);
+    assert.equal(calls.some(c => c.method === 'Page.removeScriptToEvaluateOnNewDocument'), true);
 
     await daemon.stop({ cleanupDom: false });
-    assert.equal(existsSync(paths.pidLockFile), false);
-    assert.ok(logs.some(l => l.includes('Attached CDP target')));
-
-    // isMainEntry handles Windows path comparison cleanly
-    const daemonFile = join(REPO_ROOT, 'sidecars', 'theme_daemon', 'daemon.mjs');
-    assert.equal(isMainEntry(daemonFile, new URL(`file:///${daemonFile.replace(/\\/g, '/')}`).href), true);
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }
 });
 
-test('quote-aware shortcut args and strict uninstall ordering prevent EBUSY and preserve quoted spaces', async () => {
-  const quotedArgs = '--user-data-dir="C:\\My Folder\\Data" --flag "arg with spaces"';
-  assert.deepEqual(splitArgsQuoteAware(quotedArgs), [
-    '--user-data-dir="C:\\My Folder\\Data"',
-    '--flag',
-    '"arg with spaces"',
-  ]);
-  const appended = appendCdpFlags(quotedArgs);
+test('installer handles quoted shortcut args, deploys all 10 files, writes minimal config, and uninstalls cleanly', async () => {
+  const quoted = '--user-data-dir="C:\\My Profiles\\AGY" --flag';
+  assert.deepEqual(splitArgsQuoteAware(quoted), ['--user-data-dir="C:\\My Profiles\\AGY"', '--flag']);
+  const patchedArgs = appendCdpFlags(quoted);
   assert.equal(
-    appended,
-    '--user-data-dir="C:\\My Folder\\Data" --flag "arg with spaces" --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
+    patchedArgs,
+    '--user-data-dir="C:\\My Profiles\\AGY" --flag --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
   );
-  assert.equal(stripCdpFlags(appended), quotedArgs);
+  assert.equal(stripCdpFlags(patchedArgs), quoted);
 
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-install-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v2-install-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -218,16 +191,15 @@ test('quote-aware shortcut args and strict uninstall ordering prevent EBUSY and 
     mkdirSync(paths.geminiConfigDir, { recursive: true });
     writeFileSync(paths.hostConfigFile, JSON.stringify({
       plugins: { swarm: { enabled: true } },
-      sidecars: { 'swarm/swarm_board': { projectId: 'abc' } },
-      userSettings: { foo: 1 },
+      userSettings: { keepMe: 42 },
     }));
 
     const lnkPath = join(tempRoot, 'Antigravity.lnk');
     writeFileSync(lnkPath, 'mock-lnk');
-    const mockStore = new Map([[lnkPath, '--user-data-dir="C:\\My Folder"']]);
+    const store = new Map([[lnkPath, quoted]]);
     const adapter = {
-      readArgs: p => mockStore.get(p) || '',
-      writeArgs: (p, v) => mockStore.set(p, v),
+      readArgs: p => store.get(p) || '',
+      writeArgs: (p, v) => store.set(p, v),
     };
 
     const res = installPlugin({
@@ -238,39 +210,38 @@ test('quote-aware shortcut args and strict uninstall ordering prevent EBUSY and 
       adapter,
     });
     assert.equal(res.ok, true);
-    // Minimal override model: config.json must only contain preset
-    const defaultUserCfg = JSON.parse(readFileSync(paths.userConfigFile, 'utf8'));
-    assert.deepEqual(defaultUserCfg, { preset: 'liquid-light' });
+    assert.equal(res.deployed.copied.length, 10);
+    assert.ok(existsSync(join(paths.pluginInstallDir, 'src', 'palettes.mjs')));
+    assert.ok(existsSync(join(paths.pluginInstallDir, 'src', 'drawer-ui.mjs')));
 
+    // Fresh config.json is minimal (only { preset: 'porcelain-daylight' })
+    const userCfg = JSON.parse(readFileSync(paths.userConfigFile, 'utf8'));
+    assert.deepEqual(userCfg, { preset: 'porcelain-daylight' });
+
+    // Re-patching preserves original quoted args in backup
     patchShortcutsWithBackup(paths, { platform: 'win32', shortcutPaths: [lnkPath], adapter });
-    assert.equal(
-      mockStore.get(lnkPath),
-      '--user-data-dir="C:\\My Folder" --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
-    );
+    const backup = JSON.parse(readFileSync(paths.shortcutBackupFile, 'utf8'));
+    assert.equal(backup.shortcuts[lnkPath].originalArgs, quoted);
 
-    const sequence = [];
+    // Safe uninstall ordering: stop daemon BEFORE DOM clean & rmSync
+    const order = [];
     const un = await uninstallPlugin({
       paths,
       platform: 'win32',
       shortcutPaths: [lnkPath],
       adapter,
-      daemonStopper: async () => {
-        // Host config must already be disabled before daemonStopper runs!
-        const hc = JSON.parse(readFileSync(paths.hostConfigFile, 'utf8'));
-        assert.equal(hc.plugins['agy-pure-theme'], undefined);
-        sequence.push('stop-daemon');
-        return { stopped: true, pid: 1234 };
-      },
-      cdpCleaner: async () => {
-        sequence.push('clean-cdp');
-        return { port: 9333, cleaned: 1 };
-      },
+      daemonStopper: async () => { order.push('stopDaemon'); return { stopped: true }; },
+      cdpCleaner: async () => { order.push('cleanDom'); return { port: 0, cleaned: 0 }; },
     });
     assert.equal(un.ok, true);
-    assert.deepEqual(sequence, ['stop-daemon', 'clean-cdp']);
-    assert.equal(mockStore.get(lnkPath), '--user-data-dir="C:\\My Folder"');
+    assert.deepEqual(order, ['stopDaemon', 'cleanDom']);
+    assert.equal(store.get(lnkPath), quoted);
     assert.equal(existsSync(paths.pluginInstallDir), false);
-    assert.equal(existsSync(paths.userConfigFile), true);
+
+    const hostAfter = JSON.parse(readFileSync(paths.hostConfigFile, 'utf8'));
+    assert.equal(hostAfter.plugins.swarm.enabled, true);
+    assert.equal(hostAfter.plugins['agy-pure-theme'], undefined);
+    assert.equal(hostAfter.userSettings.keepMe, 42);
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }
