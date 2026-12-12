@@ -48,7 +48,7 @@ button[${TRIGGER_ATTR}] .agy-tb-dot {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: var(--primary, #2563eb);
+  background: var(--primary, #0ea5e9);
   opacity: 0;
   transform: scale(0.5);
   transition: opacity 140ms ease, transform 140ms ease, background-color 140ms ease;
@@ -87,55 +87,56 @@ const DRAWER_CSS = `
 
 .agy-root {
   --d-bg: #ffffff;
-  --d-bg-subtle: #f4f7fb;
-  --d-track: #e9eff7;
+  --d-bg-subtle: #f3f9fe;
+  --d-track: #e4f1fb;
   --d-pill: #ffffff;
-  --d-pill-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
-  --d-border: #d7e0ec;
-  --d-divider: #e6ecf4;
-  --d-ink: #0f172a;
-  --d-ink-2: #475569;
-  --d-ink-3: #64748b;
-  --d-hover: #edf2f8;
+  --d-pill-shadow: 0 1px 2px rgba(14, 70, 110, 0.08), 0 0 0 1px rgba(14, 70, 110, 0.06);
+  --d-border: #cfe4f5;
+  --d-divider: #e3f0fa;
+  --d-ink: #172530;
+  --d-ink-2: #3d5668;
+  --d-ink-3: #637d8f;
+  --d-hover: #eaf4fc;
   --d-input-bg: #ffffff;
-  --d-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 18px 44px rgba(15, 23, 42, 0.16);
-  --d-accent: #2563eb;
-  --d-accent-soft: rgba(37, 99, 235, 0.10);
+  --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
+  --d-accent: #0ea5e9;
+  --d-accent-soft: rgba(14, 165, 233, 0.11);
   --d-accent-fg: #ffffff;
   --d-warn: #d97706;
   --d-warn-soft: rgba(217, 119, 6, 0.12);
   --d-danger: #dc2626;
   --d-thumb: #ffffff;
-  --d-thumb-ring: rgba(15, 23, 42, 0.22);
-  --d-scroll: rgba(15, 23, 42, 0.18);
+  --d-thumb-ring: rgba(15, 23, 42, 0.20);
+  --d-scroll: rgba(14, 90, 140, 0.18);
   color: var(--d-ink);
   font-size: 12px;
   line-height: 1.45;
 }
 
+/* Pure neutral graphite dark chrome — ZERO dark blue */
 .agy-root[data-tone="dark"] {
-  --d-bg: #151a25;
-  --d-bg-subtle: #1c2231;
-  --d-track: #22293b;
-  --d-pill: #2c354c;
+  --d-bg: #18181b;
+  --d-bg-subtle: #202024;
+  --d-track: #29292f;
+  --d-pill: #34343c;
   --d-pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
-  --d-border: #2e384e;
-  --d-divider: #232b3e;
-  --d-ink: #f1f5f9;
-  --d-ink-2: #c4cfe2;
-  --d-ink-3: #8795ae;
-  --d-hover: #242c3f;
-  --d-input-bg: #11151f;
+  --d-border: #36363e;
+  --d-divider: #28282e;
+  --d-ink: #f2f2f4;
+  --d-ink-2: #c8c8cf;
+  --d-ink-3: #8e8e97;
+  --d-hover: #2a2a31;
+  --d-input-bg: #131316;
   --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 52px rgba(0, 0, 0, 0.62);
-  --d-accent: #5b9bff;
-  --d-accent-soft: rgba(91, 155, 255, 0.16);
-  --d-accent-fg: #07101f;
+  --d-accent: #38bdf8;
+  --d-accent-soft: rgba(56, 189, 248, 0.16);
+  --d-accent-fg: #081a24;
   --d-warn: #fbbf24;
   --d-warn-soft: rgba(251, 191, 36, 0.16);
-  --d-danger: #f87171;
-  --d-thumb: #f8fafc;
+  --d-danger: #fb7185;
+  --d-thumb: #f4f4f6;
   --d-thumb-ring: rgba(0, 0, 0, 0.44);
-  --d-scroll: rgba(226, 238, 255, 0.20);
+  --d-scroll: rgba(255, 255, 255, 0.18);
 }
 
 *, *::before, *::after {
@@ -191,7 +192,7 @@ const DRAWER_CSS = `
   position: fixed;
   top: 74px;
   right: 14px;
-  width: 356px;
+  width: 360px;
   max-height: calc(100vh - 88px);
   display: flex;
   flex-direction: column;
@@ -363,13 +364,19 @@ const DRAWER_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 .agy-section-title {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--d-ink-3);
+}
+.agy-section-desc {
+  font-size: 10.5px;
+  color: var(--d-ink-3);
+  margin: -3px 0 8px;
+  line-height: 1.4;
 }
 .agy-badge-hint {
   font-size: 10px;
@@ -672,17 +679,29 @@ const DRAWER_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 5px 3px 7px;
+  padding: 3px 5px 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--d-border);
   background: var(--d-bg-subtle);
   font-size: 11px;
   color: var(--d-ink);
   cursor: pointer;
+  max-width: 100%;
 }
 .agy-saved-chip:hover {
   border-color: var(--d-accent);
   background: var(--d-accent-soft);
+}
+.agy-saved-chip[data-active="true"] {
+  border-color: var(--d-accent);
+  background: var(--d-accent-soft);
+  font-weight: 600;
+}
+.agy-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
 }
 .agy-saved-dots {
   display: inline-flex;
@@ -708,13 +727,24 @@ const DRAWER_CSS = `
   justify-content: center;
   padding: 0;
   font-size: 11px;
+  flex-shrink: 0;
 }
 .agy-saved-del:hover {
   background: var(--d-hover);
   color: var(--d-danger);
 }
 
-/* Pattern Preview 2x3 Grid */
+/* Custom Wallpaper Upload Panel */
+.agy-wp-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.agy-wp-file-input {
+  display: none;
+}
+
+/* Pattern & Decor Preview Grids */
 .agy-pattern-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -758,39 +788,6 @@ const DRAWER_CSS = `
   font-size: 10.5px;
   font-weight: 500;
   color: var(--d-ink);
-}
-
-/* Decor Pack Chips */
-.agy-decor-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.agy-decor-btn {
-  height: 30px;
-  padding: 0 6px;
-  border-radius: 7px;
-  border: 1px solid var(--d-divider);
-  background: var(--d-bg-subtle);
-  color: var(--d-ink-2);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-.agy-decor-btn:hover {
-  border-color: var(--d-border);
-  color: var(--d-ink);
-}
-.agy-decor-btn[aria-pressed="true"] {
-  border-color: var(--d-accent);
-  background: var(--d-accent-soft);
-  color: var(--d-ink);
-  font-weight: 600;
 }
 
 /* Sliders */
@@ -1057,7 +1054,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.0.0';
+  const DRAWER_VER = '3.1.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1085,6 +1082,7 @@ export function buildDrawerExpression({
       patterns: Array.isArray(CFG.initialState?.patterns) ? CFG.initialState.patterns : CFG.patterns,
       decorPacks: Array.isArray(CFG.initialState?.decorPacks) ? CFG.initialState.decorPacks : CFG.decorPacks,
       quickAccents: Array.isArray(CFG.initialState?.quickAccents) ? CFG.initialState.quickAccents : CFG.quickAccents,
+      wallpapers: Array.isArray(CFG.initialState?.wallpapers) ? CFG.initialState.wallpapers : [],
       customCss: typeof CFG.initialState?.customCss === 'string' ? CFG.initialState.customCss : '',
       uiFonts: Array.isArray(CFG.initialState?.uiFonts) ? CFG.initialState.uiFonts : [{ label: 'System Default', value: '' }],
       monoFonts: Array.isArray(CFG.initialState?.monoFonts) ? CFG.initialState.monoFonts : [{ label: 'System Default', value: '' }],
@@ -1155,42 +1153,76 @@ export function buildDrawerExpression({
 
     const makePatternPreviewSvg = id => {
       if (id === 'none') {
-        return svgEl('0 0 64 24', 44, [{ d: 'M16 12 H48', 'stroke-opacity': '0.35', 'stroke-dasharray': '3 3' }]);
+        return svgEl('0 0 64 24', 46, [{ d: 'M16 12 H48', 'stroke-opacity': '0.32', 'stroke-dasharray': '3 3' }]);
       }
-      if (id === 'dots') {
+      if (id === 'paper-grain') {
         return svgEl('0 0 64 24', 52, [
-          { tag: 'circle', cx: '10', cy: '6', r: '1.5', fill: 'currentColor', stroke: 'none' },
-          { tag: 'circle', cx: '26', cy: '6', r: '1.5', fill: 'currentColor', stroke: 'none' },
-          { tag: 'circle', cx: '42', cy: '6', r: '1.5', fill: 'currentColor', stroke: 'none' },
-          { tag: 'circle', cx: '58', cy: '6', r: '1.5', fill: 'currentColor', stroke: 'none' },
-          { tag: 'circle', cx: '18', cy: '16', r: '1.5', fill: 'var(--d-accent)', stroke: 'none' },
-          { tag: 'circle', cx: '34', cy: '16', r: '1.5', fill: 'var(--d-accent)', stroke: 'none' },
-          { tag: 'circle', cx: '50', cy: '16', r: '1.5', fill: 'var(--d-accent)', stroke: 'none' },
+          { d: 'M6 7 Q12 5 18 8 M36 6 Q42 8 48 5 M16 17 Q24 15 31 18 M44 16 Q51 14 58 17', 'stroke-width': '1', 'stroke-opacity': '0.52' },
+          { tag: 'circle', cx: '26', cy: '9', r: '1.1', fill: 'var(--d-accent)', stroke: 'none' },
+          { tag: 'circle', cx: '52', cy: '11', r: '1.0', fill: 'currentColor', 'fill-opacity': '0.45', stroke: 'none' },
         ]);
       }
-      if (id === 'grid') {
+      if (id === 'notebook-lines') {
         return svgEl('0 0 64 24', 52, [
-          { d: 'M0 12 H64 M16 0 V24 M32 0 V24 M48 0 V24', 'stroke-width': '1', 'stroke-opacity': '0.45' },
-          { tag: 'circle', cx: '32', cy: '12', r: '1.8', fill: 'var(--d-accent)', stroke: 'none' },
+          { d: 'M4 6 H60 M4 12 H60 M4 18 H60', 'stroke-width': '1', 'stroke-opacity': '0.48' },
+          { d: 'M4 12 H24', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
         ]);
       }
-      if (id === 'topo') {
+      if (id === 'soft-grid') {
         return svgEl('0 0 64 24', 52, [
-          { d: 'M2 7 Q18 1 34 7 T62 7', 'stroke-width': '1.2', 'stroke-opacity': '0.5' },
-          { d: 'M2 15 Q18 9 34 15 T62 15', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
-          { d: 'M2 21 Q18 16 34 21 T62 21', 'stroke-width': '1.1', 'stroke-opacity': '0.4' },
+          { d: 'M0 8 H64 M0 16 H64 M16 0 V24 M32 0 V24 M48 0 V24', 'stroke-width': '0.9', 'stroke-opacity': '0.42' },
         ]);
       }
-      if (id === 'waves') {
+      if (id === 'linen-weave') {
         return svgEl('0 0 64 24', 52, [
-          { d: 'M2 14 A10 10 0 0 1 22 14 A10 10 0 0 1 42 14 A10 10 0 0 1 62 14', 'stroke-width': '1.2', 'stroke-opacity': '0.55' },
-          { d: 'M12 22 A10 10 0 0 1 32 22 A10 10 0 0 1 52 22', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
+          { d: 'M4 6 H18 M24 6 H40 M46 6 H60 M10 16 H26 M32 16 H48 M54 16 H62', 'stroke-width': '1', 'stroke-opacity': '0.48' },
+          { d: 'M14 2 V12 M34 10 V22 M52 2 V12', stroke: 'var(--d-accent)', 'stroke-width': '1', 'stroke-opacity': '0.65' },
         ]);
       }
       return svgEl('0 0 64 24', 52, [
-        { d: 'M14 20 C16 10 24 5 34 4 C32 13 24 18 14 20 Z', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
-        { d: 'M36 20 C38 12 45 8 54 7 C52 15 45 19 36 20 Z', 'stroke-width': '1.1', 'stroke-opacity': '0.55' },
+        { d: 'M16 2 V22', stroke: 'var(--d-accent)', 'stroke-width': '1.6' },
+        { d: 'M20 2 V22', 'stroke-width': '0.9', 'stroke-opacity': '0.42' },
+        { d: 'M26 8 H54 M26 14 H48', 'stroke-width': '1', 'stroke-opacity': '0.32' },
       ]);
+    };
+
+    const makeDecorPreviewSvg = id => {
+      if (id === 'none') {
+        return svgEl('0 0 48 24', 40, [{ d: 'M12 12 H36', 'stroke-opacity': '0.32', 'stroke-dasharray': '3 3' }]);
+      }
+      if (id === 'geometric') {
+        return svgEl('0 0 48 24', 44, [
+          { tag: 'circle', cx: '24', cy: '12', r: '8', 'stroke-width': '1', 'stroke-opacity': '0.45', 'stroke-dasharray': '2 2' },
+          { d: 'M24 6 L26 10.2 L30 12 L26 13.8 L24 18 L22 13.8 L18 12 L22 10.2 Z', fill: 'var(--d-accent)', stroke: 'none' },
+        ]);
+      }
+      if (id === 'botanical') {
+        return svgEl('0 0 48 24', 44, [
+          { d: 'M14 19 C16 10 22 5 34 4 C32 13 25 18 14 19 Z', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
+          { d: 'M14 19 C21 13 27 8 34 4', 'stroke-width': '1', 'stroke-opacity': '0.55' },
+        ]);
+      }
+      if (id === 'constellation') {
+        return svgEl('0 0 48 24', 44, [
+          { d: 'M10 17 L20 7 L31 15 L39 6', 'stroke-width': '1', 'stroke-opacity': '0.5', 'stroke-dasharray': '2 2' },
+          { tag: 'circle', cx: '10', cy: '17', r: '1.8', fill: 'currentColor', stroke: 'none' },
+          { tag: 'circle', cx: '20', cy: '7', r: '2.2', fill: 'var(--d-accent)', stroke: 'none' },
+          { tag: 'circle', cx: '31', cy: '15', r: '2.0', fill: 'var(--d-accent)', stroke: 'none' },
+          { tag: 'circle', cx: '39', cy: '6', r: '1.8', fill: 'currentColor', stroke: 'none' },
+        ]);
+      }
+      return svgEl('0 0 48 24', 44, [
+        { tag: 'polygon', points: '24,3 35,12 24,21 13,12', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
+        { tag: 'polygon', points: '24,7 29,12 24,17 19,12', fill: 'var(--d-accent)', 'fill-opacity': '0.35', stroke: 'none' },
+      ]);
+    };
+
+    const formatFriendlyError = rawErr => {
+      const text = String(rawErr?.message || rawErr || '');
+      if (/timed out/i.test(text)) return '同步超时，请重试';
+      if (/binding unavailable/i.test(text)) return '主题服务正在重连，请稍候再试';
+      if (/exceeds|10 MB/i.test(text)) return '图片体积超过 10 MB 限制';
+      return text || '操作未完成，请重试';
     };
 
     // RPC transport via CDP Runtime.addBinding
@@ -1205,7 +1237,7 @@ export function buildDrawerExpression({
       item.resolve(response);
     };
 
-    const callRpc = (action, payload) => new Promise((resolve, reject) => {
+    const callRpc = (action, payload, timeoutMs = 12000) => new Promise((resolve, reject) => {
       const fn = window[CFG.bindingName];
       if (typeof fn !== 'function') {
         reject(new Error('Theme daemon binding unavailable'));
@@ -1215,7 +1247,7 @@ export function buildDrawerExpression({
       const timer = setTimeout(() => {
         pendingRpc.delete(id);
         reject(new Error('Theme studio request timed out'));
-      }, 10000);
+      }, timeoutMs);
       pendingRpc.set(id, { resolve, reject, timer });
       try {
         fn(JSON.stringify({ id, action, payload }));
@@ -1260,26 +1292,40 @@ export function buildDrawerExpression({
         statusTimer = setTimeout(() => {
           statusEl.textContent = '纯色主题 · 实时生效';
           statusEl.setAttribute('data-kind', 'idle');
-        }, 2600);
+        }, 2800);
       }
     };
 
+    // Serialized patch queue — prevents overlapping RPC storms on rapid clicks/drags
     let patchTimer = null;
+    let patchInFlight = false;
     let queuedPatch = {};
+
     const flushPatch = async () => {
-      const patch = queuedPatch;
-      queuedPatch = {};
-      if (!Object.keys(patch).length) return;
+      if (patchInFlight) return;
+      if (!Object.keys(queuedPatch).length) return;
+      patchInFlight = true;
       try {
-        const res = await callRpc('patchConfig', patch);
-        if (res?.ok && res.state) {
-          applyIncomingState(res.state);
-          setStatus('已保存并实时更新', 'ok');
-        } else if (res?.error) {
-          setStatus(res.error, 'error');
+        while (Object.keys(queuedPatch).length > 0) {
+          const patch = queuedPatch;
+          queuedPatch = {};
+          try {
+            const res = await callRpc('patchConfig', patch);
+            if (res?.ok && res.state) {
+              applyIncomingState(res.state);
+              setStatus('已保存并实时更新', 'ok');
+            } else if (res?.error) {
+              setStatus(formatFriendlyError(res.error), 'error');
+            }
+          } catch (err) {
+            setStatus(formatFriendlyError(err), 'error');
+          }
         }
-      } catch (err) {
-        setStatus(err?.message || '同步失败', 'error');
+      } finally {
+        patchInFlight = false;
+        if (Object.keys(queuedPatch).length > 0) {
+          void flushPatch();
+        }
       }
     };
 
@@ -1314,12 +1360,12 @@ export function buildDrawerExpression({
       const p = state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
       const sw = p.swatches || {};
       return {
-        canvas: sw.canvas || '#FFFFFF',
-        sidebar: sw.sidebar || '#EFF4FA',
-        surface: sw.surface || '#F7F9FC',
-        accent: sw.accent || '#2563EB',
-        foreground: sw.ink || '#0F172A',
-        codeColor: sw.code || '#137333',
+        canvas: sw.canvas || '#F8FCFF',
+        sidebar: sw.sidebar || '#E4F2FE',
+        surface: sw.surface || '#EEF7FF',
+        accent: sw.accent || '#0EA5E9',
+        foreground: sw.ink || '#172530',
+        codeColor: sw.code || '#15803D',
       };
     };
 
@@ -1479,7 +1525,7 @@ export function buildDrawerExpression({
     const tabDecorBtn = el('button', {
       type: 'button',
       className: 'agy-tab-btn',
-      text: '装饰与字体',
+      text: '画布与装饰',
       attrs: { role: 'tab', 'aria-selected': 'false' },
       onClick: () => switchTab('decor'),
     });
@@ -1501,7 +1547,6 @@ export function buildDrawerExpression({
 
     // ---------------- TAB 1: COLORS & CUSTOM STUDIO ----------------
 
-    // 1. 2x3 Solid Presets Gallery
     const galleryEl = el('div', { className: 'agy-gallery' });
     const presetButtons = new Map();
 
@@ -1521,7 +1566,7 @@ export function buildDrawerExpression({
             el('div', { className: 'agy-mini-top-lines' }, [
               el('div', { className: 'agy-mini-line-row' }, [
                 el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '48%' } }),
-                el('div', { className: 'agy-mini-code-pill', style: { background: sw.code || '#137333' } }),
+                el('div', { className: 'agy-mini-code-pill', style: { background: sw.code || '#15803D' } }),
               ]),
               el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '72%' } }),
             ]),
@@ -1576,12 +1621,9 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 2. Quick Accent Dots
     const accentDotsRow = el('div', { className: 'agy-accent-row' });
-    const accentDotButtons = [];
     const buildQuickAccents = () => {
       accentDotsRow.replaceChildren();
-      accentDotButtons.length = 0;
       const isDark = detectDarkTone();
       const defs = getEffectiveDefaults();
       const activeAcc = (state.config.customColors?.accent || defs.accent || '').toUpperCase();
@@ -1599,7 +1641,6 @@ export function buildDrawerExpression({
         }, [
           el('span', { className: 'agy-accent-dot-inner', style: { background: hex } }),
         ]);
-        accentDotButtons.push({ item, btn: b });
         accentDotsRow.appendChild(b);
       }
     };
@@ -1611,7 +1652,6 @@ export function buildDrawerExpression({
       accentDotsRow,
     ]);
 
-    // 3. Full Custom Theme Color Studio (6 Core Pickers + Save/Apply User Themes)
     const colorControls = new Map();
     const colorGrid = el('div', { className: 'agy-color-grid' });
     const COLOR_FIELDS = [
@@ -1689,10 +1729,10 @@ export function buildDrawerExpression({
             applyIncomingState(res.state);
             setStatus('已保存到我的配色方案', 'ok');
           } else if (res?.error) {
-            setStatus(res.error, 'error');
+            setStatus(formatFriendlyError(res.error), 'error');
           }
         } catch (err) {
-          setStatus(err?.message || '保存失败', 'error');
+          setStatus(formatFriendlyError(err), 'error');
         }
       },
     });
@@ -1716,9 +1756,9 @@ export function buildDrawerExpression({
         const base = state.presets.find(p => p.id === item.preset) || state.presets[0] || {};
         const sw = base.swatches || {};
         const cc = item.customColors || {};
-        const c1 = cc.sidebar || sw.sidebar || '#EFF4FA';
-        const c2 = cc.canvas || sw.canvas || '#FFFFFF';
-        const c3 = cc.accent || sw.accent || '#2563EB';
+        const c1 = cc.sidebar || sw.sidebar || '#E4F2FE';
+        const c2 = cc.canvas || sw.canvas || '#F8FCFF';
+        const c3 = cc.accent || sw.accent || '#0EA5E9';
 
         const chip = el('div', {
           className: 'agy-saved-chip',
@@ -1737,7 +1777,7 @@ export function buildDrawerExpression({
             el('span', { className: 'agy-saved-dot', style: { background: c2 } }),
             el('span', { className: 'agy-saved-dot', style: { background: c3 } }),
           ]),
-          el('span', { text: item.name }),
+          el('span', { className: 'agy-chip-name', text: item.name }),
           el('button', {
             type: 'button',
             className: 'agy-saved-del',
@@ -1752,7 +1792,7 @@ export function buildDrawerExpression({
                   setStatus('已删除配色方案', 'ok');
                 }
               } catch (err) {
-                setStatus(err?.message || '删除失败', 'error');
+                setStatus(formatFriendlyError(err), 'error');
               }
             },
           }),
@@ -1778,7 +1818,7 @@ export function buildDrawerExpression({
     paneColors.appendChild(quickAccentSection);
     paneColors.appendChild(customSection);
 
-    // ---------------- TAB 2: PATTERNS, SIDEBAR DISTINCTION & FONTS ----------------
+    // ---------------- TAB 2: CUSTOM WALLPAPER, READING CANVASES & DECOR ----------------
 
     const makeSwitchRow = (title, sub, onToggle) => {
       const btn = el('button', {
@@ -1820,20 +1860,143 @@ export function buildDrawerExpression({
       return { row, input, valEl, format };
     };
 
-    // 1. Sidebar & Panel Color/Icon Distinction Toggle
-    const sidebarAccentsSwitch = makeSwitchRow(
-      '侧边栏与面板分色图标',
-      '区分新建、自动化、置顶、5色项目组、运行态及标题层次',
-      val => sendPatch({ sidebarAccents: val }),
-    );
-    const readabilitySection = el('div', { className: 'agy-section' }, [
+    // 1. Custom Background Image (Restored, crisp tinted panels)
+    const wpBadge = el('span', { className: 'agy-badge-hint', text: '未启用' });
+    const wpFileInput = el('input', {
+      type: 'file',
+      className: 'agy-wp-file-input',
+      attrs: { accept: 'image/png,image/jpeg,image/webp' },
+      onChange: () => {
+        const file = wpFileInput.files?.[0];
+        wpFileInput.value = '';
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          setStatus('图片体积超过 10 MB 限制', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUri = typeof reader.result === 'string' ? reader.result : '';
+          if (!dataUri) return;
+          setStatus('正在导入本地背景图...', 'ok');
+          try {
+            const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri }, 25000);
+            if (res?.ok && res.state) {
+              applyIncomingState(res.state);
+              setStatus('已应用自定义背景图', 'ok');
+            } else if (res?.error) {
+              setStatus(formatFriendlyError(res.error), 'error');
+            }
+          } catch (err) {
+            setStatus(formatFriendlyError(err), 'error');
+          }
+        };
+        reader.onerror = () => setStatus('读取本地图片失败', 'error');
+        reader.readAsDataURL(file);
+      },
+    });
+
+    const uploadWpBtn = el('button', {
+      type: 'button',
+      className: 'agy-btn agy-btn-primary',
+      text: '选择本地图片...',
+      onClick: () => wpFileInput.click(),
+    });
+    const disableWpBtn = el('button', {
+      type: 'button',
+      className: 'agy-btn',
+      text: '关闭图片背景',
+      onClick: () => sendPatch({ wallpaper: 'none' }),
+    });
+
+    const wpListEl = el('div', { className: 'agy-saved-list' });
+    const renderWallpapersList = () => {
+      wpListEl.replaceChildren();
+      const list = Array.isArray(state.wallpapers) ? state.wallpapers : [];
+      if (!list.length) {
+        wpListEl.hidden = true;
+        return;
+      }
+      wpListEl.hidden = false;
+      const curActive = state.config.wallpaper === 'custom' ? state.config.wallpaperPath : '';
+      for (const item of list) {
+        const isCurrent = Boolean(curActive && curActive === item.name);
+        const chip = el('div', {
+          className: 'agy-saved-chip',
+          attrs: {
+            role: 'button',
+            tabindex: '0',
+            'data-active': String(isCurrent),
+            title: '点击设为背景图：' + item.name,
+          },
+          onClick: () => sendPatch({ wallpaper: 'custom', wallpaperPath: item.name, paused: false }),
+        }, [
+          el('span', { className: 'agy-chip-name', text: item.name }),
+          el('button', {
+            type: 'button',
+            className: 'agy-saved-del',
+            text: '×',
+            attrs: { 'aria-label': '删除背景图 ' + item.name },
+            onClick: async e => {
+              e.stopPropagation();
+              try {
+                const res = await callRpc('deleteWallpaper', { filename: item.name });
+                if (res?.ok && res.state) {
+                  applyIncomingState(res.state);
+                  setStatus('已移除本地背景图', 'ok');
+                }
+              } catch (err) {
+                setStatus(formatFriendlyError(err), 'error');
+              }
+            },
+          }),
+        ]);
+        wpListEl.appendChild(chip);
+      }
+    };
+
+    const wpScrimSlider = makeSlider({
+      label: '护眼遮罩浓度（越高文字越清晰）',
+      min: 0,
+      max: 0.92,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
+    });
+    const wpOpacitySlider = makeSlider({
+      label: '背景图片可见度',
+      min: 0.15,
+      max: 1.0,
+      step: 0.05,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ wallpaperOpacity: Number(v.toFixed(2)) }, imm),
+    });
+    const wpBlurSlider = makeSlider({
+      label: '图片自身柔焦',
+      min: 0,
+      max: 20,
+      step: 1,
+      format: v => Math.round(v) + ' px',
+      onInput: (v, imm) => sendPatch({ wallpaperBlur: Math.round(v) }, imm),
+    });
+
+    const wallpaperSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '可读性与分区高亮' }),
+        el('span', { className: 'agy-section-title', text: '自定义图片背景' }),
+        wpBadge,
       ]),
-      sidebarAccentsSwitch.row,
+      el('div', { className: 'agy-section-desc', text: '支持本地 PNG / JPG / WEBP（≤10 MB），自动叠加主题护眼遮罩保持阅读清晰' }),
+      el('div', { className: 'agy-wp-actions' }, [wpFileInput, uploadWpBtn, disableWpBtn]),
+      wpListEl,
+      el('div', { className: 'agy-slider-group', style: { marginTop: '9px' } }, [
+        wpScrimSlider.row,
+        wpOpacitySlider.row,
+        wpBlurSlider.row,
+      ]),
     ]);
 
-    // 2. Canvas Surface Patterns (2x3 Visual Tiles + Opacity Slider)
+    // 2. Reading-Friendly Canvas Patterns (2x3 Visual Tiles)
+    const patternHintBadge = el('span', { className: 'agy-badge-hint', text: '阅读友好' });
     const patternGrid = el('div', { className: 'agy-pattern-grid' });
     const patternButtons = new Map();
     for (const pat of state.patterns) {
@@ -1851,7 +2014,7 @@ export function buildDrawerExpression({
     }
 
     const patternOpacitySlider = makeSlider({
-      label: '底纹浓度',
+      label: '纸纹浓度',
       min: 0.03,
       max: 0.20,
       step: 0.01,
@@ -1861,36 +2024,53 @@ export function buildDrawerExpression({
 
     const patternSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '画布微纹图案' }),
+        el('span', { className: 'agy-section-title', text: '阅读友好画布底纹' }),
+        patternHintBadge,
       ]),
       patternGrid,
       el('div', { style: { marginTop: '8px' } }, [patternOpacitySlider.row]),
     ]);
 
-    // 3. Vector Decorative Motif Packs
-    const decorGrid = el('div', { className: 'agy-decor-grid' });
+    // 3. Vector Decorative Pattern Components (Visual preview cards + clear explanation)
+    const decorGrid = el('div', { className: 'agy-pattern-grid' });
     const decorButtons = new Map();
     for (const pack of state.decorPacks) {
       const btn = el('button', {
         type: 'button',
-        className: 'agy-decor-btn',
-        text: pack.label,
+        className: 'agy-pattern-card',
         attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
         onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
-      });
+      }, [
+        el('div', { className: 'agy-pattern-thumb' }, [makeDecorPreviewSvg(pack.id)]),
+        el('span', { className: 'agy-pattern-name', text: pack.label }),
+      ]);
       decorButtons.set(pack.id, btn);
       decorGrid.appendChild(btn);
     }
 
     const decorSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '矢量装饰图案组件' }),
-        el('span', { className: 'agy-badge-hint', text: '角落徽章 · 侧栏纹饰' }),
+        el('span', { className: 'agy-section-title', text: '装饰图案组件' }),
+        el('span', { className: 'agy-badge-hint', text: '左上角水印 · 输入框角标' }),
       ]),
+      el('div', { className: 'agy-section-desc', text: '在对话画布左上角、输入框右上角、侧栏与分隔线处添加随主题配色的线稿点缀' }),
       decorGrid,
     ]);
 
-    // 4. Geometry & Typography
+    // 4. Sidebar Distinction Toggle
+    const sidebarAccentsSwitch = makeSwitchRow(
+      '侧边栏与面板分色图标',
+      '区分新建、自动化、置顶、5色项目组、运行态及标题层次',
+      val => sendPatch({ sidebarAccents: val }),
+    );
+    const readabilitySection = el('div', { className: 'agy-section' }, [
+      el('div', { className: 'agy-section-head' }, [
+        el('span', { className: 'agy-section-title', text: '可读性与分区高亮' }),
+      ]),
+      sidebarAccentsSwitch.row,
+    ]);
+
+    // 5. Geometry & Typography
     const radiusSlider = makeSlider({
       label: '圆角弧度',
       min: 6,
@@ -1949,7 +2129,7 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 5. Advanced Fold
+    // 6. Advanced Fold
     const triggerSwitch = makeSwitchRow('显示顶栏主题按钮', '隐藏后仍可用 Alt+Shift+T 打开', val => {
       sendPatch({ showTriggerButton: val });
     });
@@ -1970,10 +2150,10 @@ export function buildDrawerExpression({
             applyIncomingState(res.state);
             setStatus('custom.css 已生效', 'ok');
           } else if (res?.error) {
-            setStatus(res.error, 'error');
+            setStatus(formatFriendlyError(res.error), 'error');
           }
         } catch (err) {
-          setStatus(err?.message || '保存 CSS 失败', 'error');
+          setStatus(formatFriendlyError(err), 'error');
         }
       },
     });
@@ -1986,10 +2166,10 @@ export function buildDrawerExpression({
           const res = await callRpc('resetConfig', {});
           if (res?.ok && res.state) {
             applyIncomingState(res.state);
-            setStatus('已恢复默认纯色主题', 'ok');
+            setStatus('已恢复默认晴空浅蓝主题', 'ok');
           }
         } catch (err) {
-          setStatus(err?.message || '重置失败', 'error');
+          setStatus(formatFriendlyError(err), 'error');
         }
       },
     });
@@ -2019,9 +2199,10 @@ export function buildDrawerExpression({
     ]);
     const advancedSection = el('div', { className: 'agy-section' }, [foldBtn, foldBody]);
 
-    paneDecor.appendChild(readabilitySection);
+    paneDecor.appendChild(wallpaperSection);
     paneDecor.appendChild(patternSection);
     paneDecor.appendChild(decorSection);
+    paneDecor.appendChild(readabilitySection);
     paneDecor.appendChild(typoSection);
     paneDecor.appendChild(advancedSection);
 
@@ -2060,9 +2241,9 @@ export function buildDrawerExpression({
 
       const defs = getEffectiveDefaults();
       const cc = c.customColors && typeof c.customColors === 'object' ? c.customColors : {};
-      const activeAccentHex = normalizeHex(cc.accent) || normalizeHex(defs.accent) || (isDark ? '#5B9BFF' : '#2563EB');
+      const activeAccentHex = normalizeHex(cc.accent) || normalizeHex(defs.accent) || (isDark ? '#38BDF8' : '#0EA5E9');
       rootWrap.style.setProperty('--d-accent', activeAccentHex);
-      rootWrap.style.setProperty('--d-accent-soft', 'color-mix(in srgb, ' + activeAccentHex + ' ' + (isDark ? '17%' : '11%') + ', transparent)');
+      rootWrap.style.setProperty('--d-accent-soft', 'color-mix(in srgb, ' + activeAccentHex + ' ' + (isDark ? '17%' : '12%') + ', transparent)');
       const hasCustom = Object.keys(cc).length > 0;
       clearCustomColorsBtn.disabled = !hasCustom;
 
@@ -2070,7 +2251,7 @@ export function buildDrawerExpression({
         const ctrl = colorControls.get(key);
         if (!ctrl) continue;
         const customHex = normalizeHex(cc[key]);
-        const effectiveHex = customHex || normalizeHex(defs[key]) || '#2563EB';
+        const effectiveHex = customHex || normalizeHex(defs[key]) || '#0EA5E9';
         ctrl.tile.setAttribute('data-custom', String(Boolean(customHex)));
         if (document.activeElement !== ctrl.picker) ctrl.picker.value = effectiveHex;
         if (document.activeElement !== ctrl.hexInput) ctrl.hexInput.value = effectiveHex;
@@ -2078,8 +2259,33 @@ export function buildDrawerExpression({
 
       renderSavedThemes();
 
+      // Custom Wallpaper UI sync
+      const wpActive = c.wallpaper === 'custom' && Boolean(c.wallpaperPath);
+      wpBadge.textContent = wpActive ? '已启用' : '未启用';
+      disableWpBtn.disabled = c.wallpaper !== 'custom';
+      renderWallpapersList();
+
+      const scrimVal = Number.isFinite(Number(c.wallpaperScrim)) ? Number(c.wallpaperScrim) : 0.62;
+      wpScrimSlider.input.value = String(scrimVal);
+      wpScrimSlider.valEl.textContent = wpScrimSlider.format(scrimVal);
+      wpScrimSlider.input.disabled = !wpActive;
+      wpScrimSlider.row.setAttribute('data-muted', String(!wpActive));
+
+      const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
+      wpOpacitySlider.input.value = String(opVal);
+      wpOpacitySlider.valEl.textContent = wpOpacitySlider.format(opVal);
+      wpOpacitySlider.input.disabled = !wpActive;
+      wpOpacitySlider.row.setAttribute('data-muted', String(!wpActive));
+
+      const blurVal = Number.isFinite(Number(c.wallpaperBlur)) ? Number(c.wallpaperBlur) : 0;
+      wpBlurSlider.input.value = String(blurVal);
+      wpBlurSlider.valEl.textContent = wpBlurSlider.format(blurVal);
+      wpBlurSlider.input.disabled = !wpActive;
+      wpBlurSlider.row.setAttribute('data-muted', String(!wpActive));
+
       sidebarAccentsSwitch.btn.setAttribute('aria-checked', String(c.sidebarAccents !== false));
 
+      patternHintBadge.textContent = wpActive ? '图片背景优先' : '阅读友好';
       const activePattern = c.canvasPattern || 'none';
       for (const [id, btn] of patternButtons.entries()) {
         btn.setAttribute('aria-pressed', String(activePattern === id));
@@ -2087,8 +2293,8 @@ export function buildDrawerExpression({
       const patOp = Number.isFinite(Number(c.patternOpacity)) ? Number(c.patternOpacity) : 0.08;
       patternOpacitySlider.input.value = String(patOp);
       patternOpacitySlider.valEl.textContent = patternOpacitySlider.format(patOp);
-      patternOpacitySlider.input.disabled = activePattern === 'none';
-      patternOpacitySlider.row.setAttribute('data-muted', String(activePattern === 'none'));
+      patternOpacitySlider.input.disabled = activePattern === 'none' || wpActive;
+      patternOpacitySlider.row.setAttribute('data-muted', String(activePattern === 'none' || wpActive));
 
       const activeDecor = c.decorPack || 'none';
       for (const [id, btn] of decorButtons.entries()) {
@@ -2122,6 +2328,7 @@ export function buildDrawerExpression({
         state.presets = next.presets;
         buildGallery();
       }
+      if (Array.isArray(next.wallpapers)) state.wallpapers = next.wallpapers;
       if (Array.isArray(next.uiFonts) && next.uiFonts.length) state.uiFonts = next.uiFonts;
       if (Array.isArray(next.monoFonts) && next.monoFonts.length) state.monoFonts = next.monoFonts;
       if (typeof next.customCss === 'string' && !state.cssDirty) state.customCss = next.customCss;

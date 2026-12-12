@@ -2,18 +2,22 @@ import { createHash } from 'node:crypto';
 import { NATIVE_MONO_FALLBACK, NATIVE_SANS_FALLBACK } from './config.mjs';
 import {
   buildCanvasPatternDataUri,
+  buildComposerBadgeDataUri,
   buildCornerArtDataUri,
   buildDividerOrnamentDataUri,
   buildSidebarDecorDataUri,
+  CANVAS_PATTERNS,
   DEFAULT_PRESET_ID,
   hasCustomColors,
   resolveCounterpartPresetId,
   resolveEffectiveTokens,
+  rgba,
   THEME_PRESETS,
 } from './palettes.mjs';
 
 export const STYLE_ELEMENT_ID = 'agy-pure-theme-style';
 export const DECOR_ELEMENT_ID = 'agy-pure-theme-decor';
+export const WALLPAPER_ELEMENT_ID = 'agy-pure-theme-wallpaper';
 
 function clamp(value, min, max, fallback) {
   const n = Number(value);
@@ -41,11 +45,13 @@ function resolveEffectivePresetAndTokens(config, dark) {
   };
 }
 
-function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight) {
+function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper) {
   const s = t.syntax;
   const e = t.editor;
   const c = t.charts;
   const sp = t.sidebarPalette;
+  const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
+  const shellToken = hasWallpaper ? 'transparent' : t.shell;
 
   return `
 :root,
@@ -56,11 +62,11 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --agy-pure-radius: ${cornerRadius}px;
   --agy-pure-line-height: ${proseLineHeight};
 
-  --background: ${t.canvas} !important;
-  --body-background: ${t.canvas} !important;
-  --content: ${t.canvas} !important;
-  --shell: ${t.shell} !important;
-  --shell-canvas: ${t.shell} !important;
+  --background: ${canvasToken} !important;
+  --body-background: ${canvasToken} !important;
+  --content: ${canvasToken} !important;
+  --shell: ${shellToken} !important;
+  --shell-canvas: ${shellToken} !important;
 
   --foreground: ${t.foreground} !important;
   --secondary-foreground: ${t.secondaryForeground} !important;
@@ -79,11 +85,11 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --hover-wash: ${t.hoverWash} !important;
   --bg-selection: ${e.selection} !important;
 
-  --sidebar: ${t.sidebar} !important;
+  --sidebar: ${hasWallpaper ? rgba(t.sidebar, 0.88) : t.sidebar} !important;
   --sidebar-secondary: ${t.sidebarSecondary} !important;
   --sidebar-muted: ${t.sidebarMuted} !important;
 
-  --card: ${t.cardBg} !important;
+  --card: ${hasWallpaper ? rgba(t.cardBg, 0.92) : t.cardBg} !important;
   --card-border: ${t.borderSubtle} !important;
   --card-edge: ${t.borderStrong} !important;
   --border: ${t.borderHairline} !important;
@@ -155,7 +161,53 @@ html[data-agy-pure-theme] body {
 `;
 }
 
-function buildSolidChromeAndCanvasCss(t, { cornerRadius, patternUri, cornerArtUri, decorPack, sidebarDecorUri }) {
+function buildWallpaperCanvasCss(hasWallpaper, borderHairline) {
+  if (!hasWallpaper) return '';
+  return `
+/* Custom Image Background Layering (crisp tinted panels, zero optical glass) */
+html, body {
+  background-color: transparent !important;
+}
+#root {
+  position: relative !important;
+  z-index: 1 !important;
+}
+#root,
+.agy-shell,
+body[data-agy-theme] .agy-shell,
+.agy-inset-shell,
+body[data-agy-theme] .agy-inset-shell,
+.agy-sheet,
+.agy-sheet[data-sheet-inset],
+.agy-sheet[data-sheet-inset] [data-main-content-body],
+[data-main-content-body],
+[data-testid="main-content-body"],
+[data-testid="conversation-list-sidebar"],
+[data-testid="conversation-list-sidebar"] .bg-sidebar,
+.browser-hole-opaque > .flex-1.min-h-0.flex.flex-col {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+.agy-sheet[data-sheet-inset] [data-main-content-body]::after {
+  box-shadow: inset 0 0 0 1px ${borderHairline} !important;
+}
+.agy-inset-shell [data-side-panel-strip],
+[data-side-panel-strip] {
+  background: transparent !important;
+}
+`;
+}
+
+function buildSolidChromeAndCanvasCss(t, {
+  cornerRadius,
+  patternUri,
+  patternMeta,
+  cornerArtUri,
+  composerBadgeUri,
+  decorPack,
+  sidebarDecorUri,
+  hasWallpaper,
+}) {
   const rCard = cornerRadius;
   const rComposer = cornerRadius + 3;
   const rBubble = cornerRadius + 2;
@@ -166,21 +218,30 @@ function buildSolidChromeAndCanvasCss(t, { cornerRadius, patternUri, cornerArtUr
   const convBgRepeats = [];
   const convBgPositions = [];
   const convBgSizes = [];
+  /* Top-left corner watermark art stays clearly visible even when right-side Theme Studio drawer is open */
   if (hasDecor && cornerArtUri) {
     convBgImages.push(`url("${cornerArtUri}")`);
     convBgRepeats.push('no-repeat');
-    convBgPositions.push('right 14px top 10px');
-    convBgSizes.push('196px 196px');
+    convBgPositions.push('left 14px top 10px');
+    convBgSizes.push('168px 168px');
   }
-  if (patternUri) {
+  if (!hasWallpaper && patternUri) {
     convBgImages.push(`url("${patternUri}")`);
-    convBgRepeats.push('repeat');
-    convBgPositions.push('top left');
-    convBgSizes.push('auto');
+    convBgRepeats.push(patternMeta?.repeat || 'repeat');
+    convBgPositions.push(patternMeta?.position || 'top left');
+    convBgSizes.push(patternMeta?.size || 'auto');
   }
   const convBgCss = convBgImages.length
     ? `background-image: ${convBgImages.join(', ')} !important; background-repeat: ${convBgRepeats.join(', ')} !important; background-position: ${convBgPositions.join(', ')} !important; background-size: ${convBgSizes.join(', ')} !important;`
     : 'background-image: none !important;';
+
+  const titleBg = hasWallpaper ? rgba(t.titleBg, 0.90) : t.titleBg;
+  const toolbarBg = hasWallpaper ? rgba(t.canvas, 0.86) : t.canvas;
+  const sidebarBg = hasWallpaper ? rgba(t.sidebar, 0.88) : t.sidebar;
+  const auxBg = hasWallpaper ? rgba(t.auxBg, 0.90) : t.auxBg;
+  const composerBg = t.composerBg;
+  const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.94) : t.bubbleBg;
+  const cardBg = hasWallpaper ? rgba(t.cardBg, 0.95) : t.cardBg;
 
   return `
 /* Crisp solid top title bar (zero backdrop blur) */
@@ -188,7 +249,7 @@ header[data-testid="title-menu-bar"],
 .shrink-0.flex.bg-sidebar {
   position: relative !important;
   z-index: 90 !important;
-  background-color: ${t.titleBg} !important;
+  background-color: ${titleBg} !important;
   background-image: none !important;
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
@@ -200,19 +261,19 @@ header[data-testid="title-menu-bar"],
 
 /* Workspace pane titlebar toolbar */
 [data-testid="pane-titlebar-toolbar"] {
-  background-color: ${t.canvas} !important;
+  background-color: ${toolbarBg} !important;
   background-image: none !important;
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* Main workspace canvas, repeating micro-pattern & non-blocking top-right corner vector art */
+/* Main workspace canvas, reading-friendly pattern & top-left corner vector watermark */
 main[data-testid="main-content-body"] {
-  background-color: ${t.canvas} !important;
+  background-color: ${hasWallpaper ? 'transparent' : t.canvas} !important;
   background-image: none !important;
 }
 [data-testid="conversation-view"],
 .agy-home {
-  background-color: ${t.canvas} !important;
+  background-color: ${hasWallpaper ? 'transparent' : t.canvas} !important;
   ${convBgCss}
 }
 
@@ -221,7 +282,7 @@ main[data-testid="main-content-body"] {
 [data-testid="sidebar-split"] > div:first-child > .bg-sidebar,
 [data-testid="sidebar-split"] > div:first-child:not(:has(> .bg-sidebar)) {
   position: relative !important;
-  background-color: ${t.sidebar} !important;
+  background-color: ${sidebarBg} !important;
   ${hasDecor && sidebarDecorUri ? `background-image: url("${sidebarDecorUri}") !important; background-repeat: no-repeat !important; background-position: center bottom 46px !important; background-size: 210px 34px !important;` : 'background-image: none !important;'}
   border-right: 1px solid ${t.borderHairline} !important;
 }
@@ -235,7 +296,7 @@ ${hasDecor ? `
   right: 0 !important;
   height: 2.5px !important;
   background: linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%) !important;
-  opacity: 0.72 !important;
+  opacity: 0.78 !important;
   pointer-events: none !important;
   z-index: 3 !important;
 }
@@ -250,7 +311,7 @@ ${hasDecor ? `
 [data-testid="overview-panel-host-sibling"],
 [data-side-panel-body]:not([data-testid="overview-panel-host-sibling"] *),
 [data-testid="overview-panel"]:not([data-testid="overview-panel-host-sibling"] *) {
-  background-color: ${t.auxBg} !important;
+  background-color: ${auxBg} !important;
   background-image: none !important;
   border-left: 1px solid ${t.borderHairline} !important;
 }
@@ -263,7 +324,7 @@ ${hasDecor ? `
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* Crisp elevated composer card */
+/* Crisp elevated composer card with optional ornamental top rule & badge */
 [data-testid="agent-input-box"] {
   background: transparent !important;
 }
@@ -274,7 +335,7 @@ ${hasDecor ? `
 }
 .surface-composer-card {
   position: relative !important;
-  background-color: ${t.composerBg} !important;
+  background-color: ${composerBg} !important;
   background-image: none !important;
   border: 1px solid ${t.borderSubtle} !important;
   border-radius: ${rComposer}px !important;
@@ -291,15 +352,28 @@ ${hasDecor ? `
   height: 2px !important;
   border-radius: 999px !important;
   background: linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%) !important;
-  opacity: 0.42 !important;
+  opacity: 0.48 !important;
   pointer-events: none !important;
   transition: opacity 160ms ease, left 180ms ease, right 180ms ease !important;
 }
 .surface-composer-card:focus-within::before {
-  opacity: 0.88 !important;
+  opacity: 0.92 !important;
   left: 14px !important;
   right: 14px !important;
 }
+${composerBadgeUri ? `
+.surface-composer-card::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 7px !important;
+  right: 10px !important;
+  width: 18px !important;
+  height: 18px !important;
+  background: url("${composerBadgeUri}") center / contain no-repeat !important;
+  opacity: 0.85 !important;
+  pointer-events: none !important;
+}
+` : ''}
 ` : ''}
 .surface-composer-card:focus-within {
   border-color: ${t.primary} !important;
@@ -310,7 +384,7 @@ ${hasDecor ? `
 [data-testid="user-message-bubble"],
 .agy-user-bubble,
 [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])) {
-  background-color: ${t.bubbleBg} !important;
+  background-color: ${bubbleBg} !important;
   background-image: none !important;
   border: 1px solid ${t.bubbleBorder} !important;
   border-radius: ${rBubble}px !important;
@@ -323,7 +397,7 @@ ${hasDecor ? `
 [data-testid="step-plan"],
 [data-testid="changed-files-card"] > div,
 [data-testid="changed-files-card-header"] {
-  background-color: ${t.cardBg} !important;
+  background-color: ${cardBg} !important;
   background-image: none !important;
   border: 1px solid ${t.borderHairline} !important;
   border-radius: ${rCard}px !important;
@@ -621,9 +695,11 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }
 `;
 }
 
-function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents }) {
+function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents, hasWallpaper }) {
   const rCode = Math.max(7, cornerRadius - 2);
   const rTable = Math.max(7, cornerRadius - 2);
+  const codeBg = hasWallpaper ? rgba(t.codeBg, 0.94) : t.codeBg;
+  const tableBg = hasWallpaper ? rgba(t.tableBg, 0.94) : t.tableBg;
 
   return `
 /* Reading rhythm, semantic green inline code, syntax blocks, & structured headings */
@@ -679,7 +755,7 @@ ${sidebarAccents ? `
 
 /* Code blocks use neutral --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
 [data-testid="planner-response-text"] pre {
-  background: ${t.codeBg} !important;
+  background: ${codeBg} !important;
   border: 1px solid ${t.codeBorder} !important;
   border-radius: ${rCode}px !important;
   color: var(--syntax-default-fg);
@@ -731,7 +807,7 @@ ${dividerUri ? `
   border-radius: ${rTable}px !important;
 }
 [data-testid="planner-response-text"] .agy-md-table {
-  background: ${t.tableBg} !important;
+  background: ${tableBg} !important;
   border: 1px solid ${t.tableBorder} !important;
   border-radius: ${rTable}px !important;
   overflow: hidden !important;
@@ -845,7 +921,7 @@ pre, pre code, kbd, samp, .font-mono,
 `;
 }
 
-export function buildVariantCss(config = {}, { dark, customCss = '' } = {}) {
+export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpaper = false } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const requestedDark = typeof dark === 'boolean' ? dark : basePreset.themeMode === 'dark';
   const { preset, dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, requestedDark);
@@ -856,6 +932,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '' } = {}) {
   const canvasPattern = config?.canvasPattern || preset.canvasPattern;
   const patternOpacity = clamp(config?.patternOpacity, 0.03, 0.20, preset.patternOpacity);
   const decorPack = config?.decorPack || preset.decorPack;
+  const patternMeta = CANVAS_PATTERNS[canvasPattern] || CANVAS_PATTERNS.none;
 
   const patternUri = buildCanvasPatternDataUri(canvasPattern, {
     inkColor: t.foreground,
@@ -869,6 +946,11 @@ export function buildVariantCss(config = {}, { dark, customCss = '' } = {}) {
     inkColor: t.foreground,
     dark: activeDark,
   });
+  const composerBadgeUri = buildComposerBadgeDataUri(decorPack, {
+    accentColor: t.primary,
+    codeColor: t.codeForeground,
+    dark: activeDark,
+  });
   const sidebarDecorUri = buildSidebarDecorDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
@@ -880,19 +962,33 @@ export function buildVariantCss(config = {}, { dark, customCss = '' } = {}) {
   });
 
   return [
-    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight),
-    buildSolidChromeAndCanvasCss(t, { cornerRadius, patternUri, cornerArtUri, decorPack, sidebarDecorUri }),
+    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper),
+    buildWallpaperCanvasCss(hasWallpaper, t.borderHairline),
+    buildSolidChromeAndCanvasCss(t, {
+      cornerRadius,
+      patternUri,
+      patternMeta,
+      cornerArtUri,
+      composerBadgeUri,
+      decorPack,
+      sidebarDecorUri,
+      hasWallpaper,
+    }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
-    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents }),
+    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents, hasWallpaper }),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
 }
 
-function buildSingleVariant(config, { dark, customCss = '' }) {
+function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '' }) {
   const { preset, dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, dark);
   const decorPack = config?.decorPack || preset.decorPack;
-  const css = buildVariantCss(config, { dark, customCss });
+  const wpMode = config?.wallpaper === 'custom' ? 'custom' : 'none';
+  const resolvedWpUri = wpMode === 'custom' ? (wallpaperDataUri || '') : '';
+  const hasWallpaper = Boolean(resolvedWpUri);
+
+  const css = buildVariantCss(config, { dark, customCss, hasWallpaper });
 
   const cornerArtUri = buildCornerArtDataUri(decorPack, {
     accentColor: t.primary,
@@ -910,8 +1006,23 @@ function buildSingleVariant(config, { dark, customCss = '' }) {
       }
     : null;
 
+  const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
+  const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
+
+  const wallpaper = hasWallpaper
+    ? {
+        dataUri: resolvedWpUri,
+        opacity: wallpaperOpacity,
+        scrim: wallpaperScrim,
+        blur: wallpaperBlur,
+        baseColor: t.canvas,
+        veil: `linear-gradient(180deg, ${rgba(t.canvas, Math.max(0, wallpaperScrim * 0.92))} 0%, ${rgba(t.canvas, wallpaperScrim)} 60%, ${rgba(t.canvas, Math.min(0.96, wallpaperScrim + 0.06))} 100%)`,
+      }
+    : null;
+
   const titleBar = {
-    color: t.titleBarSolid,
+    color: hasWallpaper ? '#00000000' : t.titleBarSolid,
     symbolColor: t.titleBarSymbol,
   };
 
@@ -920,6 +1031,7 @@ function buildSingleVariant(config, { dark, customCss = '' }) {
     presetId: preset.id,
     css,
     decor,
+    wallpaper,
     titleBar,
     effectivePalette: {
       canvas: t.canvas,
@@ -932,7 +1044,7 @@ function buildSingleVariant(config, { dark, customCss = '' }) {
   };
 }
 
-export function buildThemeBundle(config = {}, { customCss = '' } = {}) {
+export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri = '' } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const themeMode = ['light', 'dark', 'system'].includes(config?.themeMode)
     ? config.themeMode
@@ -940,8 +1052,8 @@ export function buildThemeBundle(config = {}, { customCss = '' } = {}) {
   const paused = Boolean(config?.paused);
 
   const variants = {
-    light: buildSingleVariant(config, { dark: false, customCss }),
-    dark: buildSingleVariant(config, { dark: true, customCss }),
+    light: buildSingleVariant(config, { dark: false, customCss, wallpaperDataUri }),
+    dark: buildSingleVariant(config, { dark: true, customCss, wallpaperDataUri }),
   };
 
   const payload = {
@@ -949,6 +1061,7 @@ export function buildThemeBundle(config = {}, { customCss = '' } = {}) {
     themeMode,
     paused,
     hasCustomColors: hasCustomColors(config?.customColors),
+    hasWallpaper: Boolean(variants.light.wallpaper || variants.dark.wallpaper),
     variants,
   };
 
@@ -969,6 +1082,7 @@ export function buildApplyExpression(bundle) {
   const B = ${serialized};
   const STYLE_ID = ${JSON.stringify(STYLE_ELEMENT_ID)};
   const DECOR_ID = ${JSON.stringify(DECOR_ELEMENT_ID)};
+  const WP_ID = ${JSON.stringify(WALLPAPER_ELEMENT_ID)};
   const root = document.documentElement;
   if (!root) return { applied: false, reason: 'no-root', deferredBody: false, dark: false, paused: Boolean(B.paused), hash: B.hash };
 
@@ -1080,7 +1194,7 @@ export function buildApplyExpression(bundle) {
     stopBodyWait();
     document.getElementById(STYLE_ID)?.remove();
     document.getElementById(DECOR_ID)?.remove();
-    document.getElementById('agy-pure-theme-wallpaper')?.remove();
+    document.getElementById(WP_ID)?.remove();
     const saved = window.__agyPureThemeSaved;
     if (saved) {
       restoreClasses(root, saved.htmlClasses);
@@ -1112,10 +1226,33 @@ export function buildApplyExpression(bundle) {
     const isDark = Boolean(variant.dark);
     applyClasses(body, isDark);
 
-    // Clean up any legacy v2 wallpaper node if upgrading hot
-    document.getElementById('agy-pure-theme-wallpaper')?.remove();
+    // Custom Image Background Layer (optional, zero backdrop-filter)
+    const existingWp = document.getElementById(WP_ID);
+    if (variant.wallpaper && variant.wallpaper.dataUri) {
+      const wp = existingWp || document.createElement('div');
+      wp.id = WP_ID;
+      wp.setAttribute('aria-hidden', 'true');
+      wp.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:' + variant.wallpaper.baseColor + ';';
 
-    // Mount subtle bottom-left status marker on body when decorPack is enabled (corner art lives cleanly inside conversation-view background so Overview never covers it)
+      const img = document.createElement('div');
+      const blur = Number(variant.wallpaper.blur || 0);
+      const scale = blur > 0 ? ' scale(1.05)' : '';
+      const filterStr = blur > 0 ? 'filter:blur(' + blur + 'px);' : '';
+      img.style.cssText = 'position:absolute;inset:0;background-image:url("' + variant.wallpaper.dataUri + '");background-size:cover;background-position:center;opacity:' + variant.wallpaper.opacity + ';transform:translateZ(0)' + scale + ';' + filterStr;
+
+      const veil = document.createElement('div');
+      veil.style.cssText = 'position:absolute;inset:0;background:' + variant.wallpaper.veil + ';';
+
+      wp.replaceChildren(img, veil);
+      if (!existingWp) {
+        if (typeof body.prepend === 'function') body.prepend(wp);
+        else body.appendChild(wp);
+      }
+    } else if (existingWp) {
+      existingWp.remove();
+    }
+
+    // Lightweight decor status marker
     const existingDecor = document.getElementById(DECOR_ID);
     if (variant.decor && variant.decor.cornerArtUri) {
       const host = existingDecor || document.createElement('div');
@@ -1150,6 +1287,7 @@ export function buildApplyExpression(bundle) {
     const modeLabel = isDark ? 'dark' : 'light';
     const existingStyle = document.getElementById(STYLE_ID);
     const existingDecor = document.getElementById(DECOR_ID);
+    const existingWp = document.getElementById(WP_ID);
     const body = document.body;
 
     if (
@@ -1158,7 +1296,8 @@ export function buildApplyExpression(bundle) {
       root.getAttribute('data-agy-pure-theme') === modeLabel &&
       !root.getAttribute('data-agy-pure-theme-paused') &&
       existingStyle &&
-      (!variant.decor || !body || existingDecor)
+      (!variant.decor || !body || existingDecor) &&
+      (!variant.wallpaper || !body || existingWp)
     ) {
       return { applied: false, reason: 'unchanged', paused: false, deferredBody: !body, dark: isDark, hash: B.hash };
     }
@@ -1240,12 +1379,13 @@ export function buildApplyExpression(bundle) {
 export const REMOVE_EXPRESSION = `(() => {
   const STYLE_ID = ${JSON.stringify(STYLE_ELEMENT_ID)};
   const DECOR_ID = ${JSON.stringify(DECOR_ELEMENT_ID)};
+  const WP_ID = ${JSON.stringify(WALLPAPER_ELEMENT_ID)};
   const DRAWER_ID = 'agy-pure-theme-drawer-host';
   const TRIGGER_STYLE_ID = 'agy-pure-theme-trigger-style';
 
   document.getElementById(STYLE_ID)?.remove();
   document.getElementById(DECOR_ID)?.remove();
-  document.getElementById('agy-pure-theme-wallpaper')?.remove();
+  document.getElementById(WP_ID)?.remove();
   document.getElementById(TRIGGER_STYLE_ID)?.remove();
 
   if (typeof window.__agyPureThemeMediaCleanup === 'function') {

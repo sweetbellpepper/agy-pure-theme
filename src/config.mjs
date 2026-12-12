@@ -2,13 +2,14 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import {
   CANVAS_PATTERN_ORDER,
   CANVAS_PATTERNS,
@@ -43,6 +44,7 @@ export const PLUGIN_ID = 'agy-pure-theme';
 export const SIDECAR_KEY = 'agy-pure-theme/theme_daemon';
 export const BINDING_NAME = '__agyPureThemeCall';
 export const MAX_CUSTOM_CSS_BYTES = 64 * 1024;
+export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 export const MAX_SAVED_THEMES = 6;
 
 export const CUSTOM_COLOR_KEYS = Object.freeze([
@@ -93,27 +95,49 @@ export const PRESET_CONTROLLED_KEYS = Object.freeze([
 ]);
 
 const LEGACY_PRESET_ALIASES = Object.freeze({
-  'crystal-glass': 'nordic-paper',
-  'porcelain-daylight': 'nordic-paper',
-  'porcelain-minimal': 'nordic-paper',
-  'nordic-frost': 'nordic-paper',
-  'liquid-light': 'nordic-paper',
-  'native-optical': 'nordic-paper',
+  'nordic-paper': 'sky-breeze',
+  'crystal-glass': 'sky-breeze',
+  'porcelain-daylight': 'sky-breeze',
+  'porcelain-minimal': 'sky-breeze',
+  'nordic-frost': 'glacier-mist',
+  'liquid-light': 'sky-breeze',
+  'native-optical': 'sky-breeze',
   'blossom-ivory': 'apricot-cream',
   'kyoto-paper': 'apricot-cream',
-  'obsidian-prism': 'slate-midnight',
-  'obsidian-ceramic': 'slate-midnight',
-  'obsidian-minimal': 'slate-midnight',
-  'tokyo-night': 'tokyo-indigo',
-  'midnight-mist': 'tokyo-indigo',
-  'liquid-dark': 'tokyo-indigo',
+  'slate-midnight': 'graphite-ink',
+  'tokyo-indigo': 'graphite-ink',
+  'obsidian-prism': 'graphite-ink',
+  'obsidian-ceramic': 'graphite-ink',
+  'obsidian-minimal': 'graphite-ink',
+  'tokyo-night': 'graphite-ink',
+  'midnight-mist': 'graphite-ink',
+  'liquid-dark': 'graphite-ink',
   'velvet-mocha': 'forest-velvet',
   'sage-dusk': 'forest-velvet',
+});
+
+const LEGACY_PATTERN_ALIASES = Object.freeze({
+  dots: 'paper-grain',
+  grid: 'soft-grid',
+  topo: 'linen-weave',
+  waves: 'notebook-lines',
+  botanical: 'margin-folio',
 });
 
 const VALID_THEME_MODES = Object.freeze(new Set(['light', 'dark', 'system']));
 const VALID_PATTERNS = Object.freeze(new Set(CANVAS_PATTERN_ORDER));
 const VALID_DECOR_PACKS = Object.freeze(new Set(DECOR_PACK_ORDER));
+const VALID_WALLPAPERS = Object.freeze(new Set(['none', 'custom']));
+
+const MIME_BY_EXT = Object.freeze({
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+});
+
+const MAX_WALLPAPER_CACHE_ENTRIES = 8;
+const wallpaperCache = new Map();
 
 function getPresetDefault(preset, key, fallback) {
   if (preset && preset[key] !== undefined) return preset[key];
@@ -131,7 +155,9 @@ export function resolvePresetId(rawPreset) {
 export function resolvePatternId(rawPattern) {
   if (typeof rawPattern !== 'string') return '';
   const trimmed = rawPattern.trim().toLowerCase();
-  return VALID_PATTERNS.has(trimmed) ? trimmed : '';
+  if (!trimmed) return '';
+  const mapped = LEGACY_PATTERN_ALIASES[trimmed] || trimmed;
+  return VALID_PATTERNS.has(mapped) ? mapped : '';
 }
 
 export function resolveDecorPackId(rawPack) {
@@ -329,6 +355,7 @@ export function resolvePaths({ home = homedir(), env = process.env } = {}) {
     userThemeDir,
     userConfigFile: join(userThemeDir, 'config.json'),
     customCssFile: join(userThemeDir, 'custom.css'),
+    wallpapersDir: join(userThemeDir, 'wallpapers'),
     shortcutBackupFile: join(userThemeDir, 'shortcut-backup.json'),
     sidecarDataDir,
     pidFile: join(sidecarDataDir, 'daemon.pid'),
@@ -361,13 +388,20 @@ export function normalizeThemeConfig(raw = {}) {
       : Boolean(getPresetDefault(preset, 'sidebarAccents', true));
   const canvasPattern =
     resolvePatternId(merged.canvasPattern)
-    || getPresetDefault(preset, 'canvasPattern', 'dots');
+    || getPresetDefault(preset, 'canvasPattern', 'paper-grain');
   const patternOpacity = Number(
     clampNumber(merged.patternOpacity, 0.03, 0.20, getPresetDefault(preset, 'patternOpacity', 0.08)).toFixed(2),
   );
   const decorPack =
     resolveDecorPackId(merged.decorPack)
-    || getPresetDefault(preset, 'decorPack', 'geometric');
+    || getPresetDefault(preset, 'decorPack', 'botanical');
+
+  const wallpaper = VALID_WALLPAPERS.has(merged.wallpaper) ? merged.wallpaper : 'none';
+  const wallpaperPath =
+    typeof merged.wallpaperPath === 'string' ? merged.wallpaperPath.trim().slice(0, 512) : '';
+  const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
+  const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 
   const customColors = sanitizeCustomColors(merged.customColors);
   const savedThemes = sanitizeSavedThemes(merged.savedThemes);
@@ -387,6 +421,11 @@ export function normalizeThemeConfig(raw = {}) {
     canvasPattern,
     patternOpacity,
     decorPack,
+    wallpaper,
+    wallpaperPath,
+    wallpaperOpacity,
+    wallpaperScrim,
+    wallpaperBlur,
     customColors,
     savedThemes,
     uiFont,
@@ -412,6 +451,11 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         monoFont: curNorm.monoFont,
         showTriggerButton: curNorm.showTriggerButton,
         savedThemes: curNorm.savedThemes,
+        wallpaper: curNorm.wallpaper,
+        wallpaperPath: curNorm.wallpaperPath,
+        wallpaperOpacity: curNorm.wallpaperOpacity,
+        wallpaperScrim: curNorm.wallpaperScrim,
+        wallpaperBlur: curNorm.wallpaperBlur,
         paused: curNorm.paused,
         customColors: {},
       }
@@ -456,6 +500,11 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
       minimized[key] = nextNorm[key];
     }
   }
+  if (nextNorm.wallpaper !== 'none') minimized.wallpaper = nextNorm.wallpaper;
+  if (nextNorm.wallpaperPath) minimized.wallpaperPath = nextNorm.wallpaperPath;
+  if (nextNorm.wallpaperOpacity !== 0.88) minimized.wallpaperOpacity = nextNorm.wallpaperOpacity;
+  if (nextNorm.wallpaperScrim !== 0.62) minimized.wallpaperScrim = nextNorm.wallpaperScrim;
+  if (nextNorm.wallpaperBlur !== 0) minimized.wallpaperBlur = nextNorm.wallpaperBlur;
   if (Object.keys(nextNorm.customColors).length > 0) {
     minimized.customColors = nextNorm.customColors;
   }
@@ -499,6 +548,226 @@ export function deleteUserCustomTheme(currentRaw = {}, id = '') {
   const deleted = nextList.length !== curNorm.savedThemes.length;
   const nextRaw = patchRawConfig(currentRaw, { savedThemes: nextList });
   return { raw: nextRaw, deleted };
+}
+
+function isStrictlyInsideDir(baseDir, targetPath) {
+  const rel = relative(baseDir, targetPath);
+  if (!rel || rel === '.') return false;
+  if (rel.startsWith('..') || isAbsolute(rel)) return false;
+  return true;
+}
+
+export function resolveConfinedWallpaperPath(wallpapersDir, rawFilename) {
+  if (!wallpapersDir || typeof rawFilename !== 'string') return null;
+  const trimmed = rawFilename.trim();
+  if (!trimmed || trimmed.includes('\0')) return null;
+
+  const baseDir = resolve(wallpapersDir);
+  const candidate = resolve(baseDir, trimmed);
+  if (!isStrictlyInsideDir(baseDir, candidate)) return null;
+  if (!existsSync(candidate)) return null;
+  try {
+    const stat = lstatSync(candidate);
+    if (stat.isSymbolicLink() || !stat.isFile()) return null;
+    return candidate;
+  } catch {
+    return null;
+  }
+}
+
+export function clearWallpaperCache() {
+  wallpaperCache.clear();
+}
+
+export function resolveWallpaperDataUri(
+  config,
+  paths = resolvePaths(),
+  { cache = wallpaperCache, onError = null } = {},
+) {
+  if (!config || config.wallpaper !== 'custom') return '';
+  if (!config.wallpaperPath) {
+    onError?.('wallpaper is set to custom but wallpaperPath is empty');
+    return '';
+  }
+
+  const absPath = resolveConfinedWallpaperPath(paths.wallpapersDir, config.wallpaperPath);
+  if (!absPath) {
+    onError?.(`wallpaperPath rejected or not found inside wallpapersDir: ${config.wallpaperPath}`);
+    return '';
+  }
+  const ext = extname(absPath).toLowerCase();
+  const mime = MIME_BY_EXT[ext];
+  if (!mime) {
+    onError?.(`unsupported wallpaper extension "${ext}"`);
+    return '';
+  }
+
+  try {
+    const stat = lstatSync(absPath);
+    if (stat.isSymbolicLink() || !stat.isFile()) {
+      onError?.(`wallpaper is not a regular file: ${absPath}`);
+      return '';
+    }
+    if (stat.size <= 0 || stat.size > MAX_WALLPAPER_BYTES) {
+      onError?.(`wallpaper size out of bounds (${stat.size} bytes, max ${MAX_WALLPAPER_BYTES})`);
+      return '';
+    }
+    const cacheKey = `${absPath}|${stat.size}|${stat.mtimeMs}`;
+    if (cache.has(cacheKey)) {
+      return cache.get(cacheKey);
+    }
+    const b64 = readFileSync(absPath).toString('base64');
+    const dataUri = `data:${mime};base64,${b64}`;
+    if (cache.size >= MAX_WALLPAPER_CACHE_ENTRIES) {
+      const oldestKey = cache.keys().next().value;
+      if (oldestKey !== undefined) cache.delete(oldestKey);
+    }
+    cache.set(cacheKey, dataUri);
+    return dataUri;
+  } catch (err) {
+    onError?.(`failed reading wallpaper ${absPath}: ${err?.message || err}`);
+    return '';
+  }
+}
+
+export function listWallpapers(paths = resolvePaths()) {
+  if (!paths?.wallpapersDir || !existsSync(paths.wallpapersDir)) return [];
+  const items = [];
+  try {
+    for (const entryName of readdirSync(paths.wallpapersDir)) {
+      const ext = extname(entryName).toLowerCase();
+      if (!MIME_BY_EXT[ext]) continue;
+      const fullPath = join(paths.wallpapersDir, entryName);
+      try {
+        const stat = lstatSync(fullPath);
+        if (stat.isSymbolicLink() || !stat.isFile()) continue;
+        if (stat.size <= 0 || stat.size > MAX_WALLPAPER_BYTES) continue;
+        items.push({
+          name: entryName,
+          size: stat.size,
+          mtimeMs: Number(stat.mtimeMs) || 0,
+        });
+      } catch {
+        // Ignore unreadable entries
+      }
+    }
+  } catch {
+    return [];
+  }
+  items.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return items;
+}
+
+function detectImageFormatFromMagic(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+    && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) {
+    return { mime: 'image/png', ext: '.png' };
+  }
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: 'image/jpeg', ext: '.jpg' };
+  }
+  // WEBP: RIFF....WEBP
+  if (
+    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46
+    && buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+  ) {
+    return { mime: 'image/webp', ext: '.webp' };
+  }
+  return null;
+}
+
+function sanitizeWallpaperStem(rawName) {
+  const base = String(rawName || '').replace(/\0/g, '').split(/[/\\]/).pop() || '';
+  const ext = extname(base);
+  const stem = ext ? base.slice(0, -ext.length) : base;
+  const cleaned = stem
+    .replace(/[^a-zA-Z0-9_\u4e00-\u9fff.-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[.-]+|[.-]+$/g, '')
+    .slice(0, 64);
+  return cleaned || 'wallpaper';
+}
+
+export function saveUploadedWallpaper(paths = resolvePaths(), { filename = '', dataUri = '' } = {}) {
+  if (typeof dataUri !== 'string') {
+    throw new Error('图片数据格式无效');
+  }
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$/i.exec(dataUri.trim());
+  if (!match) {
+    throw new Error('仅支持 PNG、JPG、WEBP 格式的本地图片');
+  }
+  const declaredSubtype = match[1].toLowerCase();
+  const declaredMime = `image/${declaredSubtype}`;
+  const b64Payload = match[2].replace(/\s+/g, '');
+
+  const maxB64Len = Math.ceil((MAX_WALLPAPER_BYTES * 4) / 3) + 16;
+  if (b64Payload.length === 0 || b64Payload.length > maxB64Len) {
+    throw new Error('图片体积超过 10 MB 限制');
+  }
+
+  const buffer = Buffer.from(b64Payload, 'base64');
+  if (buffer.length <= 0 || buffer.length > MAX_WALLPAPER_BYTES) {
+    throw new Error('图片体积超过 10 MB 限制');
+  }
+
+  const detected = detectImageFormatFromMagic(buffer);
+  if (!detected || detected.mime !== declaredMime) {
+    throw new Error('图片内容与格式不匹配，请选择有效的 PNG / JPG / WEBP 图片');
+  }
+
+  mkdirSync(paths.wallpapersDir, { recursive: true });
+  const baseDir = resolve(paths.wallpapersDir);
+  const stem = sanitizeWallpaperStem(filename);
+
+  let finalName = `${stem}${detected.ext}`;
+  let destPath = resolve(baseDir, finalName);
+  let idx = 1;
+  while (existsSync(destPath)) {
+    finalName = `${stem}-${idx}${detected.ext}`;
+    destPath = resolve(baseDir, finalName);
+    idx += 1;
+  }
+
+  if (!isStrictlyInsideDir(baseDir, destPath)) {
+    throw new Error('目标路径超出壁纸目录安全范围');
+  }
+
+  const suffix = `${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2, 8)}`;
+  const tmpPath = `${destPath}.${suffix}.tmp`;
+  try {
+    writeFileSync(tmpPath, buffer);
+    renameSync(tmpPath, destPath);
+  } catch (err) {
+    try {
+      if (existsSync(tmpPath)) unlinkSync(tmpPath);
+    } catch {}
+    throw err;
+  }
+
+  return {
+    ok: true,
+    filename: finalName,
+    size: buffer.length,
+    mime: detected.mime,
+  };
+}
+
+export function deleteWallpaper(paths = resolvePaths(), filename) {
+  const absPath = resolveConfinedWallpaperPath(paths.wallpapersDir, filename);
+  if (!absPath) {
+    return { ok: true, deleted: false };
+  }
+  unlinkSync(absPath);
+  const prefix = `${absPath}|`;
+  for (const key of [...wallpaperCache.keys()]) {
+    if (key.startsWith(prefix)) wallpaperCache.delete(key);
+  }
+  return { ok: true, deleted: true };
 }
 
 export function loadRawConfig(paths = resolvePaths()) {

@@ -1,21 +1,21 @@
-export const DEFAULT_PRESET_ID = 'nordic-paper';
+export const DEFAULT_PRESET_ID = 'sky-breeze';
 
 export const PRESET_ORDER = Object.freeze([
-  'nordic-paper',
+  'sky-breeze',
+  'glacier-mist',
   'matcha-linen',
   'apricot-cream',
-  'slate-midnight',
-  'tokyo-indigo',
+  'graphite-ink',
   'forest-velvet',
 ]);
 
 export const CANVAS_PATTERN_ORDER = Object.freeze([
   'none',
-  'dots',
-  'grid',
-  'topo',
-  'waves',
-  'botanical',
+  'paper-grain',
+  'notebook-lines',
+  'soft-grid',
+  'linen-weave',
+  'margin-folio',
 ]);
 
 export const DECOR_PACK_ORDER = Object.freeze([
@@ -26,32 +26,75 @@ export const DECOR_PACK_ORDER = Object.freeze([
   'origami',
 ]);
 
+/* Luminous light blues & fresh accents — zero dark navy/indigo */
 export const QUICK_ACCENTS = Object.freeze([
-  Object.freeze({ id: 'sapphire', label: '钴蓝', light: '#2563EB', dark: '#5B9BFF' }),
-  Object.freeze({ id: 'emerald', label: '翡翠', light: '#0D9488', dark: '#34D399' }),
-  Object.freeze({ id: 'violet', label: '紫鸢', light: '#7C3AED', dark: '#A78BFA' }),
-  Object.freeze({ id: 'terracotta', label: '赤陶', light: '#C85A32', dark: '#FB923C' }),
-  Object.freeze({ id: 'rose', label: '绯红', light: '#E11D48', dark: '#FB7185' }),
-  Object.freeze({ id: 'amber', label: '琥珀', light: '#D97706', dark: '#FBBF24' }),
-  Object.freeze({ id: 'cyan', label: '青靛', light: '#0284C7', dark: '#38BDF8' }),
-  Object.freeze({ id: 'indigo', label: '靛蓝', light: '#4F46E5', dark: '#818CF8' }),
+  Object.freeze({ id: 'sky', label: '晴空浅蓝', light: '#0EA5E9', dark: '#38BDF8' }),
+  Object.freeze({ id: 'ice-blue', label: '云朵冰蓝', light: '#38BDF8', dark: '#7DD3FC' }),
+  Object.freeze({ id: 'periwinkle', label: '浅晴天蓝', light: '#60A5FA', dark: '#93C5FD' }),
+  Object.freeze({ id: 'glacier', label: '冰川青蓝', light: '#06B6D4', dark: '#22D3EE' }),
+  Object.freeze({ id: 'emerald', label: '翡翠绿', light: '#10B981', dark: '#34D399' }),
+  Object.freeze({ id: 'terracotta', label: '暖赤陶', light: '#EA580C', dark: '#FB923C' }),
+  Object.freeze({ id: 'rose', label: '蔷薇粉', light: '#F43F5E', dark: '#FB7185' }),
+  Object.freeze({ id: 'amber', label: '暖琥珀', light: '#D97706', dark: '#FBBF24' }),
 ]);
 
 export const CANVAS_PATTERNS = Object.freeze({
-  none: Object.freeze({ id: 'none', label: '纯色极简', desc: '纯净无底纹' }),
-  dots: Object.freeze({ id: 'dots', label: '星点矩阵', desc: '精致微点网格' }),
-  grid: Object.freeze({ id: 'grid', label: '建筑网格', desc: '细腻工程方格' }),
-  topo: Object.freeze({ id: 'topo', label: '等高线纹', desc: '自然起伏曲线' }),
-  waves: Object.freeze({ id: 'waves', label: '几何波纹', desc: '雅致海波弧线' }),
-  botanical: Object.freeze({ id: 'botanical', label: '清雅枝叶', desc: '极简叶片线稿' }),
+  none: Object.freeze({
+    id: 'none',
+    label: '纯色素面',
+    desc: '零纹理极简底面，专注纯文字阅读',
+    repeat: 'no-repeat',
+    position: 'top left',
+    size: 'auto',
+  }),
+  'paper-grain': Object.freeze({
+    id: 'paper-grain',
+    label: '细腻纸纹',
+    desc: '仿棉质书页微纤维质感，柔和不刺眼',
+    repeat: 'repeat',
+    position: 'top left',
+    size: 'auto',
+  }),
+  'notebook-lines': Object.freeze({
+    id: 'notebook-lines',
+    label: '信笺横格',
+    desc: '宽行距淡雅横线，顺滑引导横向视线阅读',
+    repeat: 'repeat',
+    position: 'top left',
+    size: 'auto',
+  }),
+  'soft-grid': Object.freeze({
+    id: 'soft-grid',
+    label: '手账米格',
+    desc: '日式极淡方格底纹，工整有序不抢文字',
+    repeat: 'repeat',
+    position: 'top left',
+    size: 'auto',
+  }),
+  'linen-weave': Object.freeze({
+    id: 'linen-weave',
+    label: '亚麻布纹',
+    desc: '细腻平纹棉麻布面，温润护眼低疲劳',
+    repeat: 'repeat',
+    position: 'top left',
+    size: 'auto',
+  }),
+  'margin-folio': Object.freeze({
+    id: 'margin-folio',
+    label: '书页边线',
+    desc: '经典笔记本左侧竖向留白边线，干净透气',
+    repeat: 'repeat-y',
+    position: 'left 30px top 0',
+    size: '28px 64px',
+  }),
 });
 
 export const DECOR_PACKS = Object.freeze({
-  none: Object.freeze({ id: 'none', label: '关闭装饰', desc: '零装饰元素' }),
-  geometric: Object.freeze({ id: 'geometric', label: '几何星轨', desc: '星芒轨道角标与顶饰' }),
-  botanical: Object.freeze({ id: 'botanical', label: '东方枝叶', desc: '银杏枝叶线稿与书页饰' }),
-  constellation: Object.freeze({ id: 'constellation', label: '星图坐标', desc: '连线星座与微星标记' }),
-  origami: Object.freeze({ id: 'origami', label: '折纸棱面', desc: '几何山峦折面徽记' }),
+  none: Object.freeze({ id: 'none', label: '关闭装饰', desc: '关闭画布角落、侧栏与输入框上的线稿装饰' }),
+  geometric: Object.freeze({ id: 'geometric', label: '星芒轨环', desc: '画布左上角星环水印 + 输入框微星饰条' }),
+  botanical: Object.freeze({ id: 'botanical', label: '清雅枝叶', desc: '画布左上角清叶线稿 + 侧栏双叶徽记' }),
+  constellation: Object.freeze({ id: 'constellation', label: '微光星图', desc: '画布左上角连线星图 + 输入框星点装饰' }),
+  origami: Object.freeze({ id: 'origami', label: '折纸千鹤', desc: '画布左上角折纸几何印记 + 棱面分隔饰' }),
 });
 
 function deepFreeze(obj) {
@@ -64,130 +107,257 @@ function deepFreeze(obj) {
 }
 
 export const THEME_PRESETS = deepFreeze({
-  'nordic-paper': {
-    id: 'nordic-paper',
-    name: 'Nordic Paper',
-    label: '晴空素白',
-    tagline: '纯白画布配冷灰蓝侧栏，清晰锐利、久看清爽',
+  'sky-breeze': {
+    id: 'sky-breeze',
+    name: 'Sky Breeze',
+    label: '晴空浅蓝',
+    tagline: '清透浅蓝侧栏配冰蓝素白纸感画布，轻盈明快、零深蓝沉闷感',
     themeMode: 'light',
     cornerRadius: 11,
     proseLineHeight: 1.66,
     sidebarAccents: true,
-    canvasPattern: 'dots',
+    canvasPattern: 'paper-grain',
     patternOpacity: 0.08,
-    decorPack: 'geometric',
-    counterpart: 'slate-midnight',
+    decorPack: 'botanical',
+    counterpart: 'graphite-ink',
     swatches: {
-      canvas: '#FFFFFF',
-      sidebar: '#EFF4FA',
-      surface: '#F7F9FC',
-      accent: '#2563EB',
-      ink: '#0F172A',
-      code: '#137333',
+      canvas: '#F8FCFF',
+      sidebar: '#E4F2FE',
+      surface: '#EEF7FF',
+      accent: '#0EA5E9',
+      ink: '#172530',
+      code: '#15803D',
     },
     tokens: {
-      shell: '#E8EFF7',
-      sidebar: '#EFF4FA',
-      canvas: '#FFFFFF',
-      surface: '#F7F9FC',
+      shell: '#DCEEFD',
+      sidebar: '#E4F2FE',
+      canvas: '#F8FCFF',
+      surface: '#EEF7FF',
       elevated: '#FFFFFF',
 
-      foreground: '#0F172A',
-      secondaryForeground: '#334155',
-      mutedForeground: '#64748B',
-      placeholder: '#94A3B8',
+      foreground: '#172530',
+      secondaryForeground: '#364F61',
+      mutedForeground: '#5C778A',
+      placeholder: '#8BA4B6',
 
-      codeForeground: '#137333',
-      codeInlineBg: 'rgba(19, 115, 51, 0.08)',
-      codeInlineBorder: 'rgba(19, 115, 51, 0.18)',
+      codeForeground: '#15803D',
+      codeInlineBg: 'rgba(21, 128, 61, 0.085)',
+      codeInlineBorder: 'rgba(21, 128, 61, 0.20)',
 
-      primary: '#2563EB',
+      primary: '#0EA5E9',
       primaryForeground: '#FFFFFF',
-      primarySoft: 'rgba(37, 99, 235, 0.10)',
-      primaryRing: 'rgba(37, 99, 235, 0.26)',
-      link: '#1D4ED8',
+      primarySoft: 'rgba(14, 165, 233, 0.12)',
+      primaryRing: 'rgba(14, 165, 233, 0.30)',
+      link: '#0284C7',
       success: '#15803D',
       warning: '#D97706',
       error: '#DC2626',
 
-      secondary: '#EEF2F7',
-      muted: '#F3F6FA',
-      sidebarSecondary: 'rgba(37, 99, 235, 0.11)',
-      sidebarMuted: 'rgba(15, 23, 42, 0.055)',
-      hoverWash: 'rgba(15, 23, 42, 0.06)',
-      onyxFrame: '#E2EAF4',
-      onyxWell: '#F1F5F9',
-      onyxSelected: 'rgba(37, 99, 235, 0.12)',
-      homeGlow: 'rgba(37, 99, 235, 0.05)',
+      secondary: '#E6F3FD',
+      muted: '#EFF7FE',
+      sidebarSecondary: 'rgba(14, 165, 233, 0.14)',
+      sidebarMuted: 'rgba(23, 37, 48, 0.05)',
+      hoverWash: 'rgba(14, 165, 233, 0.08)',
+      onyxFrame: '#D1E7FA',
+      onyxWell: '#EBF5FE',
+      onyxSelected: 'rgba(14, 165, 233, 0.15)',
+      homeGlow: 'rgba(56, 189, 248, 0.08)',
 
-      borderHairline: '#E2E8F0',
-      borderSubtle: '#CBD5E1',
-      borderStrong: '#94A3B8',
-      scrim: 'rgba(15, 23, 42, 0.24)',
+      borderHairline: '#D6E9FA',
+      borderSubtle: '#BBDDF7',
+      borderStrong: '#8BC5F0',
+      scrim: 'rgba(15, 32, 46, 0.22)',
 
-      titleBg: '#EBF1F8',
-      auxBg: '#F4F7FB',
-      bubbleBg: '#EDF3FE',
-      bubbleBorder: '#C7DCFA',
+      titleBg: '#DFF0FD',
+      auxBg: '#EDF6FE',
+      bubbleBg: '#E1F3FE',
+      bubbleBorder: '#B3DFFA',
       cardBg: '#FFFFFF',
       composerBg: '#FFFFFF',
       popoverBg: '#FFFFFF',
 
-      codeBg: '#F4F7FB',
-      codeBorder: '#DFE7F1',
+      codeBg: '#F0F7FD',
+      codeBorder: '#D4E7F7',
       tableBg: '#FFFFFF',
-      tableHeaderBg: '#EFF4FA',
-      tableRowHover: 'rgba(37, 99, 235, 0.04)',
-      tableBorder: '#E2E8F0',
-      blockquoteBg: 'rgba(37, 99, 235, 0.045)',
-      blockquoteBorder: '#2563EB',
+      tableHeaderBg: '#E6F3FE',
+      tableRowHover: 'rgba(14, 165, 233, 0.05)',
+      tableBorder: '#D6E9FA',
+      blockquoteBg: 'rgba(14, 165, 233, 0.06)',
+      blockquoteBorder: '#38BDF8',
 
-      shadowResting: '0 1px 2px rgba(15, 23, 42, 0.04), 0 3px 10px rgba(15, 23, 42, 0.03)',
-      shadowComposer: '0 2px 6px rgba(15, 23, 42, 0.05), 0 10px 26px rgba(15, 23, 42, 0.07)',
-      shadowComposerFocus: '0 0 0 2px rgba(37, 99, 235, 0.24), 0 12px 30px rgba(37, 99, 235, 0.12)',
-      shadowPopover: '0 4px 12px rgba(15, 23, 42, 0.08), 0 18px 40px rgba(15, 23, 42, 0.14)',
+      shadowResting: '0 1px 2px rgba(14, 70, 110, 0.045), 0 3px 10px rgba(14, 70, 110, 0.035)',
+      shadowComposer: '0 2px 6px rgba(14, 70, 110, 0.055), 0 10px 26px rgba(14, 70, 110, 0.08)',
+      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 12px 30px rgba(14, 165, 233, 0.14)',
+      shadowPopover: '0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 40px rgba(14, 70, 110, 0.14)',
 
       sidebarPalette: {
-        navNew: '#2563EB',
-        navNewBg: 'rgba(37, 99, 235, 0.09)',
-        navNewBorder: 'rgba(37, 99, 235, 0.24)',
+        navNew: '#0284C7',
+        navNewBg: 'rgba(14, 165, 233, 0.11)',
+        navNewBorder: 'rgba(14, 165, 233, 0.28)',
         navAuto: '#D97706',
         navAutoBg: 'rgba(217, 119, 6, 0.09)',
         navCustom: '#7C3AED',
         navCustomBg: 'rgba(124, 58, 237, 0.09)',
-        navSearch: '#0284C7',
+        navSearch: '#0891B2',
         navSettings: '#0F766E',
         pinned: '#D97706',
         pinnedBg: 'rgba(217, 119, 6, 0.10)',
         running: '#15803D',
         runningBg: 'rgba(21, 128, 61, 0.10)',
-        projects: ['#2563EB', '#0D9488', '#7C3AED', '#D97706', '#E11D48'],
+        projects: ['#0EA5E9', '#10B981', '#8B5CF6', '#F59E0B', '#F43F5E'],
       },
 
       syntax: {
-        comment: '#64748B',
-        punctuation: '#475569',
-        property: '#0369A1',
-        string: '#137333',
+        comment: '#647F91',
+        punctuation: '#4A6475',
+        property: '#0284C7',
+        string: '#15803D',
         keyword: '#CF222E',
-        function: '#6D28D9',
+        function: '#7C3AED',
         variable: '#B45309',
-        defaultFg: '#1E293B',
+        defaultFg: '#1D2D3A',
       },
       editor: {
-        selection: 'rgba(37, 99, 235, 0.20)',
-        commentSelection: 'rgba(37, 99, 235, 0.12)',
+        selection: 'rgba(56, 189, 248, 0.24)',
+        commentSelection: 'rgba(56, 189, 248, 0.14)',
         diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
         diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
         diffInsertedText: 'rgba(21, 128, 61, 0.22)',
         diffRemovedText: 'rgba(220, 38, 38, 0.20)',
       },
-      charts: ['#2563EB', '#0D9488', '#15803D', '#7C3AED', '#DC2626', '#D97706'],
+      charts: ['#0EA5E9', '#10B981', '#06B6D4', '#8B5CF6', '#F43F5E', '#F59E0B'],
 
-      titleBarSymbol: '#1E293B',
-      titleBarSolid: '#EBF1F8',
-      scrollbarThumb: 'rgba(15, 23, 42, 0.16)',
-      scrollbarThumbHover: 'rgba(15, 23, 42, 0.30)',
+      titleBarSymbol: '#1E3242',
+      titleBarSolid: '#DFF0FD',
+      scrollbarThumb: 'rgba(14, 100, 150, 0.18)',
+      scrollbarThumbHover: 'rgba(14, 100, 150, 0.34)',
+    },
+  },
+
+  'glacier-mist': {
+    id: 'glacier-mist',
+    name: 'Glacier Mist',
+    label: '冰川天青',
+    tagline: '纯白高亮阅读画布配冰川浅青蓝侧栏，清澈透亮、长文舒适',
+    themeMode: 'light',
+    cornerRadius: 11,
+    proseLineHeight: 1.66,
+    sidebarAccents: true,
+    canvasPattern: 'notebook-lines',
+    patternOpacity: 0.08,
+    decorPack: 'geometric',
+    counterpart: 'graphite-ink',
+    swatches: {
+      canvas: '#FFFFFF',
+      sidebar: '#E8F6FA',
+      surface: '#F2FAFC',
+      accent: '#0891B2',
+      ink: '#16242B',
+      code: '#137333',
+    },
+    tokens: {
+      shell: '#DEF1F7',
+      sidebar: '#E8F6FA',
+      canvas: '#FFFFFF',
+      surface: '#F2FAFC',
+      elevated: '#FFFFFF',
+
+      foreground: '#16242B',
+      secondaryForeground: '#354E5A',
+      mutedForeground: '#5C7682',
+      placeholder: '#8AA3AF',
+
+      codeForeground: '#137333',
+      codeInlineBg: 'rgba(19, 115, 51, 0.08)',
+      codeInlineBorder: 'rgba(19, 115, 51, 0.19)',
+
+      primary: '#0891B2',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(8, 145, 178, 0.11)',
+      primaryRing: 'rgba(8, 145, 178, 0.28)',
+      link: '#0E7490',
+      success: '#15803D',
+      warning: '#D97706',
+      error: '#DC2626',
+
+      secondary: '#EAF5F9',
+      muted: '#F3FAFC',
+      sidebarSecondary: 'rgba(8, 145, 178, 0.13)',
+      sidebarMuted: 'rgba(22, 36, 43, 0.05)',
+      hoverWash: 'rgba(8, 145, 178, 0.075)',
+      onyxFrame: '#D3EAF2',
+      onyxWell: '#EDF7FA',
+      onyxSelected: 'rgba(8, 145, 178, 0.14)',
+      homeGlow: 'rgba(6, 182, 212, 0.07)',
+
+      borderHairline: '#D9ECF2',
+      borderSubtle: '#BDDFE9',
+      borderStrong: '#8EC6D8',
+      scrim: 'rgba(15, 32, 38, 0.22)',
+
+      titleBg: '#E3F3F8',
+      auxBg: '#F0F9FC',
+      bubbleBg: '#E6F7FB',
+      bubbleBorder: '#B6E4F0',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#F3F9FB',
+      codeBorder: '#D8EAF0',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#EAF6FA',
+      tableRowHover: 'rgba(8, 145, 178, 0.045)',
+      tableBorder: '#D9ECF2',
+      blockquoteBg: 'rgba(8, 145, 178, 0.055)',
+      blockquoteBorder: '#06B6D4',
+
+      shadowResting: '0 1px 2px rgba(14, 70, 90, 0.04), 0 3px 10px rgba(14, 70, 90, 0.03)',
+      shadowComposer: '0 2px 6px rgba(14, 70, 90, 0.05), 0 10px 26px rgba(14, 70, 90, 0.07)',
+      shadowComposerFocus: '0 0 0 2px rgba(6, 182, 212, 0.28), 0 12px 30px rgba(8, 145, 178, 0.13)',
+      shadowPopover: '0 4px 12px rgba(14, 70, 90, 0.08), 0 18px 40px rgba(14, 70, 90, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#0891B2',
+        navNewBg: 'rgba(8, 145, 178, 0.10)',
+        navNewBorder: 'rgba(8, 145, 178, 0.26)',
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#7C3AED',
+        navCustomBg: 'rgba(124, 58, 237, 0.09)',
+        navSearch: '#0EA5E9',
+        navSettings: '#15803D',
+        pinned: '#D97706',
+        pinnedBg: 'rgba(217, 119, 6, 0.10)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: ['#0891B2', '#0EA5E9', '#10B981', '#D97706', '#EC4899'],
+      },
+
+      syntax: {
+        comment: '#617C87',
+        punctuation: '#47616C',
+        property: '#0369A1',
+        string: '#137333',
+        keyword: '#C81E4A',
+        function: '#6D28D9',
+        variable: '#B45309',
+        defaultFg: '#1A2B33',
+      },
+      editor: {
+        selection: 'rgba(6, 182, 212, 0.22)',
+        commentSelection: 'rgba(6, 182, 212, 0.13)',
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: ['#0891B2', '#0EA5E9', '#15803D', '#7C3AED', '#F43F5E', '#D97706'],
+
+      titleBarSymbol: '#1A313B',
+      titleBarSolid: '#E3F3F8',
+      scrollbarThumb: 'rgba(14, 96, 118, 0.17)',
+      scrollbarThumbHover: 'rgba(14, 96, 118, 0.32)',
     },
   },
 
@@ -200,8 +370,8 @@ export const THEME_PRESETS = deepFreeze({
     cornerRadius: 12,
     proseLineHeight: 1.68,
     sidebarAccents: true,
-    canvasPattern: 'botanical',
-    patternOpacity: 0.06,
+    canvasPattern: 'linen-weave',
+    patternOpacity: 0.08,
     decorPack: 'botanical',
     counterpart: 'forest-velvet',
     swatches: {
@@ -282,13 +452,13 @@ export const THEME_PRESETS = deepFreeze({
         navAutoBg: 'rgba(180, 83, 9, 0.09)',
         navCustom: '#6D28D9',
         navCustomBg: 'rgba(109, 40, 217, 0.09)',
-        navSearch: '#0369A1',
+        navSearch: '#0284C7',
         navSettings: '#15803D',
         pinned: '#B45309',
         pinnedBg: 'rgba(180, 83, 9, 0.10)',
         running: '#15803D',
         runningBg: 'rgba(21, 128, 61, 0.11)',
-        projects: ['#0F766E', '#2563EB', '#B45309', '#7C3AED', '#BE123C'],
+        projects: ['#0F766E', '#0EA5E9', '#B45309', '#7C3AED', '#E11D48'],
       },
 
       syntax: {
@@ -309,7 +479,7 @@ export const THEME_PRESETS = deepFreeze({
         diffInsertedText: 'rgba(21, 128, 61, 0.22)',
         diffRemovedText: 'rgba(220, 38, 38, 0.20)',
       },
-      charts: ['#0F766E', '#15803D', '#0284C7', '#7C3AED', '#DC2626', '#D97706'],
+      charts: ['#0F766E', '#15803D', '#0EA5E9', '#7C3AED', '#DC2626', '#D97706'],
 
       titleBarSymbol: '#1F3A2F',
       titleBarSolid: '#E3EFE8',
@@ -327,10 +497,10 @@ export const THEME_PRESETS = deepFreeze({
     cornerRadius: 12,
     proseLineHeight: 1.68,
     sidebarAccents: true,
-    canvasPattern: 'topo',
-    patternOpacity: 0.08,
+    canvasPattern: 'margin-folio',
+    patternOpacity: 0.10,
     decorPack: 'origami',
-    counterpart: 'tokyo-indigo',
+    counterpart: 'graphite-ink',
     swatches: {
       canvas: '#FDFBF7',
       sidebar: '#F3ECE2',
@@ -409,13 +579,13 @@ export const THEME_PRESETS = deepFreeze({
         navAutoBg: 'rgba(180, 83, 9, 0.09)',
         navCustom: '#7C3AED',
         navCustomBg: 'rgba(124, 58, 237, 0.09)',
-        navSearch: '#0369A1',
+        navSearch: '#0284C7',
         navSettings: '#15803D',
         pinned: '#C85A32',
         pinnedBg: 'rgba(200, 90, 50, 0.11)',
         running: '#15803D',
         runningBg: 'rgba(21, 128, 61, 0.10)',
-        projects: ['#C85A32', '#0F766E', '#2563EB', '#7C3AED', '#B45309'],
+        projects: ['#C85A32', '#0F766E', '#0EA5E9', '#7C3AED', '#B45309'],
       },
 
       syntax: {
@@ -436,7 +606,7 @@ export const THEME_PRESETS = deepFreeze({
         diffInsertedText: 'rgba(21, 128, 61, 0.22)',
         diffRemovedText: 'rgba(220, 38, 38, 0.20)',
       },
-      charts: ['#C85A32', '#0F766E', '#15803D', '#2563EB', '#7C3AED', '#D97706'],
+      charts: ['#C85A32', '#0F766E', '#15803D', '#0EA5E9', '#7C3AED', '#D97706'],
 
       titleBarSymbol: '#332924',
       titleBarSolid: '#EFE6DA',
@@ -445,257 +615,130 @@ export const THEME_PRESETS = deepFreeze({
     },
   },
 
-  'slate-midnight': {
-    id: 'slate-midnight',
-    name: 'Slate Midnight',
-    label: '极夜曜蓝',
-    tagline: '深邃石墨靛黑配沉降侧栏，钴蓝提亮与薄荷代码绿',
+  'graphite-ink': {
+    id: 'graphite-ink',
+    name: 'Graphite Ink',
+    label: '石墨纯黑',
+    tagline: '纯正中性炭黑画布配晴空浅蓝提亮，零深蓝底色、夜间锐利护眼',
     themeMode: 'dark',
     cornerRadius: 11,
     proseLineHeight: 1.66,
     sidebarAccents: true,
-    canvasPattern: 'dots',
-    patternOpacity: 0.09,
+    canvasPattern: 'paper-grain',
+    patternOpacity: 0.08,
     decorPack: 'constellation',
-    counterpart: 'nordic-paper',
+    counterpart: 'sky-breeze',
     swatches: {
-      canvas: '#11151E',
-      sidebar: '#0B0E15',
-      surface: '#181E2B',
-      accent: '#5B9BFF',
-      ink: '#EFF3FA',
+      canvas: '#1A1A1D',
+      sidebar: '#131315',
+      surface: '#232327',
+      accent: '#38BDF8',
+      ink: '#F2F2F4',
       code: '#6EE7B7',
     },
     tokens: {
-      shell: '#090B11',
-      sidebar: '#0B0E15',
-      canvas: '#11151E',
-      surface: '#181E2B',
-      elevated: '#1F2738',
+      shell: '#101012',
+      sidebar: '#131315',
+      canvas: '#1A1A1D',
+      surface: '#232327',
+      elevated: '#2B2B30',
 
-      foreground: '#EFF3FA',
-      secondaryForeground: '#C4CFE2',
-      mutedForeground: '#8795AE',
-      placeholder: '#5E6B84',
+      foreground: '#F2F2F4',
+      secondaryForeground: '#C7C7CE',
+      mutedForeground: '#8E8E97',
+      placeholder: '#63636B',
 
       codeForeground: '#6EE7B7',
       codeInlineBg: 'rgba(110, 231, 183, 0.11)',
-      codeInlineBorder: 'rgba(110, 231, 183, 0.22)',
+      codeInlineBorder: 'rgba(110, 231, 183, 0.23)',
 
-      primary: '#5B9BFF',
-      primaryForeground: '#07101F',
-      primarySoft: 'rgba(91, 155, 255, 0.15)',
-      primaryRing: 'rgba(91, 155, 255, 0.34)',
-      link: '#7CB3FF',
+      primary: '#38BDF8',
+      primaryForeground: '#081A24',
+      primarySoft: 'rgba(56, 189, 248, 0.15)',
+      primaryRing: 'rgba(56, 189, 248, 0.34)',
+      link: '#7DD3FC',
       success: '#4ADE80',
       warning: '#FBBF24',
-      error: '#F87171',
+      error: '#FB7185',
 
-      secondary: '#1B2231',
-      muted: '#151B27',
-      sidebarSecondary: 'rgba(91, 155, 255, 0.16)',
-      sidebarMuted: 'rgba(226, 238, 255, 0.06)',
-      hoverWash: 'rgba(226, 238, 255, 0.075)',
-      onyxFrame: '#222B3D',
-      onyxWell: '#141925',
-      onyxSelected: 'rgba(91, 155, 255, 0.18)',
-      homeGlow: 'rgba(91, 155, 255, 0.07)',
+      secondary: '#242428',
+      muted: '#1F1F23',
+      sidebarSecondary: 'rgba(56, 189, 248, 0.15)',
+      sidebarMuted: 'rgba(255, 255, 255, 0.055)',
+      hoverWash: 'rgba(255, 255, 255, 0.075)',
+      onyxFrame: '#2C2C31',
+      onyxWell: '#17171A',
+      onyxSelected: 'rgba(56, 189, 248, 0.16)',
+      homeGlow: 'rgba(56, 189, 248, 0.06)',
 
-      borderHairline: '#222B3C',
-      borderSubtle: '#2D384F',
-      borderStrong: '#435272',
-      scrim: 'rgba(3, 6, 12, 0.62)',
+      borderHairline: '#2A2A2F',
+      borderSubtle: '#36363D',
+      borderStrong: '#4D4D56',
+      scrim: 'rgba(0, 0, 0, 0.62)',
 
-      titleBg: '#0B0E15',
-      auxBg: '#0E121B',
-      bubbleBg: '#192338',
-      bubbleBorder: '#2C3F66',
-      cardBg: '#171D2A',
-      composerBg: '#171D2A',
-      popoverBg: '#1B2232',
+      titleBg: '#131315',
+      auxBg: '#161618',
+      bubbleBg: '#232528',
+      bubbleBorder: '#374752',
+      cardBg: '#212125',
+      composerBg: '#212125',
+      popoverBg: '#25252A',
 
-      codeBg: '#0D1119',
-      codeBorder: '#212A3B',
-      tableBg: '#141924',
-      tableHeaderBg: '#1B2231',
-      tableRowHover: 'rgba(91, 155, 255, 0.065)',
-      tableBorder: '#222B3C',
-      blockquoteBg: 'rgba(91, 155, 255, 0.07)',
-      blockquoteBorder: '#5B9BFF',
+      codeBg: '#141417',
+      codeBorder: '#2A2A2F',
+      tableBg: '#1D1D21',
+      tableHeaderBg: '#242429',
+      tableRowHover: 'rgba(56, 189, 248, 0.06)',
+      tableBorder: '#2A2A2F',
+      blockquoteBg: 'rgba(56, 189, 248, 0.065)',
+      blockquoteBorder: '#38BDF8',
 
-      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.26)',
-      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.42), 0 14px 32px rgba(0, 0, 0, 0.44)',
-      shadowComposerFocus: '0 0 0 2px rgba(91, 155, 255, 0.34), 0 14px 36px rgba(0, 0, 0, 0.52)',
-      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 48px rgba(0, 0, 0, 0.60)',
+      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.28)',
+      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.44), 0 14px 32px rgba(0, 0, 0, 0.46)',
+      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 14px 36px rgba(0, 0, 0, 0.54)',
+      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.50), 0 22px 48px rgba(0, 0, 0, 0.62)',
 
       sidebarPalette: {
-        navNew: '#5B9BFF',
-        navNewBg: 'rgba(91, 155, 255, 0.14)',
-        navNewBorder: 'rgba(91, 155, 255, 0.30)',
+        navNew: '#38BDF8',
+        navNewBg: 'rgba(56, 189, 248, 0.13)',
+        navNewBorder: 'rgba(56, 189, 248, 0.30)',
         navAuto: '#FBBF24',
         navAutoBg: 'rgba(251, 191, 36, 0.12)',
-        navCustom: '#A78BFA',
-        navCustomBg: 'rgba(167, 139, 250, 0.13)',
-        navSearch: '#38BDF8',
+        navCustom: '#C4B5FD',
+        navCustomBg: 'rgba(196, 181, 253, 0.12)',
+        navSearch: '#7DD3FC',
         navSettings: '#34D399',
         pinned: '#FBBF24',
         pinnedBg: 'rgba(251, 191, 36, 0.12)',
         running: '#4ADE80',
         runningBg: 'rgba(74, 222, 128, 0.13)',
-        projects: ['#5B9BFF', '#34D399', '#A78BFA', '#FBBF24', '#FB7185'],
+        projects: ['#38BDF8', '#34D399', '#C4B5FD', '#FBBF24', '#FB7185'],
       },
 
       syntax: {
-        comment: '#6E7F9D',
-        punctuation: '#94A3B8',
+        comment: '#7D7D88',
+        punctuation: '#A4A4AE',
         property: '#7DD3FC',
         string: '#6EE7B7',
-        keyword: '#C084FC',
-        function: '#60A5FA',
+        keyword: '#F9A8D4',
+        function: '#38BDF8',
         variable: '#FCD34D',
-        defaultFg: '#E2E8F0',
+        defaultFg: '#E6E6EB',
       },
       editor: {
-        selection: 'rgba(91, 155, 255, 0.28)',
-        commentSelection: 'rgba(91, 155, 255, 0.16)',
+        selection: 'rgba(56, 189, 248, 0.25)',
+        commentSelection: 'rgba(56, 189, 248, 0.15)',
         diffInsertedLine: 'rgba(74, 222, 128, 0.13)',
-        diffRemovedLine: 'rgba(248, 113, 113, 0.14)',
+        diffRemovedLine: 'rgba(251, 113, 133, 0.14)',
         diffInsertedText: 'rgba(74, 222, 128, 0.25)',
-        diffRemovedText: 'rgba(248, 113, 113, 0.25)',
+        diffRemovedText: 'rgba(251, 113, 133, 0.25)',
       },
-      charts: ['#5B9BFF', '#38BDF8', '#4ADE80', '#C084FC', '#F87171', '#FBBF24'],
+      charts: ['#38BDF8', '#34D399', '#7DD3FC', '#C4B5FD', '#FB7185', '#FBBF24'],
 
-      titleBarSymbol: '#DCE6F5',
-      titleBarSolid: '#0B0E15',
-      scrollbarThumb: 'rgba(226, 238, 255, 0.17)',
-      scrollbarThumbHover: 'rgba(226, 238, 255, 0.32)',
-    },
-  },
-
-  'tokyo-indigo': {
-    id: 'tokyo-indigo',
-    name: 'Tokyo Indigo',
-    label: '东京夜色',
-    tagline: '经典霓夜靛蓝与高辨识翠绿代码，开发者口碑旗舰',
-    themeMode: 'dark',
-    cornerRadius: 11,
-    proseLineHeight: 1.66,
-    sidebarAccents: true,
-    canvasPattern: 'grid',
-    patternOpacity: 0.08,
-    decorPack: 'geometric',
-    counterpart: 'apricot-cream',
-    swatches: {
-      canvas: '#1A1B26',
-      sidebar: '#13141C',
-      surface: '#24283B',
-      accent: '#7AA2F7',
-      ink: '#D5DDF8',
-      code: '#9ECE6A',
-    },
-    tokens: {
-      shell: '#101118',
-      sidebar: '#13141C',
-      canvas: '#1A1B26',
-      surface: '#24283B',
-      elevated: '#2B3047',
-
-      foreground: '#D5DDF8',
-      secondaryForeground: '#A9B1D6',
-      mutedForeground: '#787C99',
-      placeholder: '#565F89',
-
-      codeForeground: '#9ECE6A',
-      codeInlineBg: 'rgba(158, 206, 106, 0.12)',
-      codeInlineBorder: 'rgba(158, 206, 106, 0.24)',
-
-      primary: '#7AA2F7',
-      primaryForeground: '#13141C',
-      primarySoft: 'rgba(122, 162, 247, 0.16)',
-      primaryRing: 'rgba(122, 162, 247, 0.34)',
-      link: '#7DCFFF',
-      success: '#9ECE6A',
-      warning: '#E0AF68',
-      error: '#F7768E',
-
-      secondary: '#24283B',
-      muted: '#1F2233',
-      sidebarSecondary: 'rgba(122, 162, 247, 0.16)',
-      sidebarMuted: 'rgba(192, 202, 245, 0.06)',
-      hoverWash: 'rgba(192, 202, 245, 0.08)',
-      onyxFrame: '#292E42',
-      onyxWell: '#181924',
-      onyxSelected: 'rgba(122, 162, 247, 0.19)',
-      homeGlow: 'rgba(122, 162, 247, 0.07)',
-
-      borderHairline: '#292E42',
-      borderSubtle: '#343B58',
-      borderStrong: '#4A547A',
-      scrim: 'rgba(8, 9, 16, 0.62)',
-
-      titleBg: '#13141C',
-      auxBg: '#161722',
-      bubbleBg: '#252B42',
-      bubbleBorder: '#3B456B',
-      cardBg: '#222638',
-      composerBg: '#222638',
-      popoverBg: '#24283B',
-
-      codeBg: '#151621',
-      codeBorder: '#292E42',
-      tableBg: '#1E2030',
-      tableHeaderBg: '#25293D',
-      tableRowHover: 'rgba(122, 162, 247, 0.065)',
-      tableBorder: '#292E42',
-      blockquoteBg: 'rgba(122, 162, 247, 0.07)',
-      blockquoteBorder: '#7AA2F7',
-
-      shadowResting: '0 1px 2px rgba(9, 10, 16, 0.36), 0 4px 12px rgba(9, 10, 16, 0.26)',
-      shadowComposer: '0 3px 8px rgba(9, 10, 16, 0.42), 0 14px 32px rgba(9, 10, 16, 0.44)',
-      shadowComposerFocus: '0 0 0 2px rgba(122, 162, 247, 0.36), 0 14px 36px rgba(9, 10, 16, 0.52)',
-      shadowPopover: '0 6px 16px rgba(9, 10, 16, 0.48), 0 22px 48px rgba(9, 10, 16, 0.60)',
-
-      sidebarPalette: {
-        navNew: '#7AA2F7',
-        navNewBg: 'rgba(122, 162, 247, 0.14)',
-        navNewBorder: 'rgba(122, 162, 247, 0.30)',
-        navAuto: '#E0AF68',
-        navAutoBg: 'rgba(224, 175, 104, 0.12)',
-        navCustom: '#BB9AF7',
-        navCustomBg: 'rgba(187, 154, 247, 0.13)',
-        navSearch: '#7DCFFF',
-        navSettings: '#9ECE6A',
-        pinned: '#E0AF68',
-        pinnedBg: 'rgba(224, 175, 104, 0.12)',
-        running: '#9ECE6A',
-        runningBg: 'rgba(158, 206, 106, 0.13)',
-        projects: ['#7AA2F7', '#9ECE6A', '#BB9AF7', '#E0AF68', '#F7768E'],
-      },
-
-      syntax: {
-        comment: '#565F89',
-        punctuation: '#89DDFF',
-        property: '#73DACA',
-        string: '#9ECE6A',
-        keyword: '#BB9AF7',
-        function: '#7DCFFF',
-        variable: '#E0AF68',
-        defaultFg: '#C0CAF5',
-      },
-      editor: {
-        selection: 'rgba(122, 162, 247, 0.28)',
-        commentSelection: 'rgba(122, 162, 247, 0.16)',
-        diffInsertedLine: 'rgba(158, 206, 106, 0.13)',
-        diffRemovedLine: 'rgba(247, 118, 142, 0.14)',
-        diffInsertedText: 'rgba(158, 206, 106, 0.25)',
-        diffRemovedText: 'rgba(247, 118, 142, 0.25)',
-      },
-      charts: ['#7AA2F7', '#BB9AF7', '#9ECE6A', '#7DCFFF', '#F7768E', '#E0AF68'],
-
-      titleBarSymbol: '#C0CAF5',
-      titleBarSolid: '#13141C',
-      scrollbarThumb: 'rgba(192, 202, 245, 0.18)',
-      scrollbarThumbHover: 'rgba(192, 202, 245, 0.34)',
+      titleBarSymbol: '#E4E4E8',
+      titleBarSolid: '#131315',
+      scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
+      scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
     },
   },
 
@@ -708,7 +751,7 @@ export const THEME_PRESETS = deepFreeze({
     cornerRadius: 12,
     proseLineHeight: 1.68,
     sidebarAccents: true,
-    canvasPattern: 'waves',
+    canvasPattern: 'linen-weave',
     patternOpacity: 0.08,
     decorPack: 'botanical',
     counterpart: 'matcha-linen',
@@ -788,15 +831,15 @@ export const THEME_PRESETS = deepFreeze({
         navNewBorder: 'rgba(52, 211, 153, 0.30)',
         navAuto: '#FBBF24',
         navAutoBg: 'rgba(251, 191, 36, 0.12)',
-        navCustom: '#C084FC',
-        navCustomBg: 'rgba(192, 132, 252, 0.13)',
+        navCustom: '#C4B5FD',
+        navCustomBg: 'rgba(196, 181, 253, 0.13)',
         navSearch: '#5EEAD4',
-        navSettings: '#60A5FA',
+        navSettings: '#7DD3FC',
         pinned: '#FBBF24',
         pinnedBg: 'rgba(251, 191, 36, 0.12)',
         running: '#4ADE80',
         runningBg: 'rgba(74, 222, 128, 0.14)',
-        projects: ['#34D399', '#38BDF8', '#FBBF24', '#C084FC', '#FB7185'],
+        projects: ['#34D399', '#38BDF8', '#FBBF24', '#C4B5FD', '#FB7185'],
       },
 
       syntax: {
@@ -817,7 +860,7 @@ export const THEME_PRESETS = deepFreeze({
         diffInsertedText: 'rgba(74, 222, 128, 0.25)',
         diffRemovedText: 'rgba(251, 113, 133, 0.25)',
       },
-      charts: ['#34D399', '#5EEAD4', '#60A5FA', '#C084FC', '#FB7185', '#FBBF24'],
+      charts: ['#34D399', '#5EEAD4', '#38BDF8', '#C4B5FD', '#FB7185', '#FBBF24'],
 
       titleBarSymbol: '#D5E9E0',
       titleBarSolid: '#0B1210',
@@ -902,7 +945,7 @@ export function isHexDark(hex) {
   return relativeLuminance(hex) < 0.22;
 }
 
-export function pickContrastInk(bgHex, darkInk = '#0F172A', lightInk = '#FFFFFF') {
+export function pickContrastInk(bgHex, darkInk = '#162028', lightInk = '#FFFFFF') {
   return contrastRatio(bgHex, lightInk) >= contrastRatio(bgHex, darkInk) ? lightInk : darkInk;
 }
 
@@ -913,7 +956,7 @@ export function resolveCounterpartPresetId(presetId, targetDark) {
   if (preset.counterpart && THEME_PRESETS[preset.counterpart]) {
     return preset.counterpart;
   }
-  return targetDark ? 'slate-midnight' : 'nordic-paper';
+  return targetDark ? 'graphite-ink' : 'sky-breeze';
 }
 
 export function hasCustomColors(customColors) {
@@ -945,7 +988,6 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
     };
   }
 
-  // Detect polarity automatically from custom canvas when provided, otherwise follow preset/target
   const dark = customCanvas
     ? isHexDark(customCanvas)
     : typeof targetDark === 'boolean'
@@ -956,12 +998,11 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
   const bt = base.tokens;
 
   const canvas = customCanvas || bt.canvas;
-  const sidebar = customSidebar || (customCanvas ? mixHex(canvas, dark ? '#000000' : '#DCE4F0', dark ? 0.72 : 0.88) : bt.sidebar);
-  const surface = customSurface || (customCanvas ? mixHex(canvas, dark ? '#FFFFFF' : '#FFFFFF', dark ? 0.93 : 0.35) : bt.surface);
+  const sidebar = customSidebar || (customCanvas ? mixHex(canvas, dark ? '#000000' : '#DCE9F5', dark ? 0.74 : 0.88) : bt.sidebar);
+  const surface = customSurface || (customCanvas ? mixHex(canvas, '#FFFFFF', dark ? 0.93 : 0.35) : bt.surface);
   const accent = customAccent || bt.primary;
 
-  // Guarantee legible primary ink even if user picked extreme light/dark canvas
-  const autoFg = dark ? mixHex('#F3F6FC', canvas, 0.94) : mixHex('#0F172A', canvas, 0.94);
+  const autoFg = dark ? mixHex('#F2F2F4', canvas, 0.94) : mixHex('#172530', canvas, 0.94);
   const foreground = customFg || (customCanvas ? autoFg : bt.foreground);
   const secondaryForeground = customFg || customCanvas
     ? mixHex(foreground, canvas, dark ? 0.76 : 0.78)
@@ -973,36 +1014,36 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
     ? mixHex(foreground, canvas, dark ? 0.38 : 0.40)
     : bt.placeholder;
 
-  const codeForeground = customCode || (dark ? '#6EE7B7' : '#137333');
-  const primaryForeground = pickContrastInk(accent, '#090D16', '#FFFFFF');
+  const codeForeground = customCode || (dark ? '#6EE7B7' : '#15803D');
+  const primaryForeground = pickContrastInk(accent, '#081A24', '#FFFFFF');
   const link = customAccent
-    ? (dark ? mixHex(accent, '#FFFFFF', 0.82) : mixHex(accent, '#000000', 0.86))
+    ? (dark ? mixHex(accent, '#FFFFFF', 0.80) : mixHex(accent, '#000000', 0.84))
     : bt.link;
 
-  const shell = mixHex(sidebar, dark ? '#000000' : '#CFD9E6', dark ? 0.84 : 0.90);
-  const elevated = mixHex(surface, dark ? '#FFFFFF' : '#FFFFFF', dark ? 0.94 : 0.40);
+  const shell = mixHex(sidebar, dark ? '#000000' : '#CFE3F4', dark ? 0.84 : 0.90);
+  const elevated = mixHex(surface, '#FFFFFF', dark ? 0.94 : 0.40);
   const titleBg = mixHex(sidebar, canvas, 0.82);
   const auxBg = mixHex(sidebar, canvas, 0.55);
   const bubbleBg = customSurface || customAccent || customCanvas
-    ? mixHex(accent, surface, dark ? 0.16 : 0.09)
+    ? mixHex(accent, surface, dark ? 0.14 : 0.10)
     : bt.bubbleBg;
   const bubbleBorder = customSurface || customAccent || customCanvas
-    ? mixHex(accent, surface, dark ? 0.36 : 0.24)
+    ? mixHex(accent, surface, dark ? 0.34 : 0.26)
     : bt.bubbleBorder;
 
-  const borderBase = dark ? '#FFFFFF' : '#0F172A';
+  const borderBase = dark ? '#FFFFFF' : '#172530';
   const borderHairline = customCanvas || customSurface
-    ? mixHex(borderBase, canvas, dark ? 0.11 : 0.11)
+    ? mixHex(borderBase, canvas, 0.11)
     : bt.borderHairline;
   const borderSubtle = customCanvas || customSurface
-    ? mixHex(borderBase, canvas, dark ? 0.17 : 0.18)
+    ? mixHex(borderBase, canvas, 0.17)
     : bt.borderSubtle;
   const borderStrong = customCanvas || customSurface
-    ? mixHex(borderBase, canvas, dark ? 0.28 : 0.32)
+    ? mixHex(borderBase, canvas, dark ? 0.28 : 0.30)
     : bt.borderStrong;
 
   const codeBg = customCanvas
-    ? mixHex(canvas, dark ? '#000000' : '#DCE4F0', dark ? 0.78 : 0.88)
+    ? mixHex(canvas, dark ? '#000000' : '#DCE9F5', dark ? 0.78 : 0.88)
     : bt.codeBg;
   const codeBorder = customCanvas ? borderHairline : bt.codeBorder;
   const tableHeaderBg = customCanvas || customSurface
@@ -1032,17 +1073,17 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       codeInlineBorder: rgba(codeForeground, dark ? 0.24 : 0.19),
       primary: accent,
       primaryForeground,
-      primarySoft: rgba(accent, dark ? 0.16 : 0.10),
-      primaryRing: rgba(accent, dark ? 0.34 : 0.26),
+      primarySoft: rgba(accent, dark ? 0.16 : 0.11),
+      primaryRing: rgba(accent, dark ? 0.34 : 0.28),
       link,
       secondary: customCanvas ? mixHex(foreground, canvas, 0.08) : bt.secondary,
       muted: customCanvas ? mixHex(foreground, canvas, 0.05) : bt.muted,
-      sidebarSecondary: rgba(accent, dark ? 0.17 : 0.11),
+      sidebarSecondary: rgba(accent, dark ? 0.16 : 0.12),
       sidebarMuted: rgba(foreground, 0.055),
       hoverWash: rgba(foreground, 0.065),
       onyxFrame: borderHairline,
       onyxWell: mixHex(foreground, canvas, 0.05),
-      onyxSelected: rgba(accent, dark ? 0.18 : 0.12),
+      onyxSelected: rgba(accent, dark ? 0.17 : 0.13),
       homeGlow: rgba(accent, 0.06),
       borderHairline,
       borderSubtle,
@@ -1060,14 +1101,14 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       tableHeaderBg,
       tableRowHover: rgba(accent, dark ? 0.065 : 0.045),
       tableBorder: borderHairline,
-      blockquoteBg: rgba(accent, dark ? 0.075 : 0.048),
+      blockquoteBg: rgba(accent, dark ? 0.075 : 0.05),
       blockquoteBorder: accent,
-      shadowComposerFocus: `0 0 0 2px ${rgba(accent, dark ? 0.34 : 0.24)}, 0 12px 30px ${rgba(accent, 0.14)}`,
+      shadowComposerFocus: `0 0 0 2px ${rgba(accent, dark ? 0.34 : 0.28)}, 0 12px 30px ${rgba(accent, 0.14)}`,
       sidebarPalette: {
         ...sp,
         navNew: accent,
-        navNewBg: rgba(accent, dark ? 0.14 : 0.095),
-        navNewBorder: rgba(accent, dark ? 0.30 : 0.25),
+        navNewBg: rgba(accent, dark ? 0.14 : 0.10),
+        navNewBorder: rgba(accent, dark ? 0.30 : 0.26),
         projects: nextProjects,
       },
       syntax: {
@@ -1077,10 +1118,10 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       },
       editor: {
         ...bt.editor,
-        selection: rgba(accent, dark ? 0.28 : 0.20),
-        commentSelection: rgba(accent, dark ? 0.16 : 0.12),
+        selection: rgba(accent, dark ? 0.26 : 0.22),
+        commentSelection: rgba(accent, dark ? 0.15 : 0.12),
       },
-      titleBarSymbol: pickContrastInk(titleBg, '#1E293B', '#DCE6F5'),
+      titleBarSymbol: pickContrastInk(titleBg, '#1E3242', '#E4E4E8'),
       titleBarSolid: titleBg,
       scrollbarThumb: rgba(foreground, dark ? 0.18 : 0.16),
       scrollbarThumbHover: rgba(foreground, dark ? 0.34 : 0.30),
@@ -1092,60 +1133,71 @@ function encodeSvgUri(svgMarkup) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup.replace(/\s+/g, ' ').trim())}`;
 }
 
-export function buildCanvasPatternDataUri(patternId, { inkColor = '#0F172A', accentColor = '#2563EB', opacity = 0.08, dark = false } = {}) {
+export function buildCanvasPatternDataUri(patternId, { inkColor = '#172530', accentColor = '#0EA5E9', opacity = 0.08, dark = false } = {}) {
   const id = CANVAS_PATTERNS[patternId] ? patternId : 'none';
   if (id === 'none') return '';
 
-  const ink = sanitizeHexColor(inkColor) || (dark ? '#E2E8F0' : '#0F172A');
-  const acc = sanitizeHexColor(accentColor) || '#2563EB';
-  const alpha = Math.max(0.02, Math.min(0.24, Number(opacity) || 0.08));
-  const softA = Number((alpha * 0.72).toFixed(3));
+  const ink = sanitizeHexColor(inkColor) || (dark ? '#E6E6EB' : '#172530');
+  const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
+  const alpha = Math.max(0.02, Math.min(0.22, Number(opacity) || 0.08));
+  const faintA = Number((alpha * 0.55).toFixed(3));
+  const softA = Number((alpha * 0.78).toFixed(3));
   const mainA = Number(alpha.toFixed(3));
-  const accentA = Number(Math.min(0.30, alpha * 1.35).toFixed(3));
+  const accentA = Number(Math.min(0.32, alpha * 1.45).toFixed(3));
 
-  if (id === 'dots') {
+  /* 1. Fine book-paper / cotton fiber texture — calm matte reading feel */
+  if (id === 'paper-grain') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84">
+        <path d="M8 14 Q14 12 20 15" fill="none" stroke="${ink}" stroke-opacity="${faintA}" stroke-width="0.65" stroke-linecap="round"/>
+        <path d="M48 22 Q54 24 61 21" fill="none" stroke="${acc}" stroke-opacity="${faintA}" stroke-width="0.6" stroke-linecap="round"/>
+        <path d="M26 44 Q33 42 39 45" fill="none" stroke="${ink}" stroke-opacity="${faintA}" stroke-width="0.6" stroke-linecap="round"/>
+        <path d="M62 56 Q69 54 75 58" fill="none" stroke="${ink}" stroke-opacity="${faintA}" stroke-width="0.65" stroke-linecap="round"/>
+        <path d="M12 72 Q19 70 25 73" fill="none" stroke="${acc}" stroke-opacity="${faintA}" stroke-width="0.6" stroke-linecap="round"/>
+        <circle cx="34" cy="18" r="0.6" fill="${ink}" fill-opacity="${softA}"/>
+        <circle cx="72" cy="34" r="0.55" fill="${ink}" fill-opacity="${faintA}"/>
+        <circle cx="16" cy="52" r="0.6" fill="${ink}" fill-opacity="${faintA}"/>
+        <circle cx="52" cy="70" r="0.6" fill="${acc}" fill-opacity="${softA}"/>
+        <circle cx="76" cy="10" r="0.55" fill="${ink}" fill-opacity="${faintA}"/>
+      </svg>
+    `);
+  }
+
+  /* 2. Wide-spaced Midori/Kokuyo stationery horizontal reading lines */
+  if (id === 'notebook-lines') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+        <line x1="0" y1="31.5" x2="64" y2="31.5" stroke="${ink}" stroke-opacity="${softA}" stroke-width="0.75"/>
+      </svg>
+    `);
+  }
+
+  /* 3. Soft Hobonichi-style minimal square grid — hairline quiet strokes */
+  if (id === 'soft-grid') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+        <path d="M28 0.5 H0.5 V28" fill="none" stroke="${ink}" stroke-opacity="${faintA}" stroke-width="0.65"/>
+      </svg>
+    `);
+  }
+
+  /* 4. Fine woven bookbinding linen cloth texture — gentle horizontal + vertical threads */
+  if (id === 'linen-weave') {
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-        <circle cx="4" cy="4" r="1.05" fill="${ink}" fill-opacity="${mainA}"/>
-        <circle cx="16" cy="16" r="1.05" fill="${acc}" fill-opacity="${accentA}"/>
+        <path d="M0 4 H10 M14 4 H24 M4 16 H16 M20 16 H24 M0 16 H2" fill="none" stroke="${ink}" stroke-opacity="${faintA}" stroke-width="0.6"/>
+        <path d="M6 0 V9 M6 13 V24 M18 4 V14 M18 18 V24 M18 0 V2" fill="none" stroke="${acc}" stroke-opacity="${Number((faintA * 0.85).toFixed(3))}" stroke-width="0.55"/>
       </svg>
     `);
   }
 
-  if (id === 'grid') {
+  /* 5. Editorial reading margin line (repeat-y on left side of canvas) */
+  if (id === 'margin-folio') {
     return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-        <path d="M32 0H0V32" fill="none" stroke="${ink}" stroke-opacity="${softA}" stroke-width="0.9"/>
-        <circle cx="0" cy="0" r="1.2" fill="${acc}" fill-opacity="${accentA}"/>
-      </svg>
-    `);
-  }
-
-  if (id === 'topo') {
-    return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-        <path d="M0 30 Q30 12 60 30 T120 30" fill="none" stroke="${ink}" stroke-opacity="${softA}" stroke-width="1"/>
-        <path d="M0 64 Q36 44 64 64 T120 64" fill="none" stroke="${acc}" stroke-opacity="${mainA}" stroke-width="1"/>
-        <path d="M0 98 Q28 82 58 98 T120 98" fill="none" stroke="${ink}" stroke-opacity="${softA}" stroke-width="1"/>
-      </svg>
-    `);
-  }
-
-  if (id === 'waves') {
-    return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="36" viewBox="0 0 48 36">
-        <path d="M0 18 A12 12 0 0 1 24 18 A12 12 0 0 1 48 18" fill="none" stroke="${ink}" stroke-opacity="${softA}" stroke-width="0.9"/>
-        <path d="M-12 36 A12 12 0 0 1 12 36 M12 36 A12 12 0 0 1 36 36 M36 36 A12 12 0 0 1 60 36" fill="none" stroke="${acc}" stroke-opacity="${mainA}" stroke-width="0.9"/>
-      </svg>
-    `);
-  }
-
-  if (id === 'botanical') {
-    return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-        <path d="M22 68 C22 44 38 30 60 26 C55 46 41 63 22 68 Z" fill="none" stroke="${acc}" stroke-opacity="${mainA}" stroke-width="0.95"/>
-        <path d="M22 68 C35 53 46 40 60 26" fill="none" stroke="${ink}" stroke-opacity="${softA}" stroke-width="0.75"/>
-        <circle cx="74" cy="70" r="1.35" fill="${acc}" fill-opacity="${accentA}"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="64" viewBox="0 0 28 64">
+        <line x1="8" y1="0" x2="8" y2="64" stroke="${acc}" stroke-opacity="${accentA}" stroke-width="1"/>
+        <line x1="12" y1="0" x2="12" y2="64" stroke="${ink}" stroke-opacity="${softA}" stroke-width="0.6"/>
+        <circle cx="8" cy="32" r="1.4" fill="${acc}" fill-opacity="${mainA}"/>
       </svg>
     `);
   }
@@ -1153,69 +1205,70 @@ export function buildCanvasPatternDataUri(patternId, { inkColor = '#0F172A', acc
   return '';
 }
 
-export function buildCornerArtDataUri(packId, { accentColor = '#2563EB', codeColor = '#137333', inkColor = '#0F172A', dark = false } = {}) {
+/* Top-left corner watermark art — ALWAYS visible even when right-hand Theme Studio drawer is open */
+export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', inkColor = '#172530', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
-  const acc = sanitizeHexColor(accentColor) || '#2563EB';
-  const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#137333');
-  const ink = sanitizeHexColor(inkColor) || (dark ? '#E2E8F0' : '#0F172A');
-  const lineOp = dark ? 0.24 : 0.20;
-  const accentOp = dark ? 0.38 : 0.32;
-  const grnOp = dark ? 0.34 : 0.28;
+  const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
+  const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
+  const ink = sanitizeHexColor(inkColor) || (dark ? '#E6E6EB' : '#172530');
+  const lineOp = dark ? 0.28 : 0.22;
+  const accentOp = dark ? 0.48 : 0.38;
+  const grnOp = dark ? 0.42 : 0.34;
 
   if (id === 'geometric') {
     return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-        <circle cx="176" cy="44" r="68" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="1" stroke-dasharray="3 5"/>
-        <circle cx="176" cy="44" r="42" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="0.9"/>
-        <circle cx="176" cy="44" r="18" fill="none" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1"/>
-        <path d="M176 26 L180 40 L194 44 L180 48 L176 62 L172 48 L158 44 L172 40 Z" fill="${acc}" fill-opacity="${accentOp}"/>
-        <path d="M132 76 L134.5 83.5 L142 86 L134.5 88.5 L132 96 L129.5 88.5 L122 86 L129.5 83.5 Z" fill="${grn}" fill-opacity="${grnOp}"/>
-        <path d="M96 20 H112 M104 12 V28" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1" stroke-linecap="round"/>
-        <rect x="196" y="102" width="10" height="10" rx="2" transform="rotate(45 201 107)" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="38" cy="38" r="56" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle cx="38" cy="38" r="34" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="0.9"/>
+        <circle cx="38" cy="38" r="15" fill="none" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1"/>
+        <path d="M38 22 L41.5 34.5 L54 38 L41.5 41.5 L38 54 L34.5 41.5 L22 38 L34.5 34.5 Z" fill="${acc}" fill-opacity="${accentOp}"/>
+        <path d="M84 64 L86 70 L92 72 L86 74 L84 80 L82 74 L76 72 L82 70 Z" fill="${grn}" fill-opacity="${grnOp}"/>
+        <rect x="18" y="88" width="9" height="9" rx="2" transform="rotate(45 22.5 92.5)" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+        <path d="M108 20 H120 M114 14 V26" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1" stroke-linecap="round"/>
       </svg>
     `);
   }
 
   if (id === 'botanical') {
     return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-        <path d="M210 10 C176 38 154 74 134 124" fill="none" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M178 36 C158 26 142 28 130 42 C146 50 162 48 178 36 Z" fill="${grn}" fill-opacity="${lineOp}" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1"/>
-        <path d="M164 64 C184 56 198 62 206 78 C188 84 174 78 164 64 Z" fill="${acc}" fill-opacity="${lineOp}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1"/>
-        <path d="M148 92 C126 84 112 90 102 106 C120 112 136 106 148 92 Z" fill="none" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
-        <path d="M188 18 C180 6 168 4 156 12 C164 22 176 24 188 18 Z" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1"/>
-        <circle cx="116" cy="68" r="2.2" fill="${acc}" fill-opacity="${accentOp}"/>
-        <circle cx="170" cy="110" r="1.8" fill="${grn}" fill-opacity="${accentOp}"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <path d="M10 10 C38 34 58 64 76 112" fill="none" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M36 32 C54 22 68 24 80 36 C65 44 50 42 36 32 Z" fill="${grn}" fill-opacity="${lineOp}" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1"/>
+        <path d="M48 58 C30 50 18 56 10 70 C26 76 38 70 48 58 Z" fill="${acc}" fill-opacity="${lineOp}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1"/>
+        <path d="M62 82 C82 74 96 80 104 94 C88 100 74 94 62 82 Z" fill="none" stroke="${grn}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+        <path d="M26 16 C34 6 46 4 56 12 C48 20 38 22 26 16 Z" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1"/>
+        <circle cx="94" cy="58" r="2.2" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="44" cy="96" r="1.8" fill="${grn}" fill-opacity="${accentOp}"/>
       </svg>
     `);
   }
 
   if (id === 'constellation') {
     return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-        <path d="M106 24 L144 48 L184 30 L198 78 L156 96 L144 48 M156 96 L124 118" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="1" stroke-dasharray="2 3"/>
-        <circle cx="106" cy="24" r="2.5" fill="${ink}" fill-opacity="${accentOp}"/>
-        <circle cx="144" cy="48" r="3.4" fill="${acc}" fill-opacity="${accentOp}"/>
-        <circle cx="184" cy="30" r="2.8" fill="${grn}" fill-opacity="${accentOp}"/>
-        <circle cx="198" cy="78" r="3" fill="${acc}" fill-opacity="${accentOp}"/>
-        <circle cx="156" cy="96" r="2.6" fill="${grn}" fill-opacity="${accentOp}"/>
-        <circle cx="124" cy="118" r="2" fill="${ink}" fill-opacity="${lineOp}"/>
-        <path d="M184 20 V40 M174 30 H194" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="0.9" stroke-linecap="round"/>
-        <circle cx="144" cy="48" r="9" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.8"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <path d="M18 28 L56 46 L94 26 L108 68 L68 86 L56 46 M68 86 L34 106" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="1.05" stroke-dasharray="2 3"/>
+        <circle cx="18" cy="28" r="2.6" fill="${ink}" fill-opacity="${accentOp}"/>
+        <circle cx="56" cy="46" r="3.4" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="94" cy="26" r="2.8" fill="${grn}" fill-opacity="${accentOp}"/>
+        <circle cx="108" cy="68" r="3" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="68" cy="86" r="2.6" fill="${grn}" fill-opacity="${accentOp}"/>
+        <circle cx="34" cy="106" r="2.1" fill="${ink}" fill-opacity="${lineOp}"/>
+        <path d="M94 17 V35 M85 26 H103" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="0.9" stroke-linecap="round"/>
+        <circle cx="56" cy="46" r="9" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.85"/>
       </svg>
     `);
   }
 
   if (id === 'origami') {
     return encodeSvgUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-        <polygon points="156,16 208,58 164,88" fill="${acc}" fill-opacity="${Number((lineOp * 0.65).toFixed(3))}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
-        <polygon points="156,16 116,66 164,88" fill="${grn}" fill-opacity="${Number((lineOp * 0.55).toFixed(3))}" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1.1"/>
-        <polygon points="164,88 208,58 192,118" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1"/>
-        <polygon points="116,66 164,88 138,118" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.9"/>
-        <circle cx="102" cy="44" r="2.2" fill="${acc}" fill-opacity="${accentOp}"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <polygon points="56,14 14,50 52,78" fill="${acc}" fill-opacity="${Number((lineOp * 0.72).toFixed(3))}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+        <polygon points="56,14 96,58 52,78" fill="${grn}" fill-opacity="${Number((lineOp * 0.60).toFixed(3))}" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1.1"/>
+        <polygon points="52,78 14,50 28,104" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1"/>
+        <polygon points="96,58 52,78 76,104" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.95"/>
+        <circle cx="106" cy="38" r="2.3" fill="${acc}" fill-opacity="${accentOp}"/>
       </svg>
     `);
   }
@@ -1223,14 +1276,56 @@ export function buildCornerArtDataUri(packId, { accentColor = '#2563EB', codeCol
   return '';
 }
 
-export function buildSidebarDecorDataUri(packId, { accentColor = '#2563EB', codeColor = '#137333', dark = false } = {}) {
+export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
-  const acc = sanitizeHexColor(accentColor) || '#2563EB';
-  const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#137333');
-  const op1 = dark ? 0.36 : 0.28;
-  const op2 = dark ? 0.26 : 0.20;
+  const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
+  const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
+  const op = dark ? 0.78 : 0.68;
+
+  if (id === 'geometric') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <circle cx="11" cy="11" r="8" fill="none" stroke="${acc}" stroke-opacity="${op}" stroke-width="1"/>
+        <path d="M11 5 L12.5 9.5 L17 11 L12.5 12.5 L11 17 L9.5 12.5 L5 11 L9.5 9.5 Z" fill="${grn}" fill-opacity="${op}"/>
+      </svg>
+    `);
+  }
+  if (id === 'botanical') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="M4 17 C5 9 11 4 18 4 C17 11 12 16 4 17 Z" fill="${grn}" fill-opacity="0.22" stroke="${grn}" stroke-opacity="${op}" stroke-width="1.2"/>
+        <path d="M4 17 C9 12 13 8 18 4" fill="none" stroke="${acc}" stroke-opacity="${op}" stroke-width="1"/>
+      </svg>
+    `);
+  }
+  if (id === 'constellation') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="M4 15 L10 7 L17 12" fill="none" stroke="${acc}" stroke-opacity="${op}" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="4" cy="15" r="1.8" fill="${acc}" fill-opacity="${op}"/>
+        <circle cx="10" cy="7" r="2.2" fill="${grn}" fill-opacity="${op}"/>
+        <circle cx="17" cy="12" r="1.8" fill="${acc}" fill-opacity="${op}"/>
+      </svg>
+    `);
+  }
+  return encodeSvgUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+      <polygon points="11,3 19,11 11,19 3,11" fill="${acc}" fill-opacity="0.18" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.15"/>
+      <polygon points="11,6 15,11 11,16 7,11" fill="${grn}" fill-opacity="${op}"/>
+    </svg>
+  `);
+}
+
+export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', dark = false } = {}) {
+  const id = DECOR_PACKS[packId] ? packId : 'none';
+  if (id === 'none') return '';
+
+  const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
+  const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
+  const op1 = dark ? 0.42 : 0.34;
+  const op2 = dark ? 0.30 : 0.24;
 
   if (id === 'geometric') {
     return encodeSvgUri(`
@@ -1280,26 +1375,26 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#2563EB', code
   return '';
 }
 
-export function buildDividerOrnamentDataUri(packId, { accentColor = '#2563EB', codeColor = '#137333' } = {}) {
+export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D' } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
-  const acc = sanitizeHexColor(accentColor) || '#2563EB';
-  const grn = sanitizeHexColor(codeColor) || '#137333';
+  const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
+  const grn = sanitizeHexColor(codeColor) || '#15803D';
 
   if (id === 'botanical') {
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
-        <path d="M6 7 C11 2 17 2 22 7 C17 12 11 12 6 7 Z" fill="${grn}" fill-opacity="0.55"/>
-        <path d="M38 7 C33 2 27 2 22 7 C27 12 33 12 38 7 Z" fill="${acc}" fill-opacity="0.55"/>
+        <path d="M6 7 C11 2 17 2 22 7 C17 12 11 12 6 7 Z" fill="${grn}" fill-opacity="0.58"/>
+        <path d="M38 7 C33 2 27 2 22 7 C27 12 33 12 38 7 Z" fill="${acc}" fill-opacity="0.58"/>
       </svg>
     `);
   }
 
   return encodeSvgUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
-      <circle cx="8" cy="7" r="1.6" fill="${acc}" fill-opacity="0.5"/>
-      <path d="M22 1 L24.2 5.2 L28.5 7 L24.2 8.8 L22 13 L19.8 8.8 L15.5 7 L19.8 5.2 Z" fill="${grn}" fill-opacity="0.65"/>
-      <circle cx="36" cy="7" r="1.6" fill="${acc}" fill-opacity="0.5"/>
+      <circle cx="8" cy="7" r="1.6" fill="${acc}" fill-opacity="0.55"/>
+      <path d="M22 1 L24.2 5.2 L28.5 7 L24.2 8.8 L22 13 L19.8 8.8 L15.5 7 L19.8 5.2 Z" fill="${grn}" fill-opacity="0.68"/>
+      <circle cx="36" cy="7" r="1.6" fill="${acc}" fill-opacity="0.55"/>
     </svg>
   `);
 }

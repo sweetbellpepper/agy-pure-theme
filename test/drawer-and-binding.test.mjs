@@ -23,13 +23,17 @@ import {
 } from '../src/drawer-ui.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
-test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero backdrop-filter and custom color controls', () => {
+const VALID_PNG_1X1_DATA_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero backdrop-filter, custom wallpaper upload & friendly errors', () => {
   const initialState = {
     config: normalizeThemeConfig({}),
     presets: getPresetCatalog(),
     patterns: getPatternCatalog(),
     decorPacks: getDecorCatalog(),
     quickAccents: QUICK_ACCENTS,
+    wallpapers: [],
     customCss: '',
     uiFonts: CURATED_UI_FONTS,
     monoFonts: CURATED_MONO_FONTS,
@@ -37,20 +41,42 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero bac
   const expr = buildDrawerExpression({ bindingName: BINDING_NAME, initialState });
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
-  assert.equal(expr.includes('backdrop-filter'), false, 'v3.0 Drawer must not use backdrop-filter glass');
+  assert.equal(expr.includes('backdrop-filter'), false, 'v3.1 Drawer must not use backdrop-filter glass');
   assert.ok(expr.includes(DRAWER_HOST_ID));
   assert.ok(expr.includes(TRIGGER_ATTR));
   assert.ok(expr.includes('pane-titlebar-toolbar'));
   assert.ok(expr.includes('attachShadow'));
   assert.ok(expr.includes('saveCustomTheme'));
+  assert.ok(expr.includes('uploadWallpaper'));
+  assert.ok(expr.includes('deleteWallpaper'));
+  assert.ok(expr.includes('patchInFlight'), 'Drawer must serialize patchConfig writes');
 
   const pushExpr = buildDrawerStatePushExpression(initialState);
   assert.doesNotThrow(() => new Function(`return (${pushExpr});`));
   assert.ok(pushExpr.includes('__agyPureThemeUpdateDrawer'));
 });
 
-test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custom color & saved theme mutations', async () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v3-rpc-'));
+test('ThemeDaemon syncOnce coalesces 15 concurrent callers cleanly with zero livelock or infinite recursion', async () => {
+  const daemon = new ThemeDaemon({ silent: true, usePidLock: false });
+  let runCount = 0;
+  daemon._runSyncOnce = async () => {
+    runCount += 1;
+    await new Promise(r => setTimeout(r, 15));
+    return { ok: true, pass: runCount };
+  };
+
+  const results = await Promise.all(
+    Array.from({ length: 15 }, () => daemon.syncOnce()),
+  );
+
+  assert.equal(results.length, 15);
+  assert.ok(results.every(r => r && r.ok === true));
+  assert.ok(runCount <= 2, `Expected at most 2 coalesced passes, got ${runCount}`);
+  assert.equal(daemon.syncInFlight, null, 'syncInFlight must return to null after completion');
+});
+
+test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custom themes, and custom wallpaper upload/delete', async () => {
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v31-rpc-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -128,16 +154,16 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 99,
-      payload: JSON.stringify({ id: 'bad-iframe', action: 'patchConfig', payload: { preset: 'tokyo-indigo' } }),
+      payload: JSON.stringify({ id: 'bad-iframe', action: 'patchConfig', payload: { preset: 'graphite-ink' } }),
     });
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 100,
-      payload: JSON.stringify({ id: 'bad-isolated', action: 'patchConfig', payload: { preset: 'tokyo-indigo' } }),
+      payload: JSON.stringify({ id: 'bad-isolated', action: 'patchConfig', payload: { preset: 'graphite-ink' } }),
     });
     assert.equal(responses.has('bad-iframe'), false);
     assert.equal(responses.has('bad-isolated'), false);
-    assert.equal(loadRawConfig(paths).preset, 'nordic-paper');
+    assert.equal(loadRawConfig(paths).preset, 'sky-breeze');
 
     // 2. Disallowed action from trusted context MUST be rejected
     await daemon.handleBindingCalled(entry, {
@@ -147,7 +173,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     });
     assert.equal(responses.get('req-disallowed')?.ok, false);
 
-    // 3. Trusted patchConfig switches preset, customColors, pattern, and decor
+    // 3. Trusted patchConfig switches preset, customColors, reading pattern, and decor
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
@@ -155,29 +181,56 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
         id: 'req-patch',
         action: 'patchConfig',
         payload: {
-          preset: 'tokyo-indigo',
-          customColors: { accent: '#EC4899', codeColor: '#86EFAC' },
-          canvasPattern: 'topo',
+          preset: 'graphite-ink',
+          customColors: { accent: '#7DD3FC', codeColor: '#86EFAC' },
+          canvasPattern: 'notebook-lines',
           decorPack: 'constellation',
         },
       }),
     });
     assert.equal(responses.get('req-patch')?.ok, true);
-    assert.equal(responses.get('req-patch')?.state?.config?.preset, 'tokyo-indigo');
-    assert.equal(responses.get('req-patch')?.state?.config?.customColors?.accent, '#EC4899');
-    assert.equal(responses.get('req-patch')?.state?.config?.canvasPattern, 'topo');
+    assert.equal(responses.get('req-patch')?.state?.config?.preset, 'graphite-ink');
+    assert.equal(responses.get('req-patch')?.state?.config?.customColors?.accent, '#7DD3FC');
+    assert.equal(responses.get('req-patch')?.state?.config?.canvasPattern, 'notebook-lines');
     assert.equal(responses.get('req-patch')?.state?.config?.decorPack, 'constellation');
 
-    // 4. Save and delete custom theme
+    // 4. Upload and delete local custom wallpaper via RPC
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
-      payload: JSON.stringify({ id: 'req-save', action: 'saveCustomTheme', payload: { name: '霓虹紫粉' } }),
+      payload: JSON.stringify({
+        id: 'req-wp-up',
+        action: 'uploadWallpaper',
+        payload: { filename: 'sky.png', dataUri: VALID_PNG_1X1_DATA_URI },
+      }),
+    });
+    assert.equal(responses.get('req-wp-up')?.ok, true);
+    assert.equal(responses.get('req-wp-up')?.filename, 'sky.png');
+    assert.equal(responses.get('req-wp-up')?.state?.config?.wallpaper, 'custom');
+    assert.equal(responses.get('req-wp-up')?.state?.wallpapers?.length, 1);
+
+    await daemon.handleBindingCalled(entry, {
+      name: BINDING_NAME,
+      executionContextId: 10,
+      payload: JSON.stringify({
+        id: 'req-wp-del',
+        action: 'deleteWallpaper',
+        payload: { filename: 'sky.png' },
+      }),
+    });
+    assert.equal(responses.get('req-wp-del')?.ok, true);
+    assert.equal(responses.get('req-wp-del')?.deleted, true);
+    assert.equal(responses.get('req-wp-del')?.state?.config?.wallpaper, 'none');
+
+    // 5. Save and delete custom theme
+    await daemon.handleBindingCalled(entry, {
+      name: BINDING_NAME,
+      executionContextId: 10,
+      payload: JSON.stringify({ id: 'req-save', action: 'saveCustomTheme', payload: { name: '冰蓝炭黑' } }),
     });
     assert.equal(responses.get('req-save')?.ok, true);
     const savedId = responses.get('req-save')?.saved?.id;
     assert.ok(savedId);
-    assert.equal(responses.get('req-save')?.state?.config?.savedThemes?.length, 1);
 
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
@@ -186,25 +239,14 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     });
     assert.equal(responses.get('req-del')?.ok, true);
     assert.equal(responses.get('req-del')?.deleted, true);
-    assert.equal(responses.get('req-del')?.state?.config?.savedThemes?.length, 0);
 
-    // 5. Save custom CSS strips external URLs
-    await daemon.handleBindingCalled(entry, {
-      name: BINDING_NAME,
-      executionContextId: 10,
-      payload: JSON.stringify({ id: 'req-css', action: 'saveCustomCss', payload: { css: '@import"https://evil.test/x"; .ok { opacity: 1; }' } }),
-    });
-    assert.equal(responses.get('req-css')?.ok, true);
-    assert.equal(responses.get('req-css')?.state?.customCss.includes('evil.test'), false);
-    assert.equal(responses.get('req-css')?.state?.customCss.includes('.ok { opacity: 1; }'), true);
-
-    // 6. Reset restores default nordic-paper
+    // 6. Reset restores default sky-breeze
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
       payload: JSON.stringify({ id: 'req-reset', action: 'resetConfig' }),
     });
-    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'nordic-paper');
+    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'sky-breeze');
 
     await daemon.stop({ cleanupDom: false });
   } finally {

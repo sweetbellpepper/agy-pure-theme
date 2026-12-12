@@ -1,7 +1,7 @@
 {
   "name": "agy-pure-theme",
-  "version": "3.0.0",
-  "description": "Pure-appearance Color & Pattern Theme Studio for Google Antigravity: 6 crisp solid color themes with native-grade semantic green inline code, 6-channel custom color studio with saved presets, color-coded sidebar & overview icons, and vector pattern components (zero blur/glass bloat, zero telemetry, zero SQLite, zero RPCs, zero outbound network).",
+  "version": "3.1.0",
+  "description": "Pure-appearance Color, Reading Canvas & Custom Wallpaper Studio for Google Antigravity: 6 crisp solid color themes (light-blue led, zero dark blue), semantic green inline code, 6-channel custom color studio, reading-friendly stationery canvases, custom local image backgrounds, color-coded sidebar icons, and vector pattern components.",
   "type": "module",
   "license": "MIT",
   "engines": {

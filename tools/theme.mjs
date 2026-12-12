@@ -52,6 +52,11 @@ export function parseThemeCliArgs(argv = process.argv.slice(2)) {
     else if (arg === '--ui-font' && argv[i + 1] !== undefined) opts.uiFont = argv[++i];
     else if (arg === '--mono-font' && argv[i + 1] !== undefined) opts.monoFont = argv[++i];
     else if (arg === '--radius' && argv[i + 1] !== undefined) opts.cornerRadius = argv[++i];
+    else if (arg === '--wallpaper' && argv[i + 1] !== undefined) opts.wallpaper = argv[++i];
+    else if (arg === '--wallpaper-path' && argv[i + 1] !== undefined) opts.wallpaperPath = argv[++i];
+    else if (arg === '--wallpaper-scrim' && argv[i + 1] !== undefined) opts.wallpaperScrim = argv[++i];
+    else if (arg === '--wallpaper-opacity' && argv[i + 1] !== undefined) opts.wallpaperOpacity = argv[++i];
+    else if (arg === '--wallpaper-blur' && argv[i + 1] !== undefined) opts.wallpaperBlur = argv[++i];
     else if (arg.startsWith('--')) {
       throw new Error(`Unknown or incomplete option: ${arg}`);
     }
@@ -118,6 +123,26 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
     patch.cornerRadius = parseBoundedNumber(opts.cornerRadius, 6, 18, '--radius');
   }
 
+  if (opts.wallpaper !== undefined) {
+    if (!['none', 'custom'].includes(opts.wallpaper)) {
+      throw new Error(`Invalid --wallpaper "${opts.wallpaper}". Allowed: none, custom`);
+    }
+    patch.wallpaper = opts.wallpaper;
+  }
+  if (opts.wallpaperPath !== undefined) {
+    patch.wallpaperPath = String(opts.wallpaperPath).trim();
+    if (patch.wallpaperPath && opts.wallpaper === undefined) patch.wallpaper = 'custom';
+  }
+  if (opts.wallpaperScrim !== undefined) {
+    patch.wallpaperScrim = parseBoundedNumber(opts.wallpaperScrim, 0, 0.92, '--wallpaper-scrim');
+  }
+  if (opts.wallpaperOpacity !== undefined) {
+    patch.wallpaperOpacity = parseBoundedNumber(opts.wallpaperOpacity, 0.15, 1.0, '--wallpaper-opacity');
+  }
+  if (opts.wallpaperBlur !== undefined) {
+    patch.wallpaperBlur = parseBoundedNumber(opts.wallpaperBlur, 0, 20, '--wallpaper-blur');
+  }
+
   if (opts.clearColors) {
     patch.customColors = null;
   } else {
@@ -158,7 +183,7 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v3.0 CLI',
+      'AGY Pure Theme v3.1 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',
@@ -168,6 +193,7 @@ function printUsage() {
       '  npm run theme -- --clear-colors',
       `  npm run theme -- --pattern <${CANVAS_PATTERN_ORDER.join('|')}>`,
       `  npm run theme -- --decor <${DECOR_PACK_ORDER.join('|')}>`,
+      '  npm run theme -- --wallpaper <none|custom> --wallpaper-path <filename> --wallpaper-scrim <0-0.92> --wallpaper-opacity <0.15-1> --wallpaper-blur <0-20>',
       '  npm run theme -- --sidebar-accents | --no-sidebar-accents',
       '  npm run theme -- --radius <6-18> --ui-font <name|none> --mono-font <name|none>',
       '  npm run theme -- --pause | --resume | --reset',

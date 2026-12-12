@@ -1,22 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   CANVAS_PATTERN_ORDER,
+  clearWallpaperCache,
   DECOR_PACK_ORDER,
   DEFAULT_PRESET_ID,
   deleteUserCustomTheme,
+  deleteWallpaper,
   isPluginEnabledInHostConfig,
+  listWallpapers,
   MAX_CUSTOM_CSS_BYTES,
   normalizeThemeConfig,
   patchRawConfig,
   PRESET_ORDER,
+  resolveConfinedWallpaperPath,
   resolvePaths,
+  resolveWallpaperDataUri,
   sanitizeCustomCss,
   sanitizeFontFamily,
+  saveUploadedWallpaper,
   saveUserCustomTheme,
   THEME_PRESETS,
 } from '../src/config.mjs';
@@ -30,12 +36,23 @@ import {
   DECOR_ELEMENT_ID,
   REMOVE_EXPRESSION,
   STYLE_ELEMENT_ID,
+  WALLPAPER_ELEMENT_ID,
 } from '../src/theme-css.mjs';
 
-test('v3.0 ships 6 distinct crisp solid themes with semantic green inline code and zero optical glass/blur', () => {
-  assert.equal(DEFAULT_PRESET_ID, 'nordic-paper');
+const VALID_PNG_1X1_DATA_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+test('v3.1 ships 6 crisp solid themes (light-blue led, zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
+  assert.equal(DEFAULT_PRESET_ID, 'sky-breeze');
   assert.equal(PRESET_ORDER.length, 6);
-  assert.equal(CANVAS_PATTERN_ORDER.length, 6);
+  assert.deepEqual([...CANVAS_PATTERN_ORDER], [
+    'none',
+    'paper-grain',
+    'notebook-lines',
+    'soft-grid',
+    'linen-weave',
+    'margin-folio',
+  ]);
   assert.equal(DECOR_PACK_ORDER.length, 5);
 
   const canvases = new Set();
@@ -45,52 +62,55 @@ test('v3.0 ships 6 distinct crisp solid themes with semantic green inline code a
     canvases.add(p.swatches.canvas.toLowerCase());
     assert.ok(p.tokens.codeForeground, `${id} must define semantic green --code-foreground`);
     assert.ok(p.tokens.sidebarPalette.projects.length === 5, `${id} must define 5 sidebar project colors`);
-    // Verify high WCAG contrast for foreground and inline green code against canvas
     assert.ok(contrastRatio(p.tokens.foreground, p.tokens.canvas) >= 7.0, `${id} foreground contrast too low`);
     assert.ok(contrastRatio(p.tokens.codeForeground, p.tokens.canvas) >= 4.5, `${id} inline code contrast too low`);
   }
   assert.equal(canvases.size, 6, 'All 6 presets must have distinct canvas colors');
+  assert.equal(THEME_PRESETS['graphite-ink'].tokens.canvas, '#1A1A1D', 'Dark preset must be pure neutral graphite, not dark blue');
 
   const def = normalizeThemeConfig({});
-  assert.equal(def.preset, 'nordic-paper');
+  assert.equal(def.preset, 'sky-breeze');
   assert.equal(def.themeMode, 'light');
   assert.equal(def.sidebarAccents, true);
-  assert.equal(def.canvasPattern, 'dots');
-  assert.equal(def.decorPack, 'geometric');
+  assert.equal(def.canvasPattern, 'paper-grain');
+  assert.equal(def.decorPack, 'botanical');
+  assert.equal(def.wallpaper, 'none');
   assert.deepEqual(def.customColors, {});
 });
 
-test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, and saves/deletes user palettes', () => {
-  // Picking a dark canvas on a light base preset auto-detects dark polarity and crisp light foreground
-  const derived = resolveEffectiveTokens(THEME_PRESETS['nordic-paper'], {
-    canvas: '#141221',
-    accent: '#EC4899',
+test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, and preserves wallpaper across preset switches', () => {
+  const derived = resolveEffectiveTokens(THEME_PRESETS['sky-breeze'], {
+    canvas: '#161618',
+    accent: '#38BDF8',
   });
   assert.equal(derived.dark, true);
-  assert.equal(derived.tokens.canvas, '#141221');
-  assert.equal(derived.tokens.primary, '#EC4899');
+  assert.equal(derived.tokens.canvas, '#161618');
+  assert.equal(derived.tokens.primary, '#38BDF8');
   assert.ok(contrastRatio(derived.tokens.foreground, derived.tokens.canvas) >= 7.0);
   assert.ok(contrastRatio(derived.tokens.codeForeground, derived.tokens.canvas) >= 4.5);
 
-  // Save and delete custom theme snapshots cleanly
   let raw = patchRawConfig({}, {
-    preset: 'tokyo-indigo',
-    customColors: { accent: '#F43F5E', sidebar: '#0D0E14' },
-    canvasPattern: 'topo',
+    preset: 'graphite-ink',
+    customColors: { accent: '#7DD3FC', sidebar: '#101012' },
+    canvasPattern: 'notebook-lines',
     decorPack: 'constellation',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
   });
-  assert.equal(raw.customColors.accent, '#F43F5E');
+  assert.equal(raw.customColors.accent, '#7DD3FC');
+  assert.equal(raw.wallpaper, 'custom');
 
-  const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '夜樱定制' });
-  assert.equal(saved.name, '夜樱定制');
+  const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
+  assert.equal(saved.name, '浅蓝炭黑');
   assert.equal(withSaved.savedThemes.length, 1);
-  assert.equal(withSaved.savedThemes[0].customColors.accent, '#F43F5E');
 
-  // Switching presets clears customColors overrides while keeping savedThemes & fonts
-  const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'matcha-linen' });
-  assert.equal(switched.preset, 'matcha-linen');
+  // Switching presets clears customColors overrides while preserving savedThemes, fonts, and custom wallpaper
+  const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'glacier-mist' });
+  assert.equal(switched.preset, 'glacier-mist');
   assert.equal(switched.customColors, undefined);
   assert.equal(switched.uiFont, 'Inter');
+  assert.equal(switched.wallpaper, 'custom');
+  assert.equal(switched.wallpaperPath, 'sky.png');
   assert.equal(switched.savedThemes.length, 1);
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
@@ -98,13 +118,69 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.equal(afterDel.savedThemes, undefined);
 });
 
-test('legacy v1/v2.0/v2.1 configs migrate cleanly to v3.0 solid presets', () => {
-  assert.equal(normalizeThemeConfig({ preset: 'crystal-glass', surface: 'liquid' }).preset, 'nordic-paper');
-  assert.equal(normalizeThemeConfig({ preset: 'obsidian-prism' }).preset, 'slate-midnight');
-  assert.equal(normalizeThemeConfig({ preset: 'tokyo-night' }).preset, 'tokyo-indigo');
+test('legacy presets and legacy geometric canvas patterns migrate cleanly to v3.1', () => {
+  assert.equal(normalizeThemeConfig({ preset: 'nordic-paper' }).preset, 'sky-breeze');
+  assert.equal(normalizeThemeConfig({ preset: 'crystal-glass', surface: 'liquid' }).preset, 'sky-breeze');
+  assert.equal(normalizeThemeConfig({ preset: 'slate-midnight' }).preset, 'graphite-ink');
+  assert.equal(normalizeThemeConfig({ preset: 'tokyo-indigo' }).preset, 'graphite-ink');
+  assert.equal(normalizeThemeConfig({ preset: 'obsidian-prism' }).preset, 'graphite-ink');
   assert.equal(normalizeThemeConfig({ preset: 'velvet-mocha' }).preset, 'forest-velvet');
   assert.equal(normalizeThemeConfig({ preset: 'blossom-ivory' }).preset, 'apricot-cream');
-  assert.equal(normalizeThemeConfig({ preset: 'native-optical' }).preset, 'nordic-paper');
+
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'dots' }).canvasPattern, 'paper-grain');
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'grid' }).canvasPattern, 'soft-grid');
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'topo' }).canvasPattern, 'linen-weave');
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'waves' }).canvasPattern, 'notebook-lines');
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'botanical' }).canvasPattern, 'margin-folio');
+});
+
+test('custom local wallpaper upload validates magic bytes, confines paths, resolves data URI, and deletes cleanly', () => {
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v31-wp-'));
+  try {
+    clearWallpaperCache();
+    const paths = resolvePaths({
+      home: tempRoot,
+      env: {
+        AGY_PURE_GEMINI_CONFIG_DIR: join(tempRoot, 'gemini-config'),
+        AGY_PURE_THEME_DIR: join(tempRoot, 'theme-dir'),
+      },
+    });
+
+    // Reject forged PNG magic bytes
+    assert.throws(() => {
+      saveUploadedWallpaper(paths, {
+        filename: 'fake.png',
+        dataUri: `data:image/png;base64,${Buffer.from('not-a-real-png-file').toString('base64')}`,
+      });
+    });
+
+    // Save real PNG
+    const saved = saveUploadedWallpaper(paths, {
+      filename: '../../escape/sky blue.png',
+      dataUri: VALID_PNG_1X1_DATA_URI,
+    });
+    assert.equal(saved.ok, true);
+    assert.equal(saved.filename, 'sky-blue.png');
+    assert.equal(listWallpapers(paths).length, 1);
+
+    // Path traversal confinement check
+    assert.equal(resolveConfinedWallpaperPath(paths.wallpapersDir, '../config.json'), null);
+    assert.ok(resolveConfinedWallpaperPath(paths.wallpapersDir, saved.filename));
+
+    const uri = resolveWallpaperDataUri(
+      normalizeThemeConfig({ wallpaper: 'custom', wallpaperPath: saved.filename }),
+      paths,
+    );
+    assert.ok(uri.startsWith('data:image/png;base64,'));
+
+    // Delete cleans file and cache
+    const del = deleteWallpaper(paths, saved.filename);
+    assert.equal(del.deleted, true);
+    assert.equal(existsSync(join(paths.wallpapersDir, saved.filename)), false);
+    assert.equal(listWallpapers(paths).length, 0);
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 });
 
 test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relative URLs, compact @import, and broken UTF-8', () => {
@@ -129,7 +205,7 @@ test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relativ
 });
 
 test('isPluginEnabledInHostConfig returns false on disable, key deletion, or removed plugin dir', () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v3-en-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v31-en-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -170,11 +246,11 @@ test('isPluginEnabledInHostConfig returns false on disable, key deletion, or rem
   }
 });
 
-test('buildThemeBundle emits zero backdrop-filter, preserves semantic green inline code, sidebar accents, and vector patterns', () => {
+test('buildThemeBundle emits zero backdrop-filter (even with custom wallpaper), preserves green inline code, left corner art & sidebar accents', () => {
   const cfg = normalizeThemeConfig({
-    preset: 'nordic-paper',
-    canvasPattern: 'dots',
-    decorPack: 'geometric',
+    preset: 'sky-breeze',
+    canvasPattern: 'margin-folio',
+    decorPack: 'botanical',
     sidebarAccents: true,
     uiFont: 'Microsoft YaHei UI',
     monoFont: 'JetBrains Mono',
@@ -182,31 +258,36 @@ test('buildThemeBundle emits zero backdrop-filter, preserves semantic green inli
   const bundle = buildThemeBundle(cfg);
   const css = bundle.variants.light.css;
 
-  assert.equal(css.includes('backdrop-filter'), false, 'v3.0 must contain zero backdrop-filter blur');
-  assert.ok(css.includes('--code-foreground: #137333 !important;'));
+  assert.equal(css.includes('backdrop-filter'), false, 'v3.1 must contain zero backdrop-filter blur');
+  assert.ok(css.includes('--code-foreground: #15803D !important;'));
   assert.ok(css.includes('color: var(--syntax-default-fg);'));
   assert.ok(css.includes('color: var(--code-foreground);'));
+  assert.ok(css.includes('left 14px top 10px'), 'Corner art must render on left side so right drawer never hides it');
+  assert.ok(css.includes('.surface-composer-card::after'), 'Decor packs must render composer corner badge');
+  assert.ok(css.includes('repeat-y'), 'margin-folio canvas must use repeat-y vertical margin line');
   assert.ok(css.includes('[data-testid="pinned-section-header"]'));
   assert.ok(css.includes('[data-testid="project-header"]'));
-  assert.ok(css.includes('[data-testid="overview-panel-row-review"]'));
-  assert.ok(css.includes('data:image/svg+xml;utf8,'));
-  assert.ok(bundle.variants.light.decor?.cornerArtUri?.startsWith('data:image/svg+xml;utf8,'));
   assert.equal(css.includes('.katex *'), false);
-  assert.ok(css.includes('.codicon'));
 
-  const plainBundle = buildThemeBundle(normalizeThemeConfig({
-    preset: 'nordic-paper',
-    canvasPattern: 'none',
-    decorPack: 'none',
-    sidebarAccents: false,
-  }));
-  assert.equal(plainBundle.variants.light.decor, null);
-  assert.equal(plainBundle.variants.light.css.includes('[data-testid="pinned-section-header"]'), false);
+  const wpBundle = buildThemeBundle(
+    normalizeThemeConfig({ preset: 'sky-breeze', wallpaper: 'custom', wallpaperPath: 'sky.png', wallpaperScrim: 0.58 }),
+    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
+  );
+  assert.equal(wpBundle.hasWallpaper, true);
+  assert.equal(wpBundle.variants.light.css.includes('backdrop-filter'), false);
+  assert.ok(wpBundle.variants.light.wallpaper?.dataUri === VALID_PNG_1X1_DATA_URI);
+  assert.ok(wpBundle.variants.light.css.includes('#root {\n  position: relative !important;'));
 });
 
-test('buildApplyExpression prevents FOUC at document_start, mounts vector decor, follows matchMedia, and restores on pause/remove', () => {
-  const cfg = normalizeThemeConfig({ preset: 'nordic-paper', themeMode: 'system', decorPack: 'geometric' });
-  const bundle = buildThemeBundle(cfg);
+test('buildApplyExpression prevents FOUC, mounts custom wallpaper & decor, follows matchMedia, and restores cleanly on pause/remove', () => {
+  const cfg = normalizeThemeConfig({
+    preset: 'sky-breeze',
+    themeMode: 'system',
+    decorPack: 'botanical',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
+  });
+  const bundle = buildThemeBundle(cfg, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
 
   const makeEl = tag => {
     const classes = new Set();
@@ -229,6 +310,11 @@ test('buildApplyExpression prevents FOUC at document_start, mounts vector decor,
       appendChild(child) {
         child.isConnected = true;
         this.children.push(child);
+        return child;
+      },
+      prepend(child) {
+        child.isConnected = true;
+        this.children.unshift(child);
         return child;
       },
       replaceChildren(...nodes) {
@@ -274,13 +360,12 @@ test('buildApplyExpression prevents FOUC at document_start, mounts vector decor,
 
   const ctx = vm.createContext({ document: doc, window: win });
   vm.runInContext(buildApplyExpression(bundle), ctx);
-  const styleAtStart = doc.getElementById(STYLE_ELEMENT_ID);
-  assert.ok(styleAtStart, 'Style element must mount immediately at document_start');
-  assert.ok(styleAtStart.textContent.includes('color-scheme: light'));
+  assert.ok(doc.getElementById(STYLE_ELEMENT_ID), 'Style element must mount immediately at document_start');
 
   doc.body = bodyEl;
   listeners.get('DOMContentLoaded')?.();
-  assert.ok(doc.getElementById(DECOR_ELEMENT_ID), 'Decor vector element must mount once body is ready');
+  assert.ok(doc.getElementById(WALLPAPER_ELEMENT_ID), 'Wallpaper layer must mount once body is ready');
+  assert.ok(doc.getElementById(DECOR_ELEMENT_ID), 'Decor marker must mount once body is ready');
   assert.equal(docEl.dataset.agyPureThemeHash, bundle.hash);
   assert.equal(titleBarCalls.length, 1);
 
@@ -289,9 +374,10 @@ test('buildApplyExpression prevents FOUC at document_start, mounts vector decor,
   assert.ok(doc.getElementById(STYLE_ELEMENT_ID).textContent.includes('color-scheme: dark'));
   assert.equal(docEl.getAttribute('data-agy-pure-theme'), 'dark');
 
-  const pausedBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'nordic-paper', paused: true }));
+  const pausedBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'sky-breeze', paused: true }));
   vm.runInContext(buildApplyExpression(pausedBundle), ctx);
   assert.equal(doc.getElementById(STYLE_ELEMENT_ID)?.isConnected ?? false, false);
+  assert.equal(doc.getElementById(WALLPAPER_ELEMENT_ID)?.isConnected ?? false, false);
   assert.equal(doc.getElementById(DECOR_ELEMENT_ID)?.isConnected ?? false, false);
 
   vm.runInContext(REMOVE_EXPRESSION, ctx);

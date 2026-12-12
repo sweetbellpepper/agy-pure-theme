@@ -26,9 +26,30 @@ function escapeScriptSafe(jsText) {
   return String(jsText || '').replace(/<\/script/gi, '<\\/script');
 }
 
-export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'colors' } = {}) {
-  const config = normalizeThemeConfig(rawConfig);
-  const bundle = buildThemeBundle(config);
+function buildDemoWallpaperUri() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#CBEBFF"/>
+        <stop offset="52%" stop-color="#E6F6FF"/>
+        <stop offset="100%" stop-color="#D8F3EC"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <circle cx="1280" cy="210" r="170" fill="#FFFFFF" fill-opacity="0.62"/>
+    <path d="M0 640 Q280 540 560 610 T1120 590 T1600 630 V900 H0 Z" fill="#9BD4F5" fill-opacity="0.45"/>
+    <path d="M0 730 Q360 650 740 720 T1600 700 V900 H0 Z" fill="#7CC2EE" fill-opacity="0.38"/>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
+}
+
+export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'colors', wallpaperDemo = false } = {}) {
+  const effectiveRaw = wallpaperDemo
+    ? { ...rawConfig, wallpaper: 'custom', wallpaperPath: 'sky-clouds.png', wallpaperScrim: rawConfig.wallpaperScrim ?? 0.56 }
+    : rawConfig;
+  const config = normalizeThemeConfig(effectiveRaw);
+  const wallpaperDataUri = wallpaperDemo ? buildDemoWallpaperUri() : '';
+  const bundle = buildThemeBundle(config, { wallpaperDataUri });
   const applyExpr = buildApplyExpression(bundle);
 
   const initialState = {
@@ -37,6 +58,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
     patterns: getPatternCatalog(),
     decorPacks: getDecorCatalog(),
     quickAccents: QUICK_ACCENTS,
+    wallpapers: wallpaperDemo ? [{ name: 'sky-clouds.png', size: 128400, mtimeMs: Date.now() }] : [],
     customCss: '',
     uiFonts: CURATED_UI_FONTS,
     monoFonts: CURATED_MONO_FONTS,
@@ -54,7 +76,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v3.0 — Antigravity 2.38 Offline Preview Workbench</title>
+<title>AGY Pure Theme v3.1 — Antigravity 2.38 Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -565,7 +587,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <button type="button" class="ov-row" data-testid="overview-panel-row-plugins">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
               <span>Plugins</span>
-              <span class="ov-count">v3.0</span>
+              <span class="ov-count">v3.1</span>
             </button>
           </div>
         </aside>
@@ -578,7 +600,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Pure Solid v3.0</span>
+                <span class="chip">Pure Solid v3.1</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
@@ -617,7 +639,7 @@ ${openDrawer ? `
 }
 
 function parsePreviewArgs(argv = process.argv.slice(2)) {
-  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'colors', config: { preset: DEFAULT_PRESET_ID } };
+  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'colors', wallpaperDemo: false, config: { preset: DEFAULT_PRESET_ID } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out' && argv[i + 1]) out.outPath = resolve(argv[++i]);
@@ -625,6 +647,8 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--mode' && argv[i + 1]) out.config.themeMode = argv[++i];
     else if (a === '--pattern' && argv[i + 1]) out.config.canvasPattern = argv[++i];
     else if (a === '--decor' && argv[i + 1]) out.config.decorPack = argv[++i];
+    else if (a === '--wallpaper-demo') out.wallpaperDemo = true;
+    else if (a === '--scrim' && argv[i + 1]) out.config.wallpaperScrim = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
       out.config.customColors = { ...(out.config.customColors || {}), canvas: argv[++i] };
     } else if (a === '--sidebar' && argv[i + 1]) {
@@ -658,7 +682,8 @@ if (isMainEntry()) {
   const html = buildPreviewHtml(opts.config, {
     openDrawer: opts.openDrawer,
     activeTab: opts.activeTab,
+    wallpaperDemo: opts.wallpaperDemo,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v3.0 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v3.1 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agy-pure-theme",
   "displayName": "AGY Pure Theme",
-  "version": "3.0.0",
-  "description": "Pure-appearance color & pattern studio for Google Antigravity: 6 crisp solid themes with semantic green inline code, custom color studio & saved palettes, color-coded sidebar/overview icons, and vector pattern components.",
+  "version": "3.1.0",
+  "description": "Pure-appearance color, reading canvas & custom wallpaper studio for Google Antigravity: light-blue & zero-dark-blue solid themes, semantic green inline code, custom color studio, reading-friendly canvases, local background images, color-coded sidebar icons, and vector pattern components.",
   "logo": "assets/logo.svg"
 }

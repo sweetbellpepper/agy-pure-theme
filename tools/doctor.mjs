@@ -45,7 +45,7 @@ async function main() {
   console.log(
     JSON.stringify(
       {
-        version: pkg?.version || '3.0.0',
+        version: pkg?.version || '3.1.0',
         nodeVersion: process.version,
         status,
         cdp: {
@@ -61,6 +61,8 @@ async function main() {
           sidebarAccents: Boolean(config.sidebarAccents),
           canvasPattern: config.canvasPattern,
           decorPack: config.decorPack,
+          wallpaper: config.wallpaper,
+          wallpaperPath: config.wallpaperPath || '',
           paused: Boolean(config.paused),
           cssBytes,
         },
