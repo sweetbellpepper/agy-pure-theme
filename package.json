@@ -1,7 +1,7 @@
 {
   "name": "agy-pure-theme",
-  "version": "3.1.0",
-  "description": "Pure-appearance Color, Reading Canvas & Custom Wallpaper Studio for Google Antigravity: 6 crisp solid color themes (light-blue led, zero dark blue), semantic green inline code, 6-channel custom color studio, reading-friendly stationery canvases, custom local image backgrounds, color-coded sidebar icons, and vector pattern components.",
+  "version": "3.2.0",
+  "description": "Pure-appearance Color, Four Seasons, Reading Canvas & Custom Wallpaper Studio for Google Antigravity: 6 curated solid color themes + 4 restrained Four Seasons themes (Spring/Summer/Autumn/Winter, zero dark blue), semantic green inline code, 6-channel custom color studio, reading-friendly stationery canvases, custom local image backgrounds, color-coded sidebar icons, and vector pattern components.",
   "type": "module",
   "license": "MIT",
   "engines": {

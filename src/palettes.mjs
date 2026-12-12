@@ -7,6 +7,10 @@ export const PRESET_ORDER = Object.freeze([
   'apricot-cream',
   'graphite-ink',
   'forest-velvet',
+  'spring-sakura',
+  'summer-breeze',
+  'autumn-maple',
+  'winter-frost',
 ]);
 
 export const CANVAS_PATTERN_ORDER = Object.freeze([
@@ -24,6 +28,10 @@ export const DECOR_PACK_ORDER = Object.freeze([
   'botanical',
   'constellation',
   'origami',
+  'spring-blossom',
+  'summer-ripple',
+  'autumn-leaf',
+  'winter-frost',
 ]);
 
 /* Luminous light blues & fresh accents — zero dark navy/indigo */
@@ -90,11 +98,15 @@ export const CANVAS_PATTERNS = Object.freeze({
 });
 
 export const DECOR_PACKS = Object.freeze({
-  none: Object.freeze({ id: 'none', label: '关闭装饰', desc: '关闭画布角落、侧栏与输入框上的线稿装饰' }),
-  geometric: Object.freeze({ id: 'geometric', label: '星芒轨环', desc: '画布左上角星环水印 + 输入框微星饰条' }),
-  botanical: Object.freeze({ id: 'botanical', label: '清雅枝叶', desc: '画布左上角清叶线稿 + 侧栏双叶徽记' }),
-  constellation: Object.freeze({ id: 'constellation', label: '微光星图', desc: '画布左上角连线星图 + 输入框星点装饰' }),
-  origami: Object.freeze({ id: 'origami', label: '折纸千鹤', desc: '画布左上角折纸几何印记 + 棱面分隔饰' }),
+  none: Object.freeze({ id: 'none', group: 'none', label: '关闭装饰', desc: '关闭画布角落、侧栏与输入框上的线稿装饰' }),
+  geometric: Object.freeze({ id: 'geometric', group: 'classic', label: '星芒轨环', desc: '画布左上角星环水印 + 输入框微星饰条' }),
+  botanical: Object.freeze({ id: 'botanical', group: 'classic', label: '清雅枝叶', desc: '画布左上角清叶线稿 + 侧栏双叶徽记' }),
+  constellation: Object.freeze({ id: 'constellation', group: 'classic', label: '微光星图', desc: '画布左上角连线星图 + 输入框星点装饰' }),
+  origami: Object.freeze({ id: 'origami', group: 'classic', label: '折纸千鹤', desc: '画布左上角折纸几何印记 + 棱面分隔饰' }),
+  'spring-blossom': Object.freeze({ id: 'spring-blossom', group: 'season', label: '春樱落瓣', desc: '春季清雅樱枝线稿 + 花瓣微徽，素净不抢读' }),
+  'summer-ripple': Object.freeze({ id: 'summer-ripple', group: 'season', label: '夏荷清波', desc: '夏季轻柔水波荷叶线稿 + 晨露角标，清爽透气' }),
+  'autumn-leaf': Object.freeze({ id: 'autumn-leaf', group: 'season', label: '秋枫银杏', desc: '秋季银杏扇叶与霜枫线稿 + 双叶分隔饰，雅致沉静' }),
+  'winter-frost': Object.freeze({ id: 'winter-frost', group: 'season', label: '冬雪霜晶', desc: '冬季极简六角霜花晶格线稿 + 冰晶微徽，清冽通透' }),
 });
 
 function deepFreeze(obj) {
@@ -868,6 +880,526 @@ export const THEME_PRESETS = deepFreeze({
       scrollbarThumbHover: 'rgba(216, 243, 232, 0.34)',
     },
   },
+
+  /* ============================================================================
+     Four Seasons Collection — Restrained, editorial seasonal palettes
+     ============================================================================ */
+
+  'spring-sakura': {
+    id: 'spring-sakura',
+    group: 'season',
+    seasonTag: '春',
+    name: 'Spring Sakura',
+    label: '春 · 樱雾初晴',
+    tagline: '素雅樱白纸感画布配浅绯晨雾侧栏，佐以新芽语义绿代码，温润明朗不过甜',
+    themeMode: 'light',
+    cornerRadius: 12,
+    proseLineHeight: 1.68,
+    sidebarAccents: true,
+    canvasPattern: 'paper-grain',
+    patternOpacity: 0.07,
+    decorPack: 'spring-blossom',
+    counterpart: 'graphite-ink',
+    swatches: {
+      canvas: '#FFFBFD',
+      sidebar: '#F8ECEF',
+      surface: '#FCF3F5',
+      accent: '#D45B7E',
+      ink: '#261B20',
+      code: '#15803D',
+    },
+    tokens: {
+      shell: '#F2E2E7',
+      sidebar: '#F8ECEF',
+      canvas: '#FFFBFD',
+      surface: '#FCF3F5',
+      elevated: '#FFFFFF',
+
+      foreground: '#261B20',
+      secondaryForeground: '#513D45',
+      mutedForeground: '#7D6670',
+      placeholder: '#A9929C',
+
+      codeForeground: '#15803D',
+      codeInlineBg: 'rgba(21, 128, 61, 0.085)',
+      codeInlineBorder: 'rgba(21, 128, 61, 0.20)',
+
+      primary: '#D45B7E',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(212, 91, 126, 0.11)',
+      primaryRing: 'rgba(212, 91, 126, 0.28)',
+      link: '#BE466A',
+      success: '#15803D',
+      warning: '#C87612',
+      error: '#DC2626',
+
+      secondary: '#F5E7EB',
+      muted: '#FAF1F4',
+      sidebarSecondary: 'rgba(212, 91, 126, 0.12)',
+      sidebarMuted: 'rgba(38, 27, 32, 0.05)',
+      hoverWash: 'rgba(212, 91, 126, 0.07)',
+      onyxFrame: '#EEDAE0',
+      onyxWell: '#F9EFF2',
+      onyxSelected: 'rgba(212, 91, 126, 0.13)',
+      homeGlow: 'rgba(212, 91, 126, 0.06)',
+
+      borderHairline: '#EFDFE4',
+      borderSubtle: '#E2C8D0',
+      borderStrong: '#C99FAD',
+      scrim: 'rgba(38, 22, 29, 0.22)',
+
+      titleBg: '#F4E5EA',
+      auxBg: '#FAF0F3',
+      bubbleBg: '#FCEEF2',
+      bubbleBorder: '#EFCBD6',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#FAF3F5',
+      codeBorder: '#EEDDE3',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#F7EBF0',
+      tableRowHover: 'rgba(212, 91, 126, 0.045)',
+      tableBorder: '#EFDFE4',
+      blockquoteBg: 'rgba(212, 91, 126, 0.055)',
+      blockquoteBorder: '#E07A97',
+
+      shadowResting: '0 1px 2px rgba(68, 26, 40, 0.045), 0 3px 10px rgba(68, 26, 40, 0.035)',
+      shadowComposer: '0 2px 6px rgba(68, 26, 40, 0.055), 0 10px 26px rgba(68, 26, 40, 0.08)',
+      shadowComposerFocus: '0 0 0 2px rgba(212, 91, 126, 0.26), 0 12px 30px rgba(212, 91, 126, 0.13)',
+      shadowPopover: '0 4px 12px rgba(68, 26, 40, 0.08), 0 18px 40px rgba(68, 26, 40, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#D45B7E',
+        navNewBg: 'rgba(212, 91, 126, 0.10)',
+        navNewBorder: 'rgba(212, 91, 126, 0.28)',
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#8B5CF6',
+        navCustomBg: 'rgba(139, 92, 246, 0.09)',
+        navSearch: '#0EA5E9',
+        navSettings: '#15803D',
+        pinned: '#D45B7E',
+        pinnedBg: 'rgba(212, 91, 126, 0.10)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: ['#D45B7E', '#10B981', '#0EA5E9', '#D97706', '#8B5CF6'],
+      },
+
+      syntax: {
+        comment: '#886E78',
+        punctuation: '#634D56',
+        property: '#0369A1',
+        string: '#15803D',
+        keyword: '#BE185D',
+        function: '#7C3AED',
+        variable: '#B45309',
+        defaultFg: '#2E2026',
+      },
+      editor: {
+        selection: 'rgba(212, 91, 126, 0.20)',
+        commentSelection: 'rgba(212, 91, 126, 0.12)',
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: ['#D45B7E', '#15803D', '#0EA5E9', '#8B5CF6', '#D97706', '#06B6D4'],
+
+      titleBarSymbol: '#3B2830',
+      titleBarSolid: '#F4E5EA',
+      scrollbarThumb: 'rgba(68, 26, 40, 0.17)',
+      scrollbarThumbHover: 'rgba(68, 26, 40, 0.32)',
+    },
+  },
+
+  'summer-breeze': {
+    id: 'summer-breeze',
+    group: 'season',
+    seasonTag: '夏',
+    name: 'Summer Breeze',
+    label: '夏 · 晴岚薄荷',
+    tagline: '清凉薄荷白画布配荷风浅碧侧栏与晴空链接，清爽透气、夏日降噪护眼',
+    themeMode: 'light',
+    cornerRadius: 11,
+    proseLineHeight: 1.66,
+    sidebarAccents: true,
+    canvasPattern: 'notebook-lines',
+    patternOpacity: 0.07,
+    decorPack: 'summer-ripple',
+    counterpart: 'forest-velvet',
+    swatches: {
+      canvas: '#F5FDF9',
+      sidebar: '#DFF5EE',
+      surface: '#ECF9F4',
+      accent: '#129C76',
+      ink: '#142621',
+      code: '#15803D',
+    },
+    tokens: {
+      shell: '#D3EFE6',
+      sidebar: '#DFF5EE',
+      canvas: '#F5FDF9',
+      surface: '#ECF9F4',
+      elevated: '#FFFFFF',
+
+      foreground: '#142621',
+      secondaryForeground: '#314F47',
+      mutedForeground: '#597970',
+      placeholder: '#87A59C',
+
+      codeForeground: '#15803D',
+      codeInlineBg: 'rgba(21, 128, 61, 0.085)',
+      codeInlineBorder: 'rgba(21, 128, 61, 0.20)',
+
+      primary: '#129C76',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(18, 156, 118, 0.12)',
+      primaryRing: 'rgba(18, 156, 118, 0.28)',
+      link: '#0284C7',
+      success: '#15803D',
+      warning: '#D97706',
+      error: '#DC2626',
+
+      secondary: '#E1F5EE',
+      muted: '#ECF9F4',
+      sidebarSecondary: 'rgba(18, 156, 118, 0.14)',
+      sidebarMuted: 'rgba(20, 38, 33, 0.05)',
+      hoverWash: 'rgba(18, 156, 118, 0.075)',
+      onyxFrame: '#CBEAD8',
+      onyxWell: '#E6F6F0',
+      onyxSelected: 'rgba(18, 156, 118, 0.14)',
+      homeGlow: 'rgba(18, 156, 118, 0.06)',
+
+      borderHairline: '#D0ECE2',
+      borderSubtle: '#B3DFD0',
+      borderStrong: '#82C2AD',
+      scrim: 'rgba(14, 34, 28, 0.22)',
+
+      titleBg: '#D8F2E9',
+      auxBg: '#E9F8F3',
+      bubbleBg: '#E2F7F0',
+      bubbleBorder: '#AFE3D2',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#EDF8F4',
+      codeBorder: '#CFEAE0',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#E3F5EE',
+      tableRowHover: 'rgba(18, 156, 118, 0.045)',
+      tableBorder: '#D0ECE2',
+      blockquoteBg: 'rgba(18, 156, 118, 0.055)',
+      blockquoteBorder: '#14B88A',
+
+      shadowResting: '0 1px 2px rgba(14, 72, 56, 0.045), 0 3px 10px rgba(14, 72, 56, 0.035)',
+      shadowComposer: '0 2px 6px rgba(14, 72, 56, 0.055), 0 10px 26px rgba(14, 72, 56, 0.08)',
+      shadowComposerFocus: '0 0 0 2px rgba(20, 184, 138, 0.28), 0 12px 30px rgba(18, 156, 118, 0.13)',
+      shadowPopover: '0 4px 12px rgba(14, 72, 56, 0.08), 0 18px 40px rgba(14, 72, 56, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#129C76',
+        navNewBg: 'rgba(18, 156, 118, 0.11)',
+        navNewBorder: 'rgba(18, 156, 118, 0.28)',
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#0EA5E9',
+        navCustomBg: 'rgba(14, 165, 233, 0.09)',
+        navSearch: '#0891B2',
+        navSettings: '#15803D',
+        pinned: '#D97706',
+        pinnedBg: 'rgba(217, 119, 6, 0.10)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: ['#129C76', '#0EA5E9', '#F59E0B', '#06B6D4', '#EC4899'],
+      },
+
+      syntax: {
+        comment: '#5E8075',
+        punctuation: '#436459',
+        property: '#0284C7',
+        string: '#15803D',
+        keyword: '#BE123C',
+        function: '#6D28D9',
+        variable: '#B45309',
+        defaultFg: '#193029',
+      },
+      editor: {
+        selection: 'rgba(20, 184, 138, 0.22)',
+        commentSelection: 'rgba(20, 184, 138, 0.13)',
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: ['#129C76', '#0EA5E9', '#15803D', '#F59E0B', '#8B5CF6', '#F43F5E'],
+
+      titleBarSymbol: '#1A3830',
+      titleBarSolid: '#D8F2E9',
+      scrollbarThumb: 'rgba(14, 72, 56, 0.17)',
+      scrollbarThumbHover: 'rgba(14, 72, 56, 0.32)',
+    },
+  },
+
+  'autumn-maple': {
+    id: 'autumn-maple',
+    group: 'season',
+    seasonTag: '秋',
+    name: 'Autumn Maple',
+    label: '秋 · 银杏霜枫',
+    tagline: '温煦银杏笺白画布配秋麦暖金侧栏，枫珀点睛、松针绿代码，沉静如秋日书斋',
+    themeMode: 'light',
+    cornerRadius: 12,
+    proseLineHeight: 1.68,
+    sidebarAccents: true,
+    canvasPattern: 'margin-folio',
+    patternOpacity: 0.09,
+    decorPack: 'autumn-leaf',
+    counterpart: 'graphite-ink',
+    swatches: {
+      canvas: '#FCF8F0',
+      sidebar: '#F5E9D3',
+      surface: '#F9F2E4',
+      accent: '#C26410',
+      ink: '#261C12',
+      code: '#166534',
+    },
+    tokens: {
+      shell: '#EDE0C7',
+      sidebar: '#F5E9D3',
+      canvas: '#FCF8F0',
+      surface: '#F9F2E4',
+      elevated: '#FFFFFF',
+
+      foreground: '#261C12',
+      secondaryForeground: '#534130',
+      mutedForeground: '#826C57',
+      placeholder: '#AC9680',
+
+      codeForeground: '#166534',
+      codeInlineBg: 'rgba(22, 101, 52, 0.085)',
+      codeInlineBorder: 'rgba(22, 101, 52, 0.20)',
+
+      primary: '#C26410',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(194, 100, 16, 0.11)',
+      primaryRing: 'rgba(194, 100, 16, 0.28)',
+      link: '#B45309',
+      success: '#15803D',
+      warning: '#B45309',
+      error: '#C22A2A',
+
+      secondary: '#F1E5CF',
+      muted: '#F8EFE0',
+      sidebarSecondary: 'rgba(194, 100, 16, 0.13)',
+      sidebarMuted: 'rgba(38, 28, 18, 0.055)',
+      hoverWash: 'rgba(194, 100, 16, 0.07)',
+      onyxFrame: '#E8D8BC',
+      onyxWell: '#F5ECDC',
+      onyxSelected: 'rgba(194, 100, 16, 0.14)',
+      homeGlow: 'rgba(217, 119, 6, 0.06)',
+
+      borderHairline: '#EBDCC3',
+      borderSubtle: '#DCC5A0',
+      borderStrong: '#BE9F70',
+      scrim: 'rgba(38, 26, 14, 0.24)',
+
+      titleBg: '#F1E3CA',
+      auxBg: '#F8EFE0',
+      bubbleBg: '#FBF0DC',
+      bubbleBorder: '#E7C899',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#F7EFE1',
+      codeBorder: '#E8D9BF',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#F4E8D2',
+      tableRowHover: 'rgba(194, 100, 16, 0.045)',
+      tableBorder: '#EBDCC3',
+      blockquoteBg: 'rgba(194, 100, 16, 0.055)',
+      blockquoteBorder: '#D97706',
+
+      shadowResting: '0 1px 2px rgba(62, 40, 14, 0.045), 0 3px 10px rgba(62, 40, 14, 0.035)',
+      shadowComposer: '0 2px 6px rgba(62, 40, 14, 0.055), 0 10px 26px rgba(62, 40, 14, 0.08)',
+      shadowComposerFocus: '0 0 0 2px rgba(217, 119, 6, 0.28), 0 12px 30px rgba(194, 100, 16, 0.14)',
+      shadowPopover: '0 4px 12px rgba(62, 40, 14, 0.08), 0 18px 40px rgba(62, 40, 14, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#C26410',
+        navNewBg: 'rgba(194, 100, 16, 0.11)',
+        navNewBorder: 'rgba(194, 100, 16, 0.28)',
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#B9382C',
+        navCustomBg: 'rgba(185, 56, 44, 0.09)',
+        navSearch: '#0E7490',
+        navSettings: '#166534',
+        pinned: '#C26410',
+        pinnedBg: 'rgba(194, 100, 16, 0.11)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: ['#C26410', '#B9382C', '#166534', '#D97706', '#0E7490'],
+      },
+
+      syntax: {
+        comment: '#8A735B',
+        punctuation: '#634E3A',
+        property: '#9A3412',
+        string: '#166534',
+        keyword: '#B91C1C',
+        function: '#7C3AED',
+        variable: '#0369A1',
+        defaultFg: '#2E2216',
+      },
+      editor: {
+        selection: 'rgba(217, 119, 6, 0.21)',
+        commentSelection: 'rgba(217, 119, 6, 0.13)',
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(194, 42, 42, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(194, 42, 42, 0.20)',
+      },
+      charts: ['#C26410', '#B9382C', '#166534', '#D97706', '#0E7490', '#7C3AED'],
+
+      titleBarSymbol: '#3B2B1C',
+      titleBarSolid: '#F1E3CA',
+      scrollbarThumb: 'rgba(62, 40, 14, 0.17)',
+      scrollbarThumbHover: 'rgba(62, 40, 14, 0.32)',
+    },
+  },
+
+  'winter-frost': {
+    id: 'winter-frost',
+    group: 'season',
+    seasonTag: '冬',
+    name: 'Winter Frost',
+    label: '冬 · 初雪冰蓝',
+    tagline: '素净初雪白画布配霜银浅蓝侧栏与清冽冰蓝点缀，零深蓝压抑、静谧通透',
+    themeMode: 'light',
+    cornerRadius: 11,
+    proseLineHeight: 1.66,
+    sidebarAccents: true,
+    canvasPattern: 'soft-grid',
+    patternOpacity: 0.06,
+    decorPack: 'winter-frost',
+    counterpart: 'graphite-ink',
+    swatches: {
+      canvas: '#F9FBFD',
+      sidebar: '#E7F0F8',
+      surface: '#F1F6FC',
+      accent: '#2F8FE3',
+      ink: '#1A242F',
+      code: '#157A4A',
+    },
+    tokens: {
+      shell: '#DDE9F5',
+      sidebar: '#E7F0F8',
+      canvas: '#F9FBFD',
+      surface: '#F1F6FC',
+      elevated: '#FFFFFF',
+
+      foreground: '#1A242F',
+      secondaryForeground: '#3A4C5E',
+      mutedForeground: '#61768A',
+      placeholder: '#90A4B7',
+
+      codeForeground: '#157A4A',
+      codeInlineBg: 'rgba(21, 122, 74, 0.085)',
+      codeInlineBorder: 'rgba(21, 122, 74, 0.20)',
+
+      primary: '#2F8FE3',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(47, 143, 227, 0.11)',
+      primaryRing: 'rgba(47, 143, 227, 0.28)',
+      link: '#2579C8',
+      success: '#157A4A',
+      warning: '#D97706',
+      error: '#DC2626',
+
+      secondary: '#EBF2F9',
+      muted: '#F3F7FC',
+      sidebarSecondary: 'rgba(47, 143, 227, 0.13)',
+      sidebarMuted: 'rgba(26, 36, 47, 0.05)',
+      hoverWash: 'rgba(47, 143, 227, 0.075)',
+      onyxFrame: '#D7E5F3',
+      onyxWell: '#EDF4FA',
+      onyxSelected: 'rgba(47, 143, 227, 0.14)',
+      homeGlow: 'rgba(96, 165, 250, 0.07)',
+
+      borderHairline: '#DCE8F4',
+      borderSubtle: '#C2D7EC',
+      borderStrong: '#93B9DF',
+      scrim: 'rgba(20, 32, 46, 0.22)',
+
+      titleBg: '#E2ECF7',
+      auxBg: '#EFF5FB',
+      bubbleBg: '#EAF3FC',
+      bubbleBorder: '#C1DCF5',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#F2F6FA',
+      codeBorder: '#DAE6F2',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#EBF2FA',
+      tableRowHover: 'rgba(47, 143, 227, 0.045)',
+      tableBorder: '#DCE8F4',
+      blockquoteBg: 'rgba(47, 143, 227, 0.055)',
+      blockquoteBorder: '#60A5FA',
+
+      shadowResting: '0 1px 2px rgba(20, 52, 84, 0.04), 0 3px 10px rgba(20, 52, 84, 0.03)',
+      shadowComposer: '0 2px 6px rgba(20, 52, 84, 0.05), 0 10px 26px rgba(20, 52, 84, 0.075)',
+      shadowComposerFocus: '0 0 0 2px rgba(96, 165, 250, 0.34), 0 12px 30px rgba(47, 143, 227, 0.13)',
+      shadowPopover: '0 4px 12px rgba(20, 52, 84, 0.08), 0 18px 40px rgba(20, 52, 84, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#2F8FE3',
+        navNewBg: 'rgba(47, 143, 227, 0.10)',
+        navNewBorder: 'rgba(47, 143, 227, 0.27)',
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#7C3AED',
+        navCustomBg: 'rgba(124, 58, 237, 0.09)',
+        navSearch: '#0EA5E9',
+        navSettings: '#157A4A',
+        pinned: '#D97706',
+        pinnedBg: 'rgba(217, 119, 6, 0.10)',
+        running: '#157A4A',
+        runningBg: 'rgba(21, 122, 74, 0.10)',
+        projects: ['#2F8FE3', '#38BDF8', '#157A4A', '#8B5CF6', '#EC4899'],
+      },
+
+      syntax: {
+        comment: '#687E93',
+        punctuation: '#4B6175',
+        property: '#0284C7',
+        string: '#157A4A',
+        keyword: '#C81E4A',
+        function: '#6D28D9',
+        variable: '#B45309',
+        defaultFg: '#1F2C38',
+      },
+      editor: {
+        selection: 'rgba(96, 165, 250, 0.23)',
+        commentSelection: 'rgba(96, 165, 250, 0.14)',
+        diffInsertedLine: 'rgba(21, 122, 74, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 122, 74, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: ['#2F8FE3', '#38BDF8', '#157A4A', '#8B5CF6', '#EC4899', '#D97706'],
+
+      titleBarSymbol: '#223344',
+      titleBarSolid: '#E2ECF7',
+      scrollbarThumb: 'rgba(20, 52, 84, 0.16)',
+      scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
+    },
+  },
 });
 
 export function sanitizeHexColor(raw) {
@@ -1273,6 +1805,96 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
     `);
   }
 
+  /* Restrained seasonal corner watermarks — delicate stationery line art */
+  if (id === 'spring-blossom') {
+    const softFill = Number((lineOp * 0.62).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <path d="M8 14 C36 26 62 42 96 72 M44 33 C56 22 70 18 84 16" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1.15" stroke-linecap="round"/>
+        <g transform="translate(46,35)">
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(72)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(144)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(216)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(288)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+          <circle cx="0" cy="0" r="2.2" fill="${grn}" fill-opacity="${grnOp}"/>
+        </g>
+        <g transform="translate(80,58) scale(0.68)">
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(72)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(144)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(216)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+          <path d="M0,-14 C5,-13 6,-5 0,-2 C-6,-5 -5,-13 0,-14 Z" transform="rotate(288)" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1"/>
+          <circle cx="0" cy="0" r="2.2" fill="${grn}" fill-opacity="${grnOp}"/>
+        </g>
+        <path d="M22 22 C30 12 40 12 46 19 C38 24 30 25 22 22 Z" fill="${grn}" fill-opacity="${softFill}" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="0.95"/>
+        <path d="M28 74 C34 70 40 72 41 78 C35 81 29 79 28 74 Z" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.9"/>
+        <path d="M96 90 C101 86 107 88 108 93 C103 96 98 94 96 90 Z" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.9"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'summer-ripple') {
+    const softFill = Number((lineOp * 0.56).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="44" cy="44" r="52" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.85" stroke-dasharray="4 5"/>
+        <circle cx="44" cy="44" r="34" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.9"/>
+        <path d="M58 26 C66 32 69 44 64 55 C58 65 44 70 33 65 C22 60 18 47 22 36 C26 25 38 19 50 22 L46 39 Z" fill="${grn}" fill-opacity="${softFill}" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M46 39 L30 33 M46 39 L29 48 M46 39 L39 59 M46 39 L57 54" fill="none" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="0.8" stroke-linecap="round"/>
+        <circle cx="38" cy="44" r="2.2" fill="${acc}" fill-opacity="${accentOp}"/>
+        <ellipse cx="96" cy="76" rx="18" ry="8" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.85"/>
+        <ellipse cx="96" cy="76" rx="8" ry="3.5" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.85"/>
+        <path d="M76 22 Q86 18 96 22 T116 22" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="0.9" stroke-linecap="round"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'autumn-leaf') {
+    const softFill = Number((lineOp * 0.58).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <g transform="translate(46,44) rotate(28)">
+          <path d="M0 15 L0 36" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M0 15 L-26 -14 C-18 -24 -6 -24 -1.5 -14 L0 -8 L1.5 -14 C6 -24 18 -24 26 -14 Z" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M0 13 L-14 -14 M0 13 L-5 -15 M0 13 L5 -15 M0 13 L14 -14" fill="none" stroke="${acc}" stroke-opacity="${lineOp}" stroke-width="0.75" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(88,78) rotate(-24) scale(0.66)">
+          <path d="M0 15 L0 34" fill="none" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1.25" stroke-linecap="round"/>
+          <path d="M0 15 L-26 -14 C-18 -24 -6 -24 -1.5 -14 L0 -8 L1.5 -14 C6 -24 18 -24 26 -14 Z" fill="${grn}" fill-opacity="${softFill}" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M0 13 L-12 -13 M0 13 L12 -13" fill="none" stroke="${grn}" stroke-opacity="${lineOp}" stroke-width="0.85" stroke-linecap="round"/>
+        </g>
+        <path d="M18 82 C26 78 34 80 38 88 C30 92 22 90 18 82 Z" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="0.95"/>
+        <circle cx="98" cy="28" r="2.2" fill="${acc}" fill-opacity="${accentOp}"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'winter-frost') {
+    const softFill = Number((lineOp * 0.55).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <g transform="translate(46,46)" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1.05" stroke-linecap="round" fill="none">
+          <line x1="0" y1="-28" x2="0" y2="28"/>
+          <line x1="-24.2" y1="-14" x2="24.2" y2="14"/>
+          <line x1="-24.2" y1="14" x2="24.2" y2="-14"/>
+          <path d="M-5 -21 L0 -16 L5 -21 M-5 21 L0 16 L5 21"/>
+          <path d="M-5 -21 L0 -16 L5 -21 M-5 21 L0 16 L5 21" transform="rotate(60)"/>
+          <path d="M-5 -21 L0 -16 L5 -21 M-5 21 L0 16 L5 21" transform="rotate(120)"/>
+          <polygon points="0,-7 6,-3.5 6,3.5 0,7 -6,3.5 -6,-3.5" fill="${acc}" fill-opacity="${softFill}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.95"/>
+        </g>
+        <g transform="translate(94,76)" stroke="${grn}" stroke-opacity="${grnOp}" stroke-width="0.95" stroke-linecap="round" fill="none">
+          <line x1="0" y1="-12" x2="0" y2="12"/>
+          <line x1="-10.4" y1="-6" x2="10.4" y2="6"/>
+          <line x1="-10.4" y1="6" x2="10.4" y2="-6"/>
+          <circle cx="0" cy="0" r="2.2" fill="${grn}" fill-opacity="${grnOp}" stroke="none"/>
+        </g>
+        <path d="M26 94 L28 99 L33 101 L28 103 L26 108 L24 103 L19 101 L24 99 Z" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="96" cy="24" r="2" fill="${ink}" fill-opacity="${lineOp}"/>
+      </svg>
+    `);
+  }
+
   return '';
 }
 
@@ -1307,6 +1929,50 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
         <circle cx="4" cy="15" r="1.8" fill="${acc}" fill-opacity="${op}"/>
         <circle cx="10" cy="7" r="2.2" fill="${grn}" fill-opacity="${op}"/>
         <circle cx="17" cy="12" r="1.8" fill="${acc}" fill-opacity="${op}"/>
+      </svg>
+    `);
+  }
+  if (id === 'spring-blossom') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <g transform="translate(11,11)">
+          <path d="M0,-7.5 C2.6,-6.8 3,-2.5 0,-1 C-3,-2.5 -2.6,-6.8 0,-7.5 Z" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+          <path d="M0,-7.5 C2.6,-6.8 3,-2.5 0,-1 C-3,-2.5 -2.6,-6.8 0,-7.5 Z" transform="rotate(72)" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+          <path d="M0,-7.5 C2.6,-6.8 3,-2.5 0,-1 C-3,-2.5 -2.6,-6.8 0,-7.5 Z" transform="rotate(144)" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+          <path d="M0,-7.5 C2.6,-6.8 3,-2.5 0,-1 C-3,-2.5 -2.6,-6.8 0,-7.5 Z" transform="rotate(216)" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+          <path d="M0,-7.5 C2.6,-6.8 3,-2.5 0,-1 C-3,-2.5 -2.6,-6.8 0,-7.5 Z" transform="rotate(288)" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+          <circle cx="0" cy="0" r="1.6" fill="${grn}" fill-opacity="${op}"/>
+        </g>
+      </svg>
+    `);
+  }
+  if (id === 'summer-ripple') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="M3 14.5 Q7 11 11 14.5 T19 14.5" fill="none" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M11 4.5 C13.5 7 14.2 10 11 12.2 C7.8 10 8.5 7 11 4.5 Z" fill="${grn}" fill-opacity="0.26" stroke="${grn}" stroke-opacity="${op}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M7.5 11.8 C5.6 10.5 5.4 8.2 7.2 7.2 C8.4 8.5 8.6 10.4 7.5 11.8 Z M14.5 11.8 C16.4 10.5 16.6 8.2 14.8 7.2 C13.6 8.5 13.4 10.4 14.5 11.8 Z" fill="${acc}" fill-opacity="0.18" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.9"/>
+      </svg>
+    `);
+  }
+  if (id === 'autumn-leaf') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="M11 14.5 L11 19.5" fill="none" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M11 14.5 L3.5 6.8 C6 3.5 9.2 3.5 10.5 6.2 L11 8.2 L11.5 6.2 C12.8 3.5 16 3.5 18.5 6.8 Z" fill="${acc}" fill-opacity="0.22" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M11 13.5 L7.2 6.8 M11 13.5 L14.8 6.8" fill="none" stroke="${acc}" stroke-opacity="0.45" stroke-width="0.75" stroke-linecap="round"/>
+      </svg>
+    `);
+  }
+  if (id === 'winter-frost') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <g transform="translate(11,11)" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.15" stroke-linecap="round">
+          <line x1="0" y1="-7.5" x2="0" y2="7.5"/>
+          <line x1="-6.5" y1="-3.75" x2="6.5" y2="3.75"/>
+          <line x1="-6.5" y1="3.75" x2="6.5" y2="-3.75"/>
+          <circle cx="0" cy="0" r="2" fill="${grn}" fill-opacity="${op}" stroke="none"/>
+        </g>
       </svg>
     `);
   }
@@ -1372,6 +2038,64 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
     `);
   }
 
+  if (id === 'spring-blossom') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M24 22 C70 14 150 14 196 22" fill="none" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-linecap="round"/>
+        <g transform="translate(110,17)">
+          <circle cx="0" cy="-5" r="2.5" fill="${acc}" fill-opacity="${op1}"/>
+          <circle cx="4.8" cy="-1.5" r="2.5" fill="${acc}" fill-opacity="${op1}"/>
+          <circle cx="3" cy="4" r="2.5" fill="${acc}" fill-opacity="${op1}"/>
+          <circle cx="-3" cy="4" r="2.5" fill="${acc}" fill-opacity="${op1}"/>
+          <circle cx="-4.8" cy="-1.5" r="2.5" fill="${acc}" fill-opacity="${op1}"/>
+          <circle cx="0" cy="0" r="1.6" fill="${grn}" fill-opacity="${op1}"/>
+        </g>
+        <path d="M84 18 C88 13 94 13 97 17 C92 20 88 20 84 18 Z" fill="${grn}" fill-opacity="${op1}"/>
+        <path d="M136 18 C132 13 126 13 123 17 C128 20 132 20 136 18 Z" fill="${grn}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'summer-ripple') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M20 20 Q46 13 72 20 T124 20 T176 20 T200 18" fill="none" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="110" cy="18" r="7" fill="none" stroke="${acc}" stroke-opacity="${op1}" stroke-width="1"/>
+        <circle cx="110" cy="18" r="2.4" fill="${grn}" fill-opacity="${op1}"/>
+        <circle cx="80" cy="18" r="1.7" fill="${acc}" fill-opacity="${op1}"/>
+        <circle cx="140" cy="18" r="1.7" fill="${acc}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'autumn-leaf') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M24 21 H84 M136 21 H196" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-linecap="round"/>
+        <path d="M110 24 L110 29" stroke="${acc}" stroke-opacity="${op1}" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M110 24 L100 13 C103 9 107.5 9.5 109.2 13 L110 15.5 L110.8 13 C112.5 9.5 117 9 120 13 Z" fill="${acc}" fill-opacity="${op1}"/>
+        <circle cx="91" cy="21" r="1.8" fill="${grn}" fill-opacity="${op1}"/>
+        <circle cx="129" cy="21" r="1.8" fill="${grn}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'winter-frost') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M22 18 H88 M132 18 H198" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <g transform="translate(110,18)" stroke="${acc}" stroke-opacity="${op1}" stroke-width="1.1" stroke-linecap="round">
+          <line x1="0" y1="-8" x2="0" y2="8"/>
+          <line x1="-6.9" y1="-4" x2="6.9" y2="4"/>
+          <line x1="-6.9" y1="4" x2="6.9" y2="-4"/>
+          <circle cx="0" cy="0" r="1.8" fill="${grn}" fill-opacity="${op1}" stroke="none"/>
+        </g>
+        <path d="M94 14 L95.5 17 L98.5 18 L95.5 19 L94 22 L92.5 19 L89.5 18 L92.5 17 Z" fill="${acc}" fill-opacity="${op1}"/>
+        <path d="M126 14 L127.5 17 L130.5 18 L127.5 19 L126 22 L124.5 19 L121.5 18 L124.5 17 Z" fill="${acc}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
   return '';
 }
 
@@ -1390,6 +2114,57 @@ export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', c
     `);
   }
 
+  if (id === 'spring-blossom') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <circle cx="9" cy="7" r="1.5" fill="${grn}" fill-opacity="0.55"/>
+        <g transform="translate(22,7)">
+          <circle cx="0" cy="-3.4" r="1.8" fill="${acc}" fill-opacity="0.62"/>
+          <circle cx="3.2" cy="-1" r="1.8" fill="${acc}" fill-opacity="0.62"/>
+          <circle cx="2" cy="2.8" r="1.8" fill="${acc}" fill-opacity="0.62"/>
+          <circle cx="-2" cy="2.8" r="1.8" fill="${acc}" fill-opacity="0.62"/>
+          <circle cx="-3.2" cy="-1" r="1.8" fill="${acc}" fill-opacity="0.62"/>
+          <circle cx="0" cy="0" r="1.2" fill="${grn}" fill-opacity="0.72"/>
+        </g>
+        <circle cx="35" cy="7" r="1.5" fill="${grn}" fill-opacity="0.55"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'summer-ripple') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <path d="M4 7 Q10 3 16 7 T28 7 T40 7" fill="none" stroke="${acc}" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="22" cy="7" r="2.2" fill="${grn}" fill-opacity="0.68"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'autumn-leaf') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <path d="M22 11.5 L15.5 4.8 C17.5 2 20.4 2.2 21.5 4.8 L22 6.4 L22.5 4.8 C23.6 2.2 26.5 2 28.5 4.8 Z" fill="${acc}" fill-opacity="0.66"/>
+        <circle cx="9" cy="7" r="1.5" fill="${grn}" fill-opacity="0.55"/>
+        <circle cx="35" cy="7" r="1.5" fill="${grn}" fill-opacity="0.55"/>
+      </svg>
+    `);
+  }
+
+  if (id === 'winter-frost') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <circle cx="9" cy="7" r="1.4" fill="${acc}" fill-opacity="0.55"/>
+        <g transform="translate(22,7)" stroke="${acc}" stroke-opacity="0.72" stroke-width="1.1" stroke-linecap="round">
+          <line x1="0" y1="-5.2" x2="0" y2="5.2"/>
+          <line x1="-4.5" y1="-2.6" x2="4.5" y2="2.6"/>
+          <line x1="-4.5" y1="2.6" x2="4.5" y2="-2.6"/>
+        </g>
+        <circle cx="22" cy="7" r="1.4" fill="${grn}" fill-opacity="0.75"/>
+        <circle cx="35" cy="7" r="1.4" fill="${acc}" fill-opacity="0.55"/>
+      </svg>
+    `);
+  }
+
   return encodeSvgUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
       <circle cx="8" cy="7" r="1.6" fill="${acc}" fill-opacity="0.55"/>
@@ -1404,6 +2179,8 @@ export function getPresetCatalog() {
     const p = THEME_PRESETS[id];
     return {
       id: p.id,
+      group: p.group || 'classic',
+      seasonTag: p.seasonTag || '',
       name: p.name,
       label: p.label,
       tagline: p.tagline,

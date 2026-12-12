@@ -27,6 +27,10 @@ import {
   THEME_PRESETS,
 } from '../src/config.mjs';
 import {
+  buildComposerBadgeDataUri,
+  buildCornerArtDataUri,
+  buildDividerOrnamentDataUri,
+  buildSidebarDecorDataUri,
   contrastRatio,
   resolveEffectiveTokens,
 } from '../src/palettes.mjs';
@@ -42,9 +46,9 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-test('v3.1 ships 6 crisp solid themes (light-blue led, zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
+test('v3.2 ships 6 classic + 4 Four Seasons solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
   assert.equal(DEFAULT_PRESET_ID, 'sky-breeze');
-  assert.equal(PRESET_ORDER.length, 6);
+  assert.equal(PRESET_ORDER.length, 10);
   assert.deepEqual([...CANVAS_PATTERN_ORDER], [
     'none',
     'paper-grain',
@@ -53,8 +57,9 @@ test('v3.1 ships 6 crisp solid themes (light-blue led, zero dark blue), semantic
     'linen-weave',
     'margin-folio',
   ]);
-  assert.equal(DECOR_PACK_ORDER.length, 5);
+  assert.equal(DECOR_PACK_ORDER.length, 9);
 
+  const seasonalIds = ['spring-sakura', 'summer-breeze', 'autumn-maple', 'winter-frost'];
   const canvases = new Set();
   for (const id of PRESET_ORDER) {
     const p = THEME_PRESETS[id];
@@ -65,8 +70,22 @@ test('v3.1 ships 6 crisp solid themes (light-blue led, zero dark blue), semantic
     assert.ok(contrastRatio(p.tokens.foreground, p.tokens.canvas) >= 7.0, `${id} foreground contrast too low`);
     assert.ok(contrastRatio(p.tokens.codeForeground, p.tokens.canvas) >= 4.5, `${id} inline code contrast too low`);
   }
-  assert.equal(canvases.size, 6, 'All 6 presets must have distinct canvas colors');
+  assert.equal(canvases.size, 10, 'All 10 presets must have distinct canvas colors');
   assert.equal(THEME_PRESETS['graphite-ink'].tokens.canvas, '#1A1A1D', 'Dark preset must be pure neutral graphite, not dark blue');
+
+  for (const id of seasonalIds) {
+    const p = THEME_PRESETS[id];
+    assert.equal(p.group, 'season', `${id} must belong to season group`);
+    assert.ok(p.seasonTag, `${id} must define seasonTag`);
+    assert.equal(p.themeMode, 'light', `${id} must be crisp airy light mode (zero dark blue)`);
+    assert.ok(buildCornerArtDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildComposerBadgeDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildSidebarDecorDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildDividerOrnamentDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
+    const bundle = buildThemeBundle(normalizeThemeConfig({ preset: id }));
+    assert.equal(bundle.variants.light.css.includes('backdrop-filter'), false);
+    assert.ok(bundle.variants.light.css.includes('.surface-composer-card::after'));
+  }
 
   const def = normalizeThemeConfig({});
   assert.equal(def.preset, 'sky-breeze');
