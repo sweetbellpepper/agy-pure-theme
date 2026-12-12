@@ -1,6 +1,70 @@
 import { getPresetCatalog } from './palettes.mjs';
 
 export const DRAWER_HOST_ID = 'agy-pure-theme-drawer-host';
+export const TRIGGER_ATTR = 'data-agy-pure-theme-trigger';
+const TRIGGER_STYLE_ID = 'agy-pure-theme-trigger-style';
+
+const NATIVE_TRIGGER_CSS = `
+button[${TRIGGER_ATTR}] {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--secondary-foreground, currentColor);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 150ms ease, color 150ms ease, transform 140ms ease;
+}
+button[${TRIGGER_ATTR}]:hover,
+button[${TRIGGER_ATTR}]:focus-visible {
+  background: var(--hover-wash, rgba(128, 128, 128, 0.14));
+  color: var(--foreground, currentColor);
+  outline: none;
+}
+button[${TRIGGER_ATTR}][aria-expanded="true"] {
+  background: var(--hover-wash, rgba(128, 128, 128, 0.18));
+  color: var(--primary, var(--foreground, currentColor));
+}
+button[${TRIGGER_ATTR}]:active {
+  transform: scale(0.94);
+}
+button[${TRIGGER_ATTR}] .agy-tb-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--primary, #2563eb);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 150ms ease, transform 150ms ease, background-color 150ms ease;
+  pointer-events: none;
+}
+button[${TRIGGER_ATTR}][aria-expanded="true"] .agy-tb-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+button[${TRIGGER_ATTR}][data-paused="true"] .agy-tb-dot {
+  opacity: 1;
+  transform: scale(1);
+  background: var(--warning, #d97706);
+}
+@media (prefers-reduced-motion: reduce) {
+  button[${TRIGGER_ATTR}],
+  button[${TRIGGER_ATTR}] .agy-tb-dot {
+    transition: none !important;
+  }
+}
+`;
 
 const DRAWER_CSS = `
 :host {
@@ -17,108 +81,105 @@ const DRAWER_CSS = `
 }
 
 .agy-root {
-  --d-bg: rgba(252, 251, 248, 0.94);
-  --d-bg-subtle: rgba(24, 24, 27, 0.04);
-  --d-track: rgba(24, 24, 27, 0.065);
+  --d-bg: rgba(252, 253, 255, 0.88);
+  --d-bg-subtle: rgba(15, 23, 42, 0.038);
+  --d-track: rgba(15, 23, 42, 0.068);
   --d-pill: #ffffff;
-  --d-pill-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), 0 0 0 0.5px rgba(24, 24, 27, 0.06);
-  --d-border: rgba(24, 24, 27, 0.10);
-  --d-divider: rgba(24, 24, 27, 0.075);
-  --d-specular: rgba(255, 255, 255, 0.92);
-  --d-ink: #18181b;
-  --d-ink-2: #52525b;
-  --d-ink-3: #71717a;
-  --d-hover: rgba(24, 24, 27, 0.06);
-  --d-input-bg: rgba(255, 255, 255, 0.84);
-  --d-shadow: 0 2px 6px rgba(24, 24, 27, 0.06), 0 18px 46px rgba(24, 24, 27, 0.14);
+  --d-pill-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  --d-border: rgba(15, 23, 42, 0.11);
+  --d-divider: rgba(15, 23, 42, 0.075);
+  --d-specular: rgba(255, 255, 255, 0.94);
+  --d-ink: #0f172a;
+  --d-ink-2: #475569;
+  --d-ink-3: #64748b;
+  --d-hover: rgba(15, 23, 42, 0.06);
+  --d-input-bg: rgba(255, 255, 255, 0.86);
+  --d-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 20px 52px rgba(15, 23, 42, 0.16);
   --d-accent: #2563eb;
   --d-accent-soft: rgba(37, 99, 235, 0.11);
   --d-warn: #d97706;
   --d-warn-soft: rgba(217, 119, 6, 0.13);
   --d-danger: #dc2626;
-  --d-trigger-ink: #27272a;
-  --d-trigger-hover: rgba(24, 24, 27, 0.08);
   --d-thumb: #ffffff;
-  --d-thumb-ring: rgba(24, 24, 27, 0.18);
-  --d-scroll: rgba(24, 24, 27, 0.18);
+  --d-thumb-ring: rgba(15, 23, 42, 0.20);
+  --d-scroll: rgba(15, 23, 42, 0.18);
   color: var(--d-ink);
   font-size: 12px;
   line-height: 1.45;
 }
 
 .agy-root[data-tone="dark"] {
-  --d-bg: rgba(18, 19, 24, 0.93);
-  --d-bg-subtle: rgba(255, 255, 255, 0.045);
-  --d-track: rgba(255, 255, 255, 0.07);
-  --d-pill: rgba(255, 255, 255, 0.14);
-  --d-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 1px 3px rgba(0, 0, 0, 0.32);
-  --d-border: rgba(255, 255, 255, 0.10);
-  --d-divider: rgba(255, 255, 255, 0.075);
-  --d-specular: rgba(255, 255, 255, 0.09);
-  --d-ink: #f1f1f4;
-  --d-ink-2: #b4b4c0;
-  --d-ink-3: #848494;
-  --d-hover: rgba(255, 255, 255, 0.075);
-  --d-input-bg: rgba(255, 255, 255, 0.055);
-  --d-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), 0 22px 54px rgba(0, 0, 0, 0.56);
-  --d-accent: #6093f5;
-  --d-accent-soft: rgba(96, 147, 245, 0.16);
-  --d-warn: #f5b841;
-  --d-warn-soft: rgba(245, 184, 65, 0.16);
+  --d-bg: rgba(14, 18, 28, 0.88);
+  --d-bg-subtle: rgba(226, 238, 255, 0.045);
+  --d-track: rgba(226, 238, 255, 0.078);
+  --d-pill: rgba(226, 238, 255, 0.14);
+  --d-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.34);
+  --d-border: rgba(226, 238, 255, 0.13);
+  --d-divider: rgba(226, 238, 255, 0.08);
+  --d-specular: rgba(255, 255, 255, 0.14);
+  --d-ink: #f1f5f9;
+  --d-ink-2: #cbd5e1;
+  --d-ink-3: #8b9bb4;
+  --d-hover: rgba(226, 238, 255, 0.08);
+  --d-input-bg: rgba(226, 238, 255, 0.06);
+  --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.46), 0 24px 58px rgba(0, 0, 0, 0.60);
+  --d-accent: #60a5fa;
+  --d-accent-soft: rgba(96, 165, 250, 0.16);
+  --d-warn: #fbbf24;
+  --d-warn-soft: rgba(251, 191, 36, 0.16);
   --d-danger: #f87171;
-  --d-trigger-ink: #e4e4ea;
-  --d-trigger-hover: rgba(255, 255, 255, 0.10);
-  --d-thumb: #f4f4f7;
-  --d-thumb-ring: rgba(0, 0, 0, 0.42);
-  --d-scroll: rgba(255, 255, 255, 0.18);
+  --d-thumb: #f8fafc;
+  --d-thumb-ring: rgba(0, 0, 0, 0.44);
+  --d-scroll: rgba(226, 238, 255, 0.20);
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* Minimal top-right titlebar trigger */
-.agy-trigger {
+/* Last-resort bottom-right fallback button (ONLY shown when neither toolbar nor sidebar anchor exists) */
+.agy-fallback-trigger {
   position: fixed;
-  top: 4px;
-  right: 152px;
-  width: 24px;
-  height: 24px;
+  bottom: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--d-trigger-ink);
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  background: var(--d-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--d-specular), var(--d-shadow);
+  color: var(--d-ink-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.6;
   pointer-events: auto;
   -webkit-app-region: no-drag;
-  transition: opacity 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition: color 150ms ease, border-color 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 
-.agy-trigger:hover,
-.agy-trigger:focus-visible,
-.agy-trigger[aria-expanded="true"] {
-  opacity: 1;
-  background: var(--d-trigger-hover);
+.agy-fallback-trigger:hover,
+.agy-fallback-trigger:focus-visible,
+.agy-fallback-trigger[aria-expanded="true"] {
+  color: var(--d-accent);
+  border-color: var(--d-accent);
   outline: none;
 }
 
-.agy-trigger:active {
+.agy-fallback-trigger:active {
   transform: scale(0.95);
 }
 
-.agy-trigger[data-hidden="true"] {
+.agy-fallback-trigger[data-hidden="true"] {
   display: none;
 }
 
-.agy-trigger-dot {
+.agy-fallback-dot {
   position: absolute;
-  top: 3px;
-  right: 3px;
+  top: 5px;
+  right: 5px;
   width: 5px;
   height: 5px;
   border-radius: 999px;
@@ -126,22 +187,22 @@ const DRAWER_CSS = `
   display: none;
 }
 
-.agy-trigger[data-paused="true"] .agy-trigger-dot {
+.agy-fallback-trigger[data-paused="true"] .agy-fallback-dot {
   display: block;
 }
 
-/* Floating Drawer Panel */
+/* Floating Optical Studio Drawer Panel */
 .agy-panel {
   position: fixed;
-  top: 38px;
-  right: 16px;
-  width: 336px;
-  max-height: calc(100vh - 54px);
+  top: 74px;
+  right: 14px;
+  width: 344px;
+  max-height: calc(100vh - 90px);
   display: flex;
   flex-direction: column;
   border-radius: 14px;
   background: var(--d-bg);
-  backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(165%);
   border: 1px solid var(--d-border);
   box-shadow: inset 0 1px 0 var(--d-specular), var(--d-shadow);
   color: var(--d-ink);
@@ -165,7 +226,7 @@ const DRAWER_CSS = `
 
 @media (prefers-reduced-motion: reduce) {
   .agy-panel,
-  .agy-trigger,
+  .agy-fallback-trigger,
   .agy-swatch-card,
   .agy-seg-btn,
   .agy-switch-knob {
@@ -337,42 +398,47 @@ const DRAWER_CSS = `
 .agy-mini-win {
   position: relative;
   width: 100%;
-  height: 44px;
+  height: 46px;
   border-radius: 6px;
   overflow: hidden;
   display: flex;
-  border: 1px solid rgba(127, 127, 127, 0.16);
+  border: 1px solid rgba(127, 127, 127, 0.20);
 }
 
 .agy-mini-rail {
+  position: relative;
   width: 28%;
   height: 100%;
   padding: 6px 5px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border-right: 1px solid rgba(127, 127, 127, 0.14);
+  border-right: 1px solid rgba(127, 127, 127, 0.16);
 }
 
 .agy-mini-bar {
   height: 3px;
   border-radius: 2px;
-  opacity: 0.24;
+  opacity: 0.26;
 }
 
 .agy-mini-bar.active {
-  opacity: 0.72;
+  opacity: 0.88;
 }
 
 .agy-mini-canvas {
+  position: relative;
   flex: 1;
   padding: 6px 7px 5px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow: hidden;
 }
 
 .agy-mini-lines {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -381,17 +447,20 @@ const DRAWER_CSS = `
 .agy-mini-line {
   height: 3px;
   border-radius: 2px;
-  opacity: 0.24;
+  opacity: 0.28;
 }
 
 .agy-mini-composer {
-  height: 11px;
+  position: relative;
+  z-index: 1;
+  height: 12px;
   border-radius: 4px;
   padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid rgba(127, 127, 127, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .agy-mini-dot {
@@ -399,6 +468,30 @@ const DRAWER_CSS = `
   height: 5px;
   border-radius: 999px;
   flex-shrink: 0;
+}
+
+.agy-mini-native {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(125deg, #f8fafc 0%, #eef2f7 49.4%, #181c26 50.6%, #0f131d 100%);
+}
+
+.agy-mini-native-glass {
+  width: 72%;
+  height: 24px;
+  border-radius: 6px;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 12px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
 }
 
 .agy-swatch-meta {
@@ -438,6 +531,16 @@ const DRAWER_CSS = `
   text-overflow: ellipsis;
 }
 
+.agy-native-note {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--d-accent-soft);
+  color: var(--d-ink-2);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
 /* Connected Segmented Controls */
 .agy-control-row {
   display: flex;
@@ -464,7 +567,7 @@ const DRAWER_CSS = `
   padding: 2px;
   border-radius: 8px;
   background: var(--d-track);
-  min-width: 196px;
+  min-width: 204px;
 }
 
 .agy-seg.full {
@@ -474,13 +577,13 @@ const DRAWER_CSS = `
 
 .agy-seg-btn {
   height: 24px;
-  padding: 0 8px;
+  padding: 0 7px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--d-ink-2);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -495,6 +598,10 @@ const DRAWER_CSS = `
   background: var(--d-pill);
   color: var(--d-ink);
   box-shadow: var(--d-pill-shadow);
+}
+
+.agy-control-row[data-muted="true"] {
+  opacity: 0.48;
 }
 
 /* Sliders */
@@ -895,8 +1002,11 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
   const payload = {
     bindingName,
     hostId: DRAWER_HOST_ID,
-    version: '2.0.0',
+    triggerAttr: TRIGGER_ATTR,
+    triggerStyleId: TRIGGER_STYLE_ID,
+    version: '2.1.0',
     css: DRAWER_CSS,
+    triggerCss: NATIVE_TRIGGER_CSS,
     fallbackPresets: defaultPresets,
     initialState: initialState || {},
   };
@@ -904,7 +1014,15 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
   return `(() => {
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const SURFACE_TAGS = { ceramic: '陶瓷', mist: '柔雾', glass: '玻璃' };
+  const SURFACE_TAGS = {
+    solid: '实体',
+    frosted: '柔雾',
+    liquid: '液态',
+    ceramic: '实体',
+    mist: '柔雾',
+    glass: '液态',
+  };
+  const LEGACY_SURFACE_ALIAS = { ceramic: 'solid', mist: 'frosted', glass: 'liquid' };
   const UI_FONT_CHOICES = [
     { value: '', label: '系统默认' },
     { value: 'Segoe UI Variable', label: 'Segoe UI Variable' },
@@ -922,7 +1040,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     { value: 'SF Mono', label: 'SF Mono' },
   ];
 
-  // Fast-path idempotent state update if already mounted
+  // Fast-path idempotent state update if already mounted with matching version
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -939,6 +1057,8 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     delete window.__agyPureThemeDrawerCleanup;
   }
   existingHost?.remove();
+
+  const normalizeSurface = s => LEGACY_SURFACE_ALIAS[s] || s || 'liquid';
 
   const el = (tag, props, ...children) => {
     const node = document.createElement(tag);
@@ -976,11 +1096,11 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     return node;
   };
 
-  const makeLayersIcon = (size = 14) => svg(
+  const makePrismIcon = (size = 15) => svg(
     'svg',
     { width: size, height: size, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
-    svg('rect', { x: '2', y: '2', width: '7.5', height: '9.5', rx: '2', stroke: 'currentColor', 'stroke-width': '1.35' }),
-    svg('rect', { x: '6.5', y: '4.5', width: '7.5', height: '9.5', rx: '2', stroke: 'currentColor', 'stroke-width': '1.35', fill: 'currentColor', 'fill-opacity': '0.12' }),
+    svg('rect', { x: '2', y: '2.2', width: '7.6', height: '9.4', rx: '2', stroke: 'currentColor', 'stroke-width': '1.35' }),
+    svg('rect', { x: '6.4', y: '4.4', width: '7.6', height: '9.4', rx: '2', stroke: 'currentColor', 'stroke-width': '1.35', fill: 'currentColor', 'fill-opacity': '0.14' }),
   );
 
   const makeEyeIcon = (slashed = false) => {
@@ -1017,18 +1137,18 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
 
     let state = {
       config: {
-        preset: 'porcelain-daylight',
+        preset: 'crystal-glass',
         themeMode: 'light',
-        surface: 'ceramic',
-        glassBlur: 0,
-        cornerRadius: 12,
-        proseLineHeight: 1.68,
+        surface: 'liquid',
+        glassBlur: 22,
+        cornerRadius: 14,
+        proseLineHeight: 1.66,
         readingBackdrop: false,
-        wallpaper: 'none',
+        wallpaper: 'ambient',
         wallpaperPath: '',
-        wallpaperOpacity: 0.9,
+        wallpaperOpacity: 0.96,
         wallpaperBlur: 0,
-        wallpaperScrim: 0.14,
+        wallpaperScrim: 0.05,
         uiFont: '',
         monoFont: '',
         showTriggerButton: true,
@@ -1043,6 +1163,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       if (!next || typeof next !== 'object') return;
       if (next.config && typeof next.config === 'object') {
         state.config = { ...state.config, ...next.config };
+        state.config.surface = normalizeSurface(state.config.surface);
       }
       if (Array.isArray(next.presets) && next.presets.length) {
         state.presets = next.presets;
@@ -1100,7 +1221,16 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       }
     });
 
-    // Host & Shadow DOM
+    // Dedicated tiny light-DOM style for the native in-toolbar trigger button
+    let triggerStyleEl = document.getElementById(CFG.triggerStyleId);
+    if (!triggerStyleEl) {
+      triggerStyleEl = document.createElement('style');
+      triggerStyleEl.id = CFG.triggerStyleId;
+      triggerStyleEl.textContent = CFG.triggerCss;
+      (document.head || document.documentElement).appendChild(triggerStyleEl);
+    }
+
+    // Host & Shadow DOM for the Settings Drawer Panel (+ last-resort fallback button)
     const host = document.createElement('div');
     host.id = CFG.hostId;
     host.dataset.agyDrawerVersion = CFG.version;
@@ -1117,6 +1247,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     let advancedOpen = false;
     let statusTimer = null;
     let patchDebounceTimer = null;
+    let syncTriggerTimer = null;
     let pendingPatch = {};
     let fileDialogOpen = false;
 
@@ -1155,25 +1286,103 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       }, 80);
     };
 
-    // Trigger Button
-    const triggerDot = el('span', { class: 'agy-trigger-dot' });
-    const triggerBtn = el(
+    // Native in-toolbar trigger button (mounted in-flow inside Antigravity toolbar or sidebar footer)
+    const nativeTriggerDot = el('span', { class: 'agy-tb-dot', 'aria-hidden': 'true' });
+    const nativeTriggerBtn = el(
       'button',
       {
         type: 'button',
-        class: 'agy-trigger',
-        title: 'AGY Pure Theme (Alt+Shift+T)',
+        [CFG.triggerAttr]: 'toolbar',
+        title: 'AGY Pure Theme 外观设置 (Alt+Shift+T)',
         'aria-label': 'AGY Pure Theme 外观设置',
         'aria-expanded': 'false',
-        'data-agy-drawer-trigger': 'true',
+        'data-paused': 'false',
         onClick: ev => {
           ev.stopPropagation();
           setOpen(!isOpen);
         },
       },
-      makeLayersIcon(14),
-      triggerDot,
+      makePrismIcon(15),
+      nativeTriggerDot,
     );
+
+    // Last-resort Shadow DOM fallback button (only shown when neither toolbar nor sidebar anchor exists)
+    const fallbackTriggerBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: 'agy-fallback-trigger',
+        title: 'AGY Pure Theme 外观设置 (Alt+Shift+T)',
+        'aria-label': 'AGY Pure Theme 外观设置',
+        'aria-expanded': 'false',
+        'data-hidden': 'true',
+        'data-paused': 'false',
+        onClick: ev => {
+          ev.stopPropagation();
+          setOpen(!isOpen);
+        },
+      },
+      makePrismIcon(15),
+      el('span', { class: 'agy-fallback-dot', 'aria-hidden': 'true' }),
+    );
+
+    const syncTriggerPlacement = () => {
+      const visible = state.config.showTriggerButton !== false;
+      // Remove any stray duplicate triggers left over from previous mounts
+      try {
+        const all = document.querySelectorAll('[' + CFG.triggerAttr + ']');
+        for (const node of all) {
+          if (node !== nativeTriggerBtn) node.remove();
+        }
+      } catch {}
+
+      if (!visible) {
+        if (nativeTriggerBtn.isConnected) nativeTriggerBtn.remove();
+        fallbackTriggerBtn.setAttribute('data-hidden', 'true');
+        return;
+      }
+
+      // 1. Primary anchor: Workspace pane titlebar toolbar, directly before Overview toggle
+      const toolbar = document.querySelector?.('[data-testid="pane-titlebar-toolbar"]');
+      if (toolbar) {
+        const overviewBtn = toolbar.querySelector?.('[data-testid="toggle-overview-panel"]');
+        const targetParent = overviewBtn?.parentElement || toolbar;
+        nativeTriggerBtn.setAttribute(CFG.triggerAttr, 'toolbar');
+        if (overviewBtn) {
+          if (nativeTriggerBtn.parentElement !== targetParent || nativeTriggerBtn.nextElementSibling !== overviewBtn) {
+            targetParent.insertBefore(nativeTriggerBtn, overviewBtn);
+          }
+        } else if (nativeTriggerBtn.parentElement !== targetParent) {
+          targetParent.appendChild(nativeTriggerBtn);
+        }
+        fallbackTriggerBtn.setAttribute('data-hidden', 'true');
+        return;
+      }
+
+      // 2. Secondary anchor: Home / sidebar footer beside Settings button
+      const settingsBtn = document.querySelector?.('[data-testid="settings-button"]');
+      if (settingsBtn && settingsBtn.parentElement) {
+        const parent = settingsBtn.parentElement;
+        nativeTriggerBtn.setAttribute(CFG.triggerAttr, 'sidebar');
+        if (nativeTriggerBtn.parentElement !== parent || nativeTriggerBtn.nextElementSibling !== settingsBtn) {
+          parent.insertBefore(nativeTriggerBtn, settingsBtn);
+        }
+        fallbackTriggerBtn.setAttribute('data-hidden', 'true');
+        return;
+      }
+
+      // 3. Last-resort fallback: unobtrusive floating bottom-right button inside Shadow DOM
+      if (nativeTriggerBtn.isConnected) nativeTriggerBtn.remove();
+      fallbackTriggerBtn.setAttribute('data-hidden', 'false');
+    };
+
+    const scheduleTriggerSync = () => {
+      if (syncTriggerTimer) return;
+      syncTriggerTimer = setTimeout(() => {
+        syncTriggerTimer = null;
+        syncTriggerPlacement();
+      }, 160);
+    };
 
     // Header
     const compareText = el('span', {}, '原版对比');
@@ -1206,17 +1415,23 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     const headerEl = el(
       'div',
       { class: 'agy-header' },
-      el('div', { class: 'agy-brand' }, makeLayersIcon(14), el('span', { class: 'agy-brand-title' }, 'AGY Pure Theme')),
+      el('div', { class: 'agy-brand' }, makePrismIcon(14), el('span', { class: 'agy-brand-title' }, 'AGY Pure Theme')),
       el('div', { class: 'agy-header-actions' }, compareBtn, closeBtn),
     );
 
     // Section 1: 2x3 Theme Gallery
     const galleryEl = el('div', { class: 'agy-gallery' });
+    const nativeNoteEl = el(
+      'div',
+      { class: 'agy-native-note agy-hidden' },
+      '原版光学增强已启用：100% 保留 Antigravity 原生明暗与字色，仅叠加光学材质与排版精修。',
+    );
     const gallerySection = el(
       'div',
       { class: 'agy-section' },
       el('div', { class: 'agy-section-head' }, el('span', { class: 'agy-section-title' }, '主题预设')),
       galleryEl,
+      nativeNoteEl,
     );
 
     // Section 2: Mode & Surface Segmented Controls
@@ -1259,25 +1474,23 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
 
     const surfaceSeg = makeSegmented(
       [
-        { value: 'ceramic', label: '陶瓷' },
-        { value: 'mist', label: '柔雾' },
-        { value: 'glass', label: '玻璃' },
+        { value: 'solid', label: '实体' },
+        { value: 'frosted', label: '柔雾' },
+        { value: 'liquid', label: '液态光学' },
       ],
       val => {
+        if (normalizeSurface(state.config.surface) === val) return;
         const patch = { surface: val };
-        if (val === 'ceramic') patch.glassBlur = 0;
-        else if (val === 'mist' && !state.config.glassBlur) patch.glassBlur = 10;
-        else if (val === 'glass' && (!state.config.glassBlur || state.config.glassBlur < 12)) patch.glassBlur = 16;
+        if (val === 'solid') patch.glassBlur = 0;
+        else if (val === 'frosted') patch.glassBlur = 16;
+        else if (val === 'liquid') patch.glassBlur = 22;
         sendPatchImmediate(patch);
       },
     );
 
-    const modeSurfaceSection = el(
-      'div',
-      { class: 'agy-section' },
-      el('div', { class: 'agy-control-row' }, el('span', { class: 'agy-control-label' }, '明暗模式'), modeSeg.wrap),
-      el('div', { class: 'agy-control-row' }, el('span', { class: 'agy-control-label' }, '表面材质'), surfaceSeg.wrap),
-    );
+    const modeRow = el('div', { class: 'agy-control-row' }, el('span', { class: 'agy-control-label' }, '明暗模式'), modeSeg.wrap);
+    const surfaceRow = el('div', { class: 'agy-control-row' }, el('span', { class: 'agy-control-label' }, '光学材质'), surfaceSeg.wrap);
+    const modeSurfaceSection = el('div', { class: 'agy-section' }, modeRow, surfaceRow);
 
     // Section 3: Fine-Tune Sliders
     const makeSlider = ({ label, min, max, step, format, onInput }) => {
@@ -1570,7 +1783,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     const customCssInput = el('textarea', {
       class: 'agy-textarea',
       spellcheck: 'false',
-      placeholder: '/* 仅限本机样式覆盖，外链 @import 与 url(http...) 会被自动清洗 */',
+      placeholder: '/* 仅限本机样式覆盖，外链样式与远程资源会被自动清洗 */',
     });
 
     const saveCssBtn = el(
@@ -1589,7 +1802,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     );
 
     const triggerSwitch = makeSwitch({
-      label: '显示顶栏图标',
+      label: '显示工具栏入口图标',
       hint: '隐藏后仍可随时按 Alt+Shift+T 打开',
       onToggle: checked => sendPatchImmediate({ showTriggerButton: checked }),
     });
@@ -1660,14 +1873,20 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       footerEl,
     );
 
-    rootWrap.appendChild(triggerBtn);
+    rootWrap.appendChild(fallbackTriggerBtn);
     rootWrap.appendChild(panelEl);
 
     const computeToneDark = () => {
       const cfg = state.config;
-      if (cfg.paused) {
+      const activePreset = state.presets.find(p => p.id === cfg.preset);
+      if (cfg.paused || activePreset?.preserveHostColors) {
+        const bodyTheme = document.body?.getAttribute?.('data-agy-theme');
+        if (bodyTheme === 'dark') return true;
+        if (bodyTheme === 'light') return false;
         const root = document.documentElement;
-        return Boolean(root?.classList?.contains('dark') || root?.classList?.contains('theme-dark'));
+        if (root?.classList?.contains('dark') || root?.classList?.contains('theme-dark')) return true;
+        if (root?.classList?.contains('theme-light')) return false;
+        return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
       }
       if (cfg.themeMode === 'dark') return true;
       if (cfg.themeMode === 'light') return false;
@@ -1679,8 +1898,72 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
 
     const renderGallery = () => {
       const cards = state.presets.map(p => {
-        const sw = p.swatches || { canvas: '#FAF9F6', sidebar: '#F1EFEA', surface: '#FFFFFF', accent: '#2563EB', ink: '#18181B' };
+        const sw = p.swatches || {
+          canvas: '#EEF4FC',
+          sidebar: '#E3ECF8',
+          surface: '#FFFFFF',
+          accent: '#2563EB',
+          ink: '#0B1220',
+          glow: '#60A5FA',
+        };
         const isActive = state.config.preset === p.id;
+        const isNative = Boolean(p.preserveHostColors) || p.id === 'native-optical';
+
+        const miniWin = isNative
+          ? el(
+              'div',
+              { class: 'agy-mini-win' },
+              el(
+                'div',
+                { class: 'agy-mini-native' },
+                el(
+                  'div',
+                  { class: 'agy-mini-native-glass' },
+                  el('div', { class: 'agy-mini-line', style: { width: '54%', background: '#64748b', opacity: '0.55' } }),
+                  el('div', { class: 'agy-mini-dot', style: { background: sw.accent || '#4285F4' } }),
+                ),
+              ),
+            )
+          : el(
+              'div',
+              { class: 'agy-mini-win' },
+              el(
+                'div',
+                { class: 'agy-mini-rail', style: { background: sw.sidebar } },
+                el('div', { class: 'agy-mini-bar active', style: { width: '80%', background: sw.accent } }),
+                el('div', { class: 'agy-mini-bar', style: { width: '62%', background: sw.ink } }),
+                el('div', { class: 'agy-mini-bar', style: { width: '70%', background: sw.ink } }),
+              ),
+              el(
+                'div',
+                {
+                  class: 'agy-mini-canvas',
+                  style: {
+                    backgroundColor: sw.canvas,
+                    backgroundImage: 'radial-gradient(circle at 86% 16%, ' + (sw.glow || sw.accent) + '3d 0%, transparent 68%)',
+                  },
+                },
+                el(
+                  'div',
+                  { class: 'agy-mini-lines' },
+                  el('div', { class: 'agy-mini-line', style: { width: '70%', background: sw.ink } }),
+                  el('div', { class: 'agy-mini-line', style: { width: '48%', background: sw.ink } }),
+                ),
+                el(
+                  'div',
+                  {
+                    class: 'agy-mini-composer',
+                    style: {
+                      background: sw.surface,
+                      opacity: p.surface === 'liquid' ? '0.88' : '0.96',
+                    },
+                  },
+                  el('div', { class: 'agy-mini-line', style: { width: '46%', background: sw.ink } }),
+                  el('div', { class: 'agy-mini-dot', style: { background: sw.accent } }),
+                ),
+              ),
+            );
+
         return el(
           'button',
           {
@@ -1691,33 +1974,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
             title: p.tagline || p.name,
             onClick: () => sendPatchImmediate({ preset: p.id }),
           },
-          el(
-            'div',
-            { class: 'agy-mini-win' },
-            el(
-              'div',
-              { class: 'agy-mini-rail', style: { background: sw.sidebar } },
-              el('div', { class: 'agy-mini-bar active', style: { width: '78%', background: sw.accent } }),
-              el('div', { class: 'agy-mini-bar', style: { width: '62%', background: sw.ink } }),
-              el('div', { class: 'agy-mini-bar', style: { width: '70%', background: sw.ink } }),
-            ),
-            el(
-              'div',
-              { class: 'agy-mini-canvas', style: { background: sw.canvas } },
-              el(
-                'div',
-                { class: 'agy-mini-lines' },
-                el('div', { class: 'agy-mini-line', style: { width: '68%', background: sw.ink } }),
-                el('div', { class: 'agy-mini-line', style: { width: '48%', background: sw.ink } }),
-              ),
-              el(
-                'div',
-                { class: 'agy-mini-composer', style: { background: sw.surface } },
-                el('div', { class: 'agy-mini-line', style: { width: '46%', background: sw.ink } }),
-                el('div', { class: 'agy-mini-dot', style: { background: sw.accent } }),
-              ),
-            ),
-          ),
+          miniWin,
           el(
             'div',
             { class: 'agy-swatch-meta' },
@@ -1725,7 +1982,7 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
               'div',
               { class: 'agy-swatch-row' },
               el('span', { class: 'agy-swatch-label' }, p.label || p.id),
-              el('span', { class: 'agy-swatch-tag' }, SURFACE_TAGS[p.surface] || p.surface),
+              el('span', { class: 'agy-swatch-tag' }, isNative ? '原版' : (SURFACE_TAGS[p.surface] || p.surface)),
             ),
             el('span', { class: 'agy-swatch-sub' }, p.name || p.id),
           ),
@@ -1771,19 +2028,26 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
 
     const render = () => {
       const cfg = state.config;
+      const effSurface = normalizeSurface(cfg.surface);
       const darkTone = computeToneDark();
       rootWrap.setAttribute('data-tone', darkTone ? 'dark' : 'light');
 
       const activePreset = state.presets.find(p => p.id === cfg.preset);
-      if (!cfg.paused && activePreset?.swatches?.accent && (activePreset.themeMode === 'dark') === darkTone) {
+      const isNativePreset = Boolean(activePreset?.preserveHostColors) || cfg.preset === 'native-optical';
+      if (!cfg.paused && !isNativePreset && activePreset?.swatches?.accent && (activePreset.themeMode === 'dark') === darkTone) {
         rootWrap.style.setProperty('--d-accent', activePreset.swatches.accent);
       } else {
         rootWrap.style.removeProperty('--d-accent');
       }
 
-      triggerBtn.setAttribute('data-hidden', cfg.showTriggerButton === false ? 'true' : 'false');
-      triggerBtn.setAttribute('data-paused', cfg.paused ? 'true' : 'false');
-      triggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      nativeNoteEl.classList.toggle('agy-hidden', !isNativePreset);
+      modeRow.setAttribute('data-muted', isNativePreset ? 'true' : 'false');
+
+      nativeTriggerBtn.setAttribute('data-paused', cfg.paused ? 'true' : 'false');
+      nativeTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      fallbackTriggerBtn.setAttribute('data-paused', cfg.paused ? 'true' : 'false');
+      fallbackTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      syncTriggerPlacement();
 
       compareBtn.setAttribute('aria-pressed', cfg.paused ? 'true' : 'false');
       compareText.textContent = cfg.paused ? '已暂隐' : '原版对比';
@@ -1791,22 +2055,22 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
 
       renderGallery();
       modeSeg.setActive(cfg.themeMode);
-      surfaceSeg.setActive(cfg.surface);
+      surfaceSeg.setActive(effSurface);
 
-      const isCeramic = cfg.surface === 'ceramic';
-      blurSlider.setValue(cfg.glassBlur ?? 0, isCeramic, '陶瓷关闭');
-      radiusSlider.setValue(cfg.cornerRadius ?? 12);
-      lineHeightSlider.setValue(cfg.proseLineHeight ?? 1.68);
+      const isSolid = effSurface === 'solid';
+      blurSlider.setValue(cfg.glassBlur ?? 0, isSolid, '实体关闭');
+      radiusSlider.setValue(cfg.cornerRadius ?? 14);
+      lineHeightSlider.setValue(cfg.proseLineHeight ?? 1.66);
 
       wpSeg.setActive(cfg.wallpaper || 'none');
-      const showWpDetails = cfg.wallpaper && cfg.wallpaper !== 'none';
+      const showWpDetails = cfg.wallpaper === 'custom';
       wpDetailsWrap.classList.toggle('agy-hidden', !showWpDetails);
       customWpWrap.classList.toggle('agy-hidden', cfg.wallpaper !== 'custom');
       renderWallpaperList();
 
-      wpOpacitySlider.setValue(Math.round((cfg.wallpaperOpacity ?? 0.9) * 100));
+      wpOpacitySlider.setValue(Math.round((cfg.wallpaperOpacity ?? 0.94) * 100));
       wpBlurSlider.setValue(cfg.wallpaperBlur ?? 0);
-      wpScrimSlider.setValue(Math.round((cfg.wallpaperScrim ?? 0.14) * 100));
+      wpScrimSlider.setValue(Math.round((cfg.wallpaperScrim ?? 0.08) * 100));
       readingSwitch.setChecked(Boolean(cfg.readingBackdrop));
 
       uiFontCtrl.setValue(cfg.uiFont || '');
@@ -1817,10 +2081,22 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       triggerSwitch.setChecked(cfg.showTriggerButton !== false);
     };
 
+    const syncPanelPosition = () => {
+      try {
+        const tb = document.querySelector?.('[data-testid="pane-titlebar-toolbar"]');
+        const rect = tb?.getBoundingClientRect?.();
+        const topPx = rect && rect.bottom >= 28 && rect.bottom <= 116 ? Math.round(rect.bottom + 8) : 74;
+        panelEl.style.top = topPx + 'px';
+        panelEl.style.maxHeight = 'calc(100vh - ' + (topPx + 16) + 'px)';
+      } catch {}
+    };
+
     const setOpen = nextOpen => {
       isOpen = Boolean(nextOpen);
+      if (isOpen) syncPanelPosition();
       panelEl.setAttribute('data-open', isOpen ? 'true' : 'false');
-      triggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      nativeTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      fallbackTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     };
 
     const onKeyDown = ev => {
@@ -1839,12 +2115,26 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     const onPointerDown = ev => {
       if (!isOpen || fileDialogOpen) return;
       const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
-      if (path.includes(host) || ev.target === host) return;
+      if (
+        path.includes(host) ||
+        ev.target === host ||
+        path.includes(nativeTriggerBtn) ||
+        (ev.target && nativeTriggerBtn.contains(ev.target))
+      ) {
+        return;
+      }
       setOpen(false);
     };
 
     window.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('pointerdown', onPointerDown, true);
+
+    // Lightweight debounced MutationObserver keeps the native trigger docked across SPA route switches
+    let triggerObserver = null;
+    if (typeof MutationObserver === 'function' && document.body) {
+      triggerObserver = new MutationObserver(scheduleTriggerSync);
+      triggerObserver.observe(document.body, { childList: true, subtree: true });
+    }
 
     window.__agyPureThemeUpdateDrawer = nextState => {
       mergeState(nextState);
@@ -1858,10 +2148,20 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
     window.__agyPureThemeDrawerCleanup = () => {
       clearTimeout(statusTimer);
       clearTimeout(patchDebounceTimer);
+      clearTimeout(syncTriggerTimer);
       for (const entry of pending.values()) clearTimeout(entry.timer);
       pending.clear();
+      if (triggerObserver) {
+        try { triggerObserver.disconnect(); } catch {}
+        triggerObserver = null;
+      }
       window.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onPointerDown, true);
+      nativeTriggerBtn.remove();
+      try {
+        document.querySelectorAll?.('[' + CFG.triggerAttr + ']')?.forEach?.(node => node.remove());
+      } catch {}
+      document.getElementById(CFG.triggerStyleId)?.remove();
       delete window.__agyPureThemeUpdateDrawer;
       delete window.__agyPureThemeOpenDrawer;
       delete window.__agyPureThemeOnToneChange;
@@ -1903,7 +2203,11 @@ export function buildDrawerExpression({ bindingName = '__agyPureThemeCall', init
       try { observer.disconnect(); } catch {}
       observer = null;
     }
+    document.getElementById(CFG.triggerStyleId)?.remove();
     document.getElementById(CFG.hostId)?.remove();
+    try {
+      document.querySelectorAll?.('[' + CFG.triggerAttr + ']')?.forEach?.(node => node.remove());
+    } catch {}
   };
   return { mounted: false, updated: false, deferredBody: true };
 })()`;

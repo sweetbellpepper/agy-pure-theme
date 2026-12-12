@@ -58,7 +58,7 @@ const ALLOWED_RPC_ACTIONS = Object.freeze(
   ]),
 );
 
-const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})) }))()`;
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)}) || document.querySelector?.("[data-agy-pure-theme-trigger]")) }))()`;
 
 export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
   if (silent) {
@@ -201,7 +201,7 @@ export class ThemeDaemon {
 
     let lightWallpaperDataUri = '';
     let darkWallpaperDataUri = '';
-    if (!config.paused && config.wallpaper !== 'none') {
+    if (!config.paused && (config.wallpaper === 'custom' || config.wallpaper === 'ambient')) {
       lightWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, false, { onError: onWpError });
       darkWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, true, { onError: onWpError });
     }
@@ -688,7 +688,7 @@ export class ThemeDaemon {
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon v2.0 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v2.1 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();

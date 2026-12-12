@@ -69,20 +69,31 @@ export const PRESET_CONTROLLED_KEYS = Object.freeze([
 ]);
 
 const LEGACY_PRESET_ALIASES = Object.freeze({
-  'liquid-light': 'nordic-frost',
-  'liquid-dark': 'midnight-mist',
-  'obsidian-minimal': 'obsidian-ceramic',
-  'porcelain-minimal': 'porcelain-daylight',
+  'porcelain-daylight': 'crystal-glass',
+  'porcelain-minimal': 'crystal-glass',
+  'nordic-frost': 'crystal-glass',
+  'liquid-light': 'crystal-glass',
+  'obsidian-ceramic': 'obsidian-prism',
+  'obsidian-minimal': 'obsidian-prism',
+  'midnight-mist': 'tokyo-night',
+  'liquid-dark': 'tokyo-night',
+  'sage-dusk': 'velvet-mocha',
+  'kyoto-paper': 'blossom-ivory',
 });
 
-const LEGACY_MATERIAL_MAP = Object.freeze({
-  liquid: 'glass',
-  frosted: 'mist',
-  solid: 'ceramic',
+export const SURFACE_ORDER = Object.freeze(['solid', 'frosted', 'liquid']);
+
+const LEGACY_SURFACE_ALIASES = Object.freeze({
+  ceramic: 'solid',
+  mist: 'frosted',
+  glass: 'liquid',
+  solid: 'solid',
+  frosted: 'frosted',
+  liquid: 'liquid',
 });
 
 const VALID_THEME_MODES = Object.freeze(new Set(['light', 'dark', 'system']));
-const VALID_SURFACES = Object.freeze(new Set(['ceramic', 'mist', 'glass']));
+const VALID_SURFACES = Object.freeze(new Set(SURFACE_ORDER));
 const VALID_WALLPAPERS = Object.freeze(new Set(['none', 'ambient', 'custom']));
 
 const MIME_BY_EXT = Object.freeze({
@@ -103,10 +114,18 @@ function getPresetDefault(preset, key, fallback) {
 
 export function resolvePresetId(rawPreset) {
   if (typeof rawPreset !== 'string') return '';
-  const trimmed = rawPreset.trim();
+  const trimmed = rawPreset.trim().toLowerCase();
   if (!trimmed) return '';
   const mapped = LEGACY_PRESET_ALIASES[trimmed] || trimmed;
   return THEME_PRESETS[mapped] ? mapped : '';
+}
+
+export function resolveSurfaceId(rawSurface) {
+  if (typeof rawSurface !== 'string') return '';
+  const trimmed = rawSurface.trim().toLowerCase();
+  if (!trimmed) return '';
+  const mapped = LEGACY_SURFACE_ALIASES[trimmed] || trimmed;
+  return VALID_SURFACES.has(mapped) ? mapped : '';
 }
 
 export function clampNumber(value, min, max, fallback) {
@@ -269,21 +288,22 @@ export function normalizeThemeConfig(raw = {}) {
     ? merged.themeMode
     : getPresetDefault(preset, 'themeMode', 'light');
 
-  const rawSurface =
+  const rawSurfaceInput =
     merged.surface !== undefined
       ? merged.surface
-      : typeof merged.material === 'string'
-        ? LEGACY_MATERIAL_MAP[merged.material]
+      : merged.material !== undefined
+        ? merged.material
         : undefined;
-  const surface = VALID_SURFACES.has(rawSurface)
-    ? rawSurface
-    : getPresetDefault(preset, 'surface', 'ceramic');
+  const surface =
+    resolveSurfaceId(rawSurfaceInput)
+    || resolveSurfaceId(getPresetDefault(preset, 'surface', 'solid'))
+    || 'solid';
 
   let rawGlassBlur = merged.glassBlur;
   if (rawGlassBlur === undefined && merged.glassStrength !== undefined) {
     const legacyStrength = clampNumber(merged.glassStrength, 0.2, 1.0, null);
     if (legacyStrength !== null) {
-      rawGlassBlur = surface === 'ceramic' ? 0 : Math.round(legacyStrength * 24);
+      rawGlassBlur = surface === 'solid' ? 0 : Math.round(legacyStrength * 24);
     }
   }
   const glassBlur = clampNumber(rawGlassBlur, 0, 28, getPresetDefault(preset, 'glassBlur', 14));

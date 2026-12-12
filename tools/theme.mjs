@@ -15,12 +15,13 @@ import {
   resolveConfinedWallpaperPath,
   resolvePaths,
   resolvePresetId,
+  resolveSurfaceId,
   sanitizeFontFamily,
   saveRawConfig,
+  SURFACE_ORDER,
 } from '../src/config.mjs';
 
 const VALID_MODES = new Set(['light', 'dark', 'system']);
-const VALID_SURFACES = new Set(['ceramic', 'mist', 'glass']);
 const VALID_WP_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 export function parseThemeCliArgs(argv = process.argv.slice(2)) {
@@ -117,12 +118,17 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
   }
 
   if (opts.surface !== undefined) {
-    if (!VALID_SURFACES.has(opts.surface)) {
-      throw new Error(`Invalid --surface "${opts.surface}". Allowed: ceramic, mist, glass`);
+    const resolvedSurface = resolveSurfaceId(opts.surface);
+    if (!resolvedSurface) {
+      throw new Error(`Invalid --surface "${opts.surface}". Allowed: ${SURFACE_ORDER.join(', ')}`);
     }
-    patch.surface = opts.surface;
+    patch.surface = resolvedSurface;
   } else if (opts.material !== undefined) {
-    patch.material = opts.material;
+    const resolvedMaterial = resolveSurfaceId(opts.material);
+    if (!resolvedMaterial) {
+      throw new Error(`Invalid --material "${opts.material}". Allowed: ${SURFACE_ORDER.join(', ')}`);
+    }
+    patch.surface = resolvedMaterial;
   }
 
   if (opts.glassBlur !== undefined) {
@@ -162,13 +168,13 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v2.0 CLI',
+      'AGY Pure Theme v2.1 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',
       `  npm run theme -- --preset <${PRESET_ORDER.join('|')}>`,
       '  npm run theme -- --mode <light|dark|system>',
-      '  npm run theme -- --surface <ceramic|mist|glass>',
+      `  npm run theme -- --surface <${SURFACE_ORDER.join('|')}>`,
       '  npm run theme -- --blur <0-28> --radius <6-20>',
       '  npm run theme -- --wallpaper <none|ambient|filename-or-path>',
       '  npm run theme -- --ui-font <font-name|none> --mono-font <font-name|none>',
@@ -192,6 +198,7 @@ function main() {
       JSON.stringify(
         {
           presets: getPresetCatalog(),
+          surfaces: SURFACE_ORDER,
           uiFonts: CURATED_UI_FONTS,
           monoFonts: CURATED_MONO_FONTS,
           wallpapers: listWallpapers(paths),

@@ -1,7 +1,7 @@
 {
   "name": "agy-pure-theme",
-  "version": "2.0.0",
-  "description": "Pure-appearance Visual Theme Studio for Google Antigravity: Nordic & Editorial presets, ceramic/mist/glass surfaces, in-app drawer via CDP Runtime binding, local wallpapers, curated fonts, and hot-reloaded custom CSS (zero telemetry, zero SQLite, zero RPCs, zero outbound network).",
+  "version": "2.1.0",
+  "description": "Pure-appearance Optical Visual Theme Studio for Google Antigravity: 6 curated themes including Native Optical, 3 physical materials (Solid / Frosted / Liquid Glass), in-toolbar Shadow DOM studio via CDP Runtime binding, local wallpapers, curated fonts, and hot-reloaded custom CSS (zero telemetry, zero SQLite, zero RPCs, zero outbound network).",
   "type": "module",
   "license": "MIT",
   "engines": {

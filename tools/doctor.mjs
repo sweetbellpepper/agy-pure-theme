@@ -1,4 +1,6 @@
-import { resolvePaths } from '../src/config.mjs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readJsonSafe, resolvePaths, THEME_PRESETS } from '../src/config.mjs';
 import {
   discoverDevToolsPort,
   fetchAttachablePages,
@@ -7,8 +9,11 @@ import {
 import { getInstallStatus, getLiveSidecarProcesses } from '../src/installer.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
 async function main() {
   const paths = resolvePaths();
+  const pkg = readJsonSafe(join(REPO_ROOT, 'package.json'), {});
   const status = getInstallStatus(paths);
   const candidates = locateDevToolsPortFiles();
   const portInfo = discoverDevToolsPort(candidates);
@@ -41,6 +46,7 @@ async function main() {
   console.log(
     JSON.stringify(
       {
+        version: pkg?.version || '2.1.0',
         nodeVersion: process.version,
         status,
         cdp: {
@@ -53,6 +59,8 @@ async function main() {
           preset: config.preset,
           themeMode: bundle.themeMode,
           surface: config.surface,
+          wallpaper: config.wallpaper,
+          preserveHostColors: Boolean(THEME_PRESETS[config.preset]?.preserveHostColors),
           paused: Boolean(config.paused),
           cssBytes,
           hasWallpaper: Boolean(

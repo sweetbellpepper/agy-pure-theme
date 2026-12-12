@@ -16,6 +16,7 @@ import {
   buildDrawerExpression,
   buildDrawerStatePushExpression,
   DRAWER_HOST_ID,
+  TRIGGER_ATTR,
 } from '../src/drawer-ui.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
@@ -37,6 +38,8 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression and state pus
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
   assert.ok(expr.includes(DRAWER_HOST_ID));
+  assert.ok(expr.includes(TRIGGER_ATTR));
+  assert.ok(expr.includes('pane-titlebar-toolbar'));
   assert.ok(expr.includes('attachShadow'));
 
   const pushExpr = buildDrawerStatePushExpression(initialState);
@@ -134,7 +137,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, and l
     });
     assert.equal(responses.has('bad-iframe'), false);
     assert.equal(responses.has('bad-isolated'), false);
-    assert.equal(loadRawConfig(paths).preset, 'porcelain-daylight');
+    assert.equal(loadRawConfig(paths).preset, 'crystal-glass');
 
     // 2. Disallowed action from trusted context MUST be rejected
     await daemon.handleBindingCalled(entry, {
@@ -148,10 +151,10 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, and l
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
-      payload: JSON.stringify({ id: 'req-patch', action: 'patchConfig', payload: { preset: 'kyoto-paper', cornerRadius: 16 } }),
+      payload: JSON.stringify({ id: 'req-patch', action: 'patchConfig', payload: { preset: 'tokyo-night', cornerRadius: 16 } }),
     });
     assert.equal(responses.get('req-patch')?.ok, true);
-    assert.equal(responses.get('req-patch')?.state?.config?.preset, 'kyoto-paper');
+    assert.equal(responses.get('req-patch')?.state?.config?.preset, 'tokyo-night');
     assert.equal(responses.get('req-patch')?.state?.config?.cornerRadius, 16);
 
     // 4. Trusted uploadWallpaper + deleteWallpaper lifecycle
@@ -184,13 +187,13 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, and l
     assert.equal(responses.get('req-css')?.state?.customCss.includes('evil.test'), false);
     assert.equal(responses.get('req-css')?.state?.customCss.includes('.ok { opacity: 1; }'), true);
 
-    // 6. Trusted resetConfig restores porcelain-daylight
+    // 6. Trusted resetConfig restores crystal-glass
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
       payload: JSON.stringify({ id: 'req-reset', action: 'resetConfig' }),
     });
-    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'porcelain-daylight');
+    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'crystal-glass');
 
     await daemon.stop({ cleanupDom: false });
   } finally {

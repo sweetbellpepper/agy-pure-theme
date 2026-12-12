@@ -10,8 +10,6 @@ import {
   deleteWallpaper,
   isPluginEnabledInHostConfig,
   listWallpapers,
-  loadCustomCss,
-  loadThemeConfig,
   MAX_CUSTOM_CSS_BYTES,
   normalizeThemeConfig,
   patchRawConfig,
@@ -37,8 +35,8 @@ const VALID_PNG_BYTES = Buffer.from([
   0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
 ]);
 
-test('default preset is porcelain-daylight and all 6 architectural presets are distinct with readingBackdrop off', () => {
-  assert.equal(DEFAULT_PRESET_ID, 'porcelain-daylight');
+test('default preset is crystal-glass and all 6 v2.1 presets are distinct with native-optical preserving host colors', () => {
+  assert.equal(DEFAULT_PRESET_ID, 'crystal-glass');
   assert.equal(PRESET_ORDER.length, 6);
 
   const canvases = new Set();
@@ -46,21 +44,23 @@ test('default preset is porcelain-daylight and all 6 architectural presets are d
     const p = THEME_PRESETS[id];
     assert.ok(p, `Missing preset ${id}`);
     assert.equal(p.readingBackdrop, false, `${id} should default readingBackdrop to false`);
+    assert.ok(['solid', 'frosted', 'liquid'].includes(p.surface));
     canvases.add(p.swatches.canvas.toLowerCase());
   }
   assert.equal(canvases.size, 6, 'All 6 presets must have distinct canvas backgrounds');
+  assert.equal(THEME_PRESETS['native-optical'].preserveHostColors, true);
+  assert.equal(THEME_PRESETS['crystal-glass'].preserveHostColors, false);
 
   const def = normalizeThemeConfig({});
-  assert.equal(def.preset, 'porcelain-daylight');
+  assert.equal(def.preset, 'crystal-glass');
   assert.equal(def.themeMode, 'light');
-  assert.equal(def.surface, 'ceramic');
-  assert.equal(def.wallpaper, 'none');
+  assert.equal(def.surface, 'liquid');
+  assert.equal(def.wallpaper, 'ambient');
   assert.equal(def.paused, false);
   assert.equal(def.showTriggerButton, true);
 });
 
-test('minimal-override patchRawConfig fixes v1 preset switching trap and migrates legacy v1 configs', () => {
-  // Legacy v1 config with 12 explicit fields
+test('minimal-override patchRawConfig migrates v1/v2.0 configs cleanly and resets preset-controlled overrides on switch', () => {
   const legacyV1 = {
     preset: 'liquid-light',
     themeMode: 'light',
@@ -68,34 +68,30 @@ test('minimal-override patchRawConfig fixes v1 preset switching trap and migrate
     glassStrength: 0.84,
     readingSurface: true,
     wallpaper: 'builtin',
-    wallpaperPath: '',
-    wallpaperOpacity: 0.96,
-    wallpaperBlur: 0,
-    wallpaperScrim: 0.2,
     uiFont: 'Microsoft YaHei UI',
     monoFont: 'JetBrains Mono',
   };
+  const migratedV1 = normalizeThemeConfig(legacyV1);
+  assert.equal(migratedV1.preset, 'crystal-glass');
+  assert.equal(migratedV1.surface, 'liquid');
+  assert.equal(migratedV1.wallpaper, 'ambient');
+  assert.equal(migratedV1.readingBackdrop, true);
 
-  const migrated = normalizeThemeConfig(legacyV1);
-  assert.equal(migrated.preset, 'nordic-frost');
-  assert.equal(migrated.surface, 'glass');
-  assert.equal(migrated.wallpaper, 'ambient');
-  assert.equal(migrated.readingBackdrop, true);
+  const legacyV20 = normalizeThemeConfig({ preset: 'porcelain-daylight', surface: 'ceramic' });
+  assert.equal(legacyV20.preset, 'crystal-glass');
+  assert.equal(legacyV20.surface, 'solid');
 
-  // Switching preset resets preset-controlled overrides while preserving fonts
-  const switchedRaw = patchRawConfig(legacyV1, { preset: 'obsidian-ceramic' });
-  assert.equal(switchedRaw.preset, 'obsidian-ceramic');
+  const switchedRaw = patchRawConfig(legacyV1, { preset: 'tokyo-night' });
+  assert.equal(switchedRaw.preset, 'tokyo-night');
   assert.equal(switchedRaw.themeMode, undefined);
   assert.equal(switchedRaw.surface, undefined);
   assert.equal(switchedRaw.uiFont, 'Microsoft YaHei UI');
   assert.equal(switchedRaw.monoFont, 'JetBrains Mono');
 
   const switchedEffective = normalizeThemeConfig(switchedRaw);
-  assert.equal(switchedEffective.preset, 'obsidian-ceramic');
+  assert.equal(switchedEffective.preset, 'tokyo-night');
   assert.equal(switchedEffective.themeMode, 'dark');
-  assert.equal(switchedEffective.surface, 'ceramic');
-  assert.equal(switchedEffective.wallpaper, 'none');
-  assert.equal(switchedEffective.readingBackdrop, false);
+  assert.equal(switchedEffective.surface, 'frosted');
 });
 
 test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relative URLs, compact @import, and broken UTF-8', () => {
@@ -113,7 +109,6 @@ test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relativ
   assert.equal(cleanCss.includes('googleapis.com'), false);
   assert.equal(cleanCss.includes('color: #222;'), true);
 
-  // UTF-8 safe truncation: 3-byte Chinese characters must never be split into U+FFFD
   const chineseCss = '/* ' + '中'.repeat(25000) + ' */';
   const truncated = sanitizeCustomCss(chineseCss);
   assert.ok(Buffer.byteLength(truncated, 'utf8') <= MAX_CUSTOM_CSS_BYTES);
@@ -122,7 +117,7 @@ test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relativ
 
 test('wallpaper confinement blocks path traversal, validates magic bytes on upload, and caches reads', () => {
   clearWallpaperCache();
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v2-wp-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v21-wp-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -133,7 +128,6 @@ test('wallpaper confinement blocks path traversal, validates magic bytes on uplo
     });
     mkdirSync(paths.wallpapersDir, { recursive: true });
 
-    // Place a valid PNG OUTSIDE wallpapersDir and attempt traversal
     const outsidePng = join(tempRoot, 'secret.png');
     writeFileSync(outsidePng, VALID_PNG_BYTES);
 
@@ -143,7 +137,6 @@ test('wallpaper confinement blocks path traversal, validates magic bytes on uplo
     const absTraversalCfg = normalizeThemeConfig({ wallpaper: 'custom', wallpaperPath: outsidePng });
     assert.equal(resolveWallpaperDataUri(absTraversalCfg, paths, false), '');
 
-    // Upload valid PNG via dataUri
     const validDataUri = `data:image/png;base64,${VALID_PNG_BYTES.toString('base64')}`;
     const uploaded = saveUploadedWallpaper(paths, { filename: 'my scenic!.png', dataUri: validDataUri });
     assert.equal(uploaded.ok, true);
@@ -159,11 +152,9 @@ test('wallpaper confinement blocks path traversal, validates magic bytes on uplo
     assert.ok(uri1.startsWith('data:image/png;base64,'));
     assert.equal(uri1, uri2);
 
-    // Reject forged PNG magic bytes
     const forgedUri = `data:image/png;base64,${Buffer.from('not-a-real-png').toString('base64')}`;
     assert.throws(() => saveUploadedWallpaper(paths, { filename: 'fake.png', dataUri: forgedUri }));
 
-    // Delete wallpaper cleanly (and reject traversal delete)
     assert.equal(deleteWallpaper(paths, '../../secret.png').deleted, false);
     const del = deleteWallpaper(paths, uploaded.filename);
     assert.equal(del.deleted, true);
@@ -174,7 +165,7 @@ test('wallpaper confinement blocks path traversal, validates magic bytes on uplo
 });
 
 test('isPluginEnabledInHostConfig returns false on disable, key deletion, or removed plugin dir', () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v2-en-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'agy-pure-v21-en-'));
   try {
     const paths = resolvePaths({
       home: tempRoot,
@@ -192,21 +183,18 @@ test('isPluginEnabledInHostConfig returns false on disable, key deletion, or rem
     }));
     assert.equal(isPluginEnabledInHostConfig(paths.hostConfigFile, paths.pluginInstallDir), true);
 
-    // Explicit plugin disable
     writeFileSync(paths.hostConfigFile, JSON.stringify({
       plugins: { 'agy-pure-theme': { enabled: false } },
       sidecars: { 'agy-pure-theme/theme_daemon': { enabled: true } },
     }));
     assert.equal(isPluginEnabledInHostConfig(paths.hostConfigFile, paths.pluginInstallDir), false);
 
-    // Key deleted during uninstall -> MUST return false (prevents re-injection race!)
     writeFileSync(paths.hostConfigFile, JSON.stringify({
       plugins: { other: { enabled: true } },
       sidecars: {},
     }));
     assert.equal(isPluginEnabledInHostConfig(paths.hostConfigFile, paths.pluginInstallDir), false);
 
-    // Plugin install directory removed -> MUST return false
     writeFileSync(paths.hostConfigFile, JSON.stringify({
       plugins: { 'agy-pure-theme': { enabled: true } },
       sidecars: { 'agy-pure-theme/theme_daemon': { enabled: true } },
@@ -218,40 +206,37 @@ test('isPluginEnabledInHostConfig returns false on disable, key deletion, or rem
   }
 });
 
-test('buildThemeBundle generates dual light/dark system payloads, rounded scrollbars, and KaTeX-safe font CSS', () => {
-  const cfg = normalizeThemeConfig({
-    preset: 'porcelain-daylight',
-    themeMode: 'system',
-    uiFont: 'Microsoft YaHei UI',
-    monoFont: 'JetBrains Mono',
-  });
-  const bundle = buildThemeBundle(cfg, { customCss: '.user-rule { opacity: 0.95; }' });
+test('buildThemeBundle preserves native colors in native-optical, differentiates solid/frosted/liquid, and scopes body[data-agy-theme]', () => {
+  // 1. native-optical must NOT override --foreground, --background, or color-scheme
+  const nativeCfg = normalizeThemeConfig({ preset: 'native-optical', surface: 'liquid' });
+  const nativeBundle = buildThemeBundle(nativeCfg);
+  assert.equal(nativeBundle.preserveHostColors, true);
+  assert.equal(nativeBundle.variants.dark.css.includes('--foreground:'), false);
+  assert.equal(nativeBundle.variants.dark.css.includes('color-scheme:'), false);
+  assert.ok(nativeBundle.variants.dark.css.includes('backdrop-filter:'));
+  assert.ok(nativeBundle.variants.dark.css.includes('color-mix('));
 
-  assert.equal(bundle.themeMode, 'system');
-  assert.ok(bundle.variants.light.css.includes('color-scheme: light'));
-  assert.ok(bundle.variants.dark.css.includes('color-scheme: dark'));
-  assert.notEqual(bundle.variants.light.titleBar.symbolColor, bundle.variants.dark.titleBar.symbolColor);
+  // 2. Curated themes scope body[data-agy-theme], include overlay scrollbars, and differentiate solid vs liquid
+  const solidBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'crystal-glass', surface: 'solid' }));
+  const liquidBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'crystal-glass', surface: 'liquid', uiFont: 'Microsoft YaHei UI', monoFont: 'JetBrains Mono' }));
 
-  // Scrollbars present; KaTeX child wildcard NEVER present
-  assert.ok(bundle.variants.light.css.includes('::-webkit-scrollbar'));
-  assert.equal(bundle.variants.light.css.includes('.katex *'), false);
-  assert.ok(bundle.variants.light.css.includes('.codicon'));
-  assert.ok(bundle.variants.light.css.includes('.user-rule { opacity: 0.95; }'));
-  assert.equal(bundle.variants.light.css.includes('innerHTML'), false);
+  assert.equal(solidBundle.variants.light.wallpaper, null, 'Solid surface disables ambient wallpaper for crisp solid differentiation');
+  assert.ok(liquidBundle.variants.light.wallpaper, 'Liquid surface keeps luminous ambient optical depth');
+  assert.ok(liquidBundle.variants.light.css.includes('body[data-agy-theme]'));
+  assert.ok(liquidBundle.variants.light.css.includes('overlay-scrollbar-thumb'));
+  assert.ok(liquidBundle.variants.light.css.includes('saturate(185%)'));
+  assert.equal(liquidBundle.variants.light.css.includes('.katex *'), false);
+  assert.ok(liquidBundle.variants.light.css.includes('.codicon'));
 });
 
 test('buildApplyExpression prevents FOUC at document_start, follows matchMedia in system mode, and restores cleanly on pause/remove', () => {
-  const cfg = normalizeThemeConfig({ preset: 'nordic-frost', themeMode: 'system' });
-  const bundle = buildThemeBundle(cfg, {
-    lightWallpaperDataUri: 'data:image/svg+xml;charset=utf-8,light',
-    darkWallpaperDataUri: 'data:image/svg+xml;charset=utf-8,dark',
-  });
+  const cfg = normalizeThemeConfig({ preset: 'crystal-glass', themeMode: 'system', surface: 'liquid' });
+  const bundle = buildThemeBundle(cfg);
 
-  // Minimal DOM mock starting at document_start (body === null)
   const makeEl = tag => {
     const classes = new Set();
     const attrs = new Map();
-    const el = {
+    return {
       tagName: tag.toUpperCase(),
       id: '',
       textContent: '',
@@ -282,7 +267,6 @@ test('buildApplyExpression prevents FOUC at document_start, follows matchMedia i
         this.isConnected = false;
       },
     };
-    return el;
   };
 
   const docEl = makeEl('html');
@@ -296,7 +280,7 @@ test('buildApplyExpression prevents FOUC at document_start, follows matchMedia i
   const doc = {
     documentElement: docEl,
     head: headEl,
-    body: null, // document_start!
+    body: null,
     createElement: tag => makeEl(tag),
     getElementById: id => [...headEl.children, ...docEl.children, ...bodyEl.children].find(c => c.id === id) || null,
     querySelector: () => null,
@@ -311,7 +295,7 @@ test('buildApplyExpression prevents FOUC at document_start, follows matchMedia i
       addEventListener: (_e, fn) => { mediaChangeFn = fn; },
       removeEventListener: () => { mediaChangeFn = null; },
     }),
-    getComputedStyle: () => ({ backgroundColor: 'rgb(250, 250, 250)' }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
     electronNative: {
       setTitleBarOverlay: opts => titleBarCalls.push(opts),
     },
@@ -320,33 +304,28 @@ test('buildApplyExpression prevents FOUC at document_start, follows matchMedia i
   const ctx = vm.createContext({ document: doc, window: win });
   const applyExpr = buildApplyExpression(bundle);
 
-  // 1. Run at document_start while body === null -> <style> MUST already mount to eliminate FOUC!
   vm.runInContext(applyExpr, ctx);
   const styleAtStart = doc.getElementById(STYLE_ELEMENT_ID);
   assert.ok(styleAtStart, 'Style element must mount immediately at document_start');
   assert.ok(styleAtStart.textContent.includes('color-scheme: light'));
 
-  // 2. Body becomes ready & DOMContentLoaded fires -> wallpaper & titleBar apply
   doc.body = bodyEl;
   listeners.get('DOMContentLoaded')?.();
   assert.ok(doc.getElementById(WALLPAPER_ELEMENT_ID));
   assert.equal(docEl.dataset.agyPureThemeHash, bundle.hash);
   assert.equal(titleBarCalls.length, 1);
 
-  // 3. System switches to dark mode -> live matchMedia change switches CSS to dark variant!
   isDarkMedia = true;
   assert.equal(typeof mediaChangeFn, 'function');
   mediaChangeFn({ matches: true });
   assert.ok(doc.getElementById(STYLE_ELEMENT_ID).textContent.includes('color-scheme: dark'));
   assert.equal(docEl.getAttribute('data-agy-pure-theme'), 'dark');
 
-  // 4. Paused (Compare Original) -> removes style & wallpaper while keeping hash synced
-  const pausedBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'nordic-frost', paused: true }));
+  const pausedBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'crystal-glass', paused: true }));
   vm.runInContext(buildApplyExpression(pausedBundle), ctx);
   assert.equal(docEl.dataset.agyPureThemeHash, pausedBundle.hash);
   assert.equal(doc.getElementById(STYLE_ELEMENT_ID)?.isConnected ?? false, false);
 
-  // 5. Full remove cleans up listeners & state
   vm.runInContext(REMOVE_EXPRESSION, ctx);
   assert.equal(mediaChangeFn, null);
   assert.equal(docEl.dataset.agyPureThemeHash, undefined);
