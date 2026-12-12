@@ -3,6 +3,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   renameSync,
   rmSync,
   unlinkSync,
@@ -17,10 +18,10 @@ import {
   SIDECAR_KEY,
 } from './config.mjs';
 import {
-  CdpSession,
-  listEligiblePages,
-  readDevToolsPort,
-  resolveDevToolsPortCandidates,
+  CdpClient,
+  discoverDebugPort,
+  fetchDebugTargets,
+  resolveDevToolsPortPaths,
 } from './cdp-transport.mjs';
 import { REMOVE_EXPRESSION } from './theme-css.mjs';
 
@@ -47,30 +48,84 @@ function writeJsonAtomic(filePath, data) {
   renameSync(tmpPath, filePath);
 }
 
+export function splitArgsQuoteAware(rawArgs = '') {
+  const str = String(rawArgs || '').trim();
+  if (!str) return [];
+  const tokens = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+      current += ch;
+    } else if (!inQuotes && /\s/.test(ch)) {
+      if (current) {
+        tokens.push(current);
+        current = '';
+      }
+    } else {
+      current += ch;
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
 export function appendCdpFlags(rawArgs = '') {
-  const tokens = String(rawArgs || '').trim() ? String(rawArgs).trim().split(/\s+/) : [];
-  const hasPort = tokens.some(t => /^--remote-debugging-port(?:=|$)/i.test(t));
-  const hasAddr = tokens.some(t => /^--remote-debugging-address(?:=|$)/i.test(t));
+  const tokens = splitArgsQuoteAware(rawArgs);
+  const stripQuotes = s => s.replace(/^"|"$/g, '');
+  const hasPort = tokens.some(t => /^--remote-debugging-port(?:=|$)/i.test(stripQuotes(t)));
+  const hasAddr = tokens.some(t => /^--remote-debugging-address(?:=|$)/i.test(stripQuotes(t)));
   if (!hasPort) tokens.push('--remote-debugging-port=0');
   if (!hasAddr) tokens.push('--remote-debugging-address=127.0.0.1');
   return tokens.join(' ');
 }
 
 export function stripCdpFlags(rawArgs = '') {
-  const tokens = String(rawArgs || '').trim() ? String(rawArgs).trim().split(/\s+/) : [];
+  const tokens = splitArgsQuoteAware(rawArgs);
+  const stripQuotes = s => s.replace(/^"|"$/g, '');
   return tokens
-    .filter(t => !/^--remote-debugging-port(?:=|$)/i.test(t) && !/^--remote-debugging-address(?:=|$)/i.test(t))
+    .filter(t => {
+      const clean = stripQuotes(t);
+      return !/^--remote-debugging-port(?:=|$)/i.test(clean)
+        && !/^--remote-debugging-address(?:=|$)/i.test(clean);
+    })
     .join(' ');
+}
+
+function collectAntigravityLinks(dir, out = []) {
+  if (!dir || !existsSync(dir)) return out;
+  try {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, ent.name);
+      if (ent.isDirectory()) collectAntigravityLinks(abs, out);
+      else if (ent.isFile() && /^antigravity.*\.lnk$/i.test(ent.name)) out.push(abs);
+    }
+  } catch {}
+  return out;
 }
 
 export function findWindowsShortcuts({ home, env = process.env } = {}) {
   const appData = env.APPDATA || join(home, 'AppData', 'Roaming');
-  const candidates = [
-    join(home, 'Desktop', 'Antigravity.lnk'),
-    join(home, 'OneDrive', 'Desktop', 'Antigravity.lnk'),
-    join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Antigravity.lnk'),
-  ];
-  return [...new Set(candidates)].filter(p => existsSync(p));
+  const found = [];
+  const push = p => {
+    if (p && existsSync(p) && !found.some(x => x.toLowerCase() === p.toLowerCase())) {
+      found.push(p);
+    }
+  };
+
+  push(join(home, 'Desktop', 'Antigravity.lnk'));
+  push(join(home, 'OneDrive', 'Desktop', 'Antigravity.lnk'));
+
+  const startMenuDir = join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  for (const lnk of collectAntigravityLinks(startMenuDir)) push(lnk);
+
+  const taskbarDir = join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar');
+  for (const lnk of collectAntigravityLinks(taskbarDir)) push(lnk);
+
+  return found;
 }
 
 function runPowerShellEncoded(script) {
@@ -132,19 +187,9 @@ export function ensureUserThemeDefaults(paths = resolvePaths()) {
   let createdCustomCss = false;
 
   if (!existsSync(paths.userConfigFile)) {
+    // Minimal override model: only write preset so switching preset never leaves stale overrides
     writeJsonAtomic(paths.userConfigFile, {
       preset: DEFAULT_CONFIG.preset,
-      themeMode: DEFAULT_CONFIG.themeMode,
-      material: DEFAULT_CONFIG.material,
-      glassStrength: DEFAULT_CONFIG.glassStrength,
-      readingSurface: DEFAULT_CONFIG.readingSurface,
-      wallpaper: DEFAULT_CONFIG.wallpaper,
-      wallpaperPath: '',
-      wallpaperOpacity: DEFAULT_CONFIG.wallpaperOpacity,
-      wallpaperBlur: DEFAULT_CONFIG.wallpaperBlur,
-      wallpaperScrim: DEFAULT_CONFIG.wallpaperScrim,
-      uiFont: '',
-      monoFont: '',
     });
     createdConfig = true;
   }
@@ -258,9 +303,9 @@ export function restoreShortcutsFromBackup(paths = resolvePaths(), {
 }
 
 export async function clearInjectedDomViaCdp({
-  readPort = () => readDevToolsPort(resolveDevToolsPortCandidates()),
-  listPages = listEligiblePages,
-  connectSession = wsUrl => CdpSession.connect(wsUrl),
+  readPort = () => discoverDebugPort(resolveDevToolsPortPaths()),
+  listPages = fetchDebugTargets,
+  connectSession = wsUrl => CdpClient.connect(wsUrl),
 } = {}) {
   const { port } = readPort();
   if (!port) return { port: 0, cleaned: 0 };
@@ -278,6 +323,76 @@ export async function clearInjectedDomViaCdp({
     }
   }
   return { port, cleaned };
+}
+
+function isPidRunning(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === 'EPERM';
+  }
+}
+
+function defaultProcessInspector(pid) {
+  if (process.platform === 'win32') {
+    try {
+      const cmd = runPowerShellEncoded(
+        `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${Number(pid)}" -ErrorAction SilentlyContinue; if ($p) { @{ cmd=$p.CommandLine; ws=$p.WorkingSetSize } | ConvertTo-Json -Compress }`,
+      );
+      if (!cmd) return null;
+      const parsed = JSON.parse(cmd);
+      return { commandLine: String(parsed?.cmd || ''), workingSetBytes: Number(parsed?.ws) || 0 };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function inspectRunningDaemon(paths = resolvePaths(), inspector = defaultProcessInspector) {
+  const lock = readJsonSafe(paths.pidLockFile, null);
+  const pid = Number(lock?.pid);
+  if (!Number.isInteger(pid) || pid <= 0 || !isPidRunning(pid)) {
+    return { running: false, pid: null, workingSetMB: null };
+  }
+  const info = inspector(pid);
+  if (info && info.commandLine && !/theme_daemon|daemon\.mjs/i.test(info.commandLine)) {
+    return { running: false, pid: null, workingSetMB: null };
+  }
+  return {
+    running: true,
+    pid,
+    workingSetMB: info?.workingSetBytes ? Number((info.workingSetBytes / 1048576).toFixed(1)) : null,
+  };
+}
+
+export async function stopRunningDaemon(paths = resolvePaths(), {
+  inspector = defaultProcessInspector,
+  killFn = (pid, sig) => process.kill(pid, sig),
+  sleepMs = ms => new Promise(r => setTimeout(r, ms)),
+  maxWaitMs = 1500,
+} = {}) {
+  const status = inspectRunningDaemon(paths, inspector);
+  if (!status.running || !status.pid) return { stopped: false, pid: null };
+
+  try {
+    killFn(status.pid, 'SIGTERM');
+  } catch {
+    return { stopped: false, pid: status.pid };
+  }
+
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    if (!isPidRunning(status.pid)) break;
+    await sleepMs(60);
+  }
+
+  try {
+    if (existsSync(paths.pidLockFile)) unlinkSync(paths.pidLockFile);
+  } catch {}
+  return { stopped: !isPidRunning(status.pid), pid: status.pid };
 }
 
 export function installPlugin({
@@ -301,10 +416,16 @@ export async function uninstallPlugin({
   shortcutPaths = null,
   adapter = defaultShortcutAdapter,
   cdpCleaner = clearInjectedDomViaCdp,
+  daemonStopper = p => stopRunningDaemon(p),
 } = {}) {
-  const domCleanup = await cdpCleaner().catch(() => ({ port: 0, cleaned: 0 }));
-  const shortcuts = restoreShortcutsFromBackup(paths, { platform, shortcutPaths, adapter });
+  // 1. Mark disabled first so any watching daemon halts re-injection immediately
   const host = updateHostConfig(paths.hostConfigFile, { enable: false });
+  // 2. Stop running daemon process before touching plugin files (prevents Windows EBUSY)
+  const daemonStop = await daemonStopper(paths).catch(() => ({ stopped: false, pid: null }));
+  // 3. Clean injected DOM over CDP as guarantee
+  const domCleanup = await cdpCleaner().catch(() => ({ port: 0, cleaned: 0 }));
+  // 4. Restore backed-up shortcut arguments
+  const shortcuts = restoreShortcutsFromBackup(paths, { platform, shortcutPaths, adapter });
 
   let removedInstallDir = false;
   if (existsSync(paths.pluginInstallDir)) {
@@ -320,9 +441,10 @@ export async function uninstallPlugin({
 
   return {
     ok: true,
+    host,
+    daemonStop,
     domCleanup,
     shortcuts,
-    host,
     removedInstallDir,
     purgedUserDir,
   };
@@ -331,10 +453,12 @@ export async function uninstallPlugin({
 export function getInstallStatus(paths = resolvePaths(), {
   platform = process.platform,
   adapter = defaultShortcutAdapter,
+  inspector = defaultProcessInspector,
 } = {}) {
   const hostCfg = readJsonSafe(paths.hostConfigFile, {});
   const backup = readJsonSafe(paths.shortcutBackupFile, null);
   const userCfg = readJsonSafe(paths.userConfigFile, null);
+  const daemon = inspectRunningDaemon(paths, inspector);
   const shortcuts = platform === 'win32'
     ? findWindowsShortcuts({ home: paths.home }).map(p => ({
         path: p,
@@ -351,6 +475,7 @@ export function getInstallStatus(paths = resolvePaths(), {
     installDir: paths.pluginInstallDir,
     pluginEnabledInHostConfig: hostCfg?.plugins?.[PLUGIN_ID]?.enabled === true,
     sidecarEnabledInHostConfig: hostCfg?.sidecars?.[SIDECAR_KEY]?.enabled === true,
+    daemon,
     userThemeDir: paths.userThemeDir,
     userConfig: userCfg,
     shortcuts,

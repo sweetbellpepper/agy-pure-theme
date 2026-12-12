@@ -1,7 +1,124 @@
 import { createHash } from 'node:crypto';
 import { NATIVE_MONO_FALLBACK, NATIVE_SANS_FALLBACK } from './config.mjs';
 
-function buildPaletteCss(dark, hasWp) {
+function buildPaletteCss(dark, hasWp, preset) {
+  if (preset === 'obsidian-minimal') {
+    return `
+      :root, html, body {
+        color-scheme: dark !important;
+        --background: #0b0c0e !important;
+        --foreground: #e4e4e7 !important;
+        --primary: #d4d4d8 !important;
+        --primary-foreground: #09090b !important;
+        --link: #a1a1aa !important;
+        --error: #f87171 !important;
+        --warning: #fbbf24 !important;
+        --success: #4ade80 !important;
+        --secondary: rgba(255, 255, 255, 0.06) !important;
+        --secondary-foreground: #d4d4d8 !important;
+        --muted: rgba(255, 255, 255, 0.04) !important;
+        --muted-foreground: #a1a1aa !important;
+        --placeholder: #71717a !important;
+        --sidebar: #111215 !important;
+        --sidebar-secondary: rgba(255, 255, 255, 0.08) !important;
+        --sidebar-muted: rgba(255, 255, 255, 0.045) !important;
+        --content: ${hasWp ? 'transparent' : '#0b0c0e'} !important;
+        --card: #16181d !important;
+        --card-border: rgba(255, 255, 255, 0.09) !important;
+        --card-edge: rgba(255, 255, 255, 0.08) !important;
+        --border: rgba(255, 255, 255, 0.085) !important;
+        --shell: ${hasWp ? 'transparent' : '#090a0c'} !important;
+        --shell-canvas: ${hasWp ? 'transparent' : '#090a0c'} !important;
+        --scrim: rgba(0, 0, 0, 0.62) !important;
+        --glass: rgba(22, 24, 29, 0.92) !important;
+        --glass-border: rgba(255, 255, 255, 0.1) !important;
+        --glass-highlight: rgba(255, 255, 255, 0.14) !important;
+        --onyx-frame: rgba(255, 255, 255, 0.07) !important;
+        --onyx-well: rgba(255, 255, 255, 0.05) !important;
+        --onyx-raised: #1c1e24 !important;
+        --onyx-selected: rgba(255, 255, 255, 0.11) !important;
+        --onyx-key: #22252c !important;
+        --home-glow: rgba(255, 255, 255, 0.04) !important;
+        --code-foreground: #e4e4e7 !important;
+        --syntax-comment: #71717a !important;
+        --syntax-punctuation: #a1a1aa !important;
+        --syntax-property: #f472b6 !important;
+        --syntax-string: #86efac !important;
+        --syntax-keyword: #93c5fd !important;
+        --syntax-function: #d8b4fe !important;
+        --syntax-variable: #fde047 !important;
+        --syntax-default-fg: #e4e4e7 !important;
+      }
+      [data-testid="conversation-row-sidebar"][aria-current="page"],
+      [data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+        background: rgba(255, 255, 255, 0.1) !important;
+      }
+    `;
+  }
+
+  if (preset === 'porcelain-minimal') {
+    return `
+      :root, html, body {
+        color-scheme: light !important;
+        --background: #faf8f5 !important;
+        --foreground: #1c1917 !important;
+        --primary: #44403c !important;
+        --primary-foreground: #faf8f5 !important;
+        --link: #292524 !important;
+        --error: #dc2626 !important;
+        --warning: #b45309 !important;
+        --success: #15803d !important;
+        --secondary: rgba(28, 25, 23, 0.055) !important;
+        --secondary-foreground: #44403c !important;
+        --muted: rgba(28, 25, 23, 0.04) !important;
+        --muted-foreground: #57534e !important;
+        --placeholder: #78716c !important;
+        --sidebar: #f3f0ea !important;
+        --sidebar-secondary: rgba(28, 25, 23, 0.075) !important;
+        --sidebar-muted: rgba(28, 25, 23, 0.045) !important;
+        --content: ${hasWp ? 'transparent' : '#faf8f5'} !important;
+        --card: #ffffff !important;
+        --card-border: rgba(28, 25, 23, 0.1) !important;
+        --card-edge: rgba(28, 25, 23, 0.09) !important;
+        --border: rgba(28, 25, 23, 0.09) !important;
+        --shell: ${hasWp ? 'transparent' : '#f3f0ea'} !important;
+        --shell-canvas: ${hasWp ? 'transparent' : '#f3f0ea'} !important;
+        --scrim: rgba(28, 25, 23, 0.2) !important;
+        --glass: rgba(255, 255, 255, 0.92) !important;
+        --glass-border: rgba(28, 25, 23, 0.09) !important;
+        --glass-highlight: #ffffff !important;
+        --onyx-frame: #ebe6de !important;
+        --onyx-well: rgba(28, 25, 23, 0.05) !important;
+        --onyx-raised: #ffffff !important;
+        --onyx-selected: rgba(120, 113, 108, 0.14) !important;
+        --onyx-key: #ffffff !important;
+        --home-glow: rgba(120, 113, 108, 0.06) !important;
+        --code-foreground: #1c1917 !important;
+        --syntax-comment: #78716c !important;
+        --syntax-punctuation: #57534e !important;
+        --syntax-property: #9f1239 !important;
+        --syntax-string: #166534 !important;
+        --syntax-keyword: #1e40af !important;
+        --syntax-function: #6b21a8 !important;
+        --syntax-variable: #9a3412 !important;
+        --syntax-default-fg: #1c1917 !important;
+      }
+      [role="dialog"],
+      [role="menu"],
+      .agy-fastpick,
+      .quick-input-widget {
+        color: #1c1917 !important;
+        background-color: #ffffff !important;
+        border-color: rgba(28, 25, 23, 0.12) !important;
+      }
+      [data-testid="conversation-row-sidebar"][aria-current="page"],
+      [data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+        background: rgba(120, 113, 108, 0.14) !important;
+        color: #1c1917 !important;
+      }
+    `;
+  }
+
   if (dark) {
     return `
       :root, html, body {
@@ -199,7 +316,8 @@ function buildImmersionCss(dark, material, blurPx, satPct, hasWp) {
   `;
 }
 
-function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
+function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp, preset) {
+  const isNeutralMinimal = preset === 'obsidian-minimal' || preset === 'porcelain-minimal';
   if (material === 'liquid') {
     const titleBg = dark
       ? 'linear-gradient(180deg, rgba(14,19,34,0.72), rgba(12,17,30,0.58))'
@@ -214,11 +332,12 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
       ? 'linear-gradient(135deg, rgba(40,52,86,0.74) 0%, rgba(26,34,58,0.62) 100%)'
       : 'linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(242,247,255,0.66) 100%)';
     const cardBg = dark
-      ? 'linear-gradient(145deg, rgba(22,29,48,0.68) 0%, rgba(14,19,34,0.56) 100%)'
-      : 'linear-gradient(145deg, rgba(255,255,255,0.74) 0%, rgba(246,249,255,0.58) 100%)';
+      ? 'linear-gradient(145deg, rgba(22,29,48,0.72) 0%, rgba(14,19,34,0.64) 100%)'
+      : 'linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(246,249,255,0.72) 100%)';
+    // Translucent tinted glass without per-message backdrop-filter for butter-smooth long conversation scrolling
     const readingBg = dark
-      ? 'linear-gradient(160deg, rgba(14,19,33,0.62) 0%, rgba(11,15,27,0.52) 100%)'
-      : 'linear-gradient(160deg, rgba(255,255,255,0.66) 0%, rgba(248,250,255,0.54) 100%)';
+      ? 'linear-gradient(160deg, rgba(14,19,33,0.74) 0%, rgba(11,15,27,0.66) 100%)'
+      : 'linear-gradient(160deg, rgba(255,255,255,0.76) 0%, rgba(248,250,255,0.68) 100%)';
     const rim = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.82)';
     const innerTop = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.95)';
     const innerBot = dark ? 'rgba(129,140,248,0.18)' : 'rgba(99,102,241,0.13)';
@@ -277,7 +396,6 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
       }
       [data-testid="user-message-bubble"], .agy-user-bubble {
         background: ${bubbleBg} !important;
-        backdrop-filter: blur(${Math.max(12, blurPx - 4)}px) saturate(${satPct}%) !important;
         border: 1px solid ${rim} !important;
         box-shadow: ${softShadow}, inset 0 1px 0 ${innerTop}, inset 0 -1px 1px ${innerBot} !important;
       }
@@ -286,7 +404,6 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
       [data-testid="changed-files-card"] > div,
       [data-testid="changed-files-card-header"] {
         background: ${cardBg} !important;
-        backdrop-filter: blur(${Math.max(12, blurPx - 6)}px) saturate(${satPct}%) !important;
         border-color: ${rim} !important;
         box-shadow: ${softShadow}, inset 0 1px 0 ${innerTop} !important;
       }
@@ -294,7 +411,6 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
       [data-testid="planner-response-text"],
       [data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
         background: ${readingBg} !important;
-        backdrop-filter: blur(${Math.max(10, blurPx - 8)}px) saturate(145%) !important;
         border: 1px solid ${dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.68)'} !important;
         border-radius: 16px !important;
         padding: 12px 16px !important;
@@ -302,7 +418,7 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
       }
       ` : ''}
       [data-testid="planner-response-text"] pre {
-        background: ${dark ? 'rgba(9,13,24,0.78)' : 'rgba(248,250,255,0.82)'} !important;
+        background: ${dark ? 'rgba(9,13,24,0.82)' : 'rgba(248,250,255,0.86)'} !important;
         border: 1px solid ${dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.08)'} !important;
         border-radius: 12px !important;
       }
@@ -310,7 +426,7 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
   }
 
   if (material === 'frosted') {
-    const fBg = dark ? 'rgba(18, 24, 39, 0.84)' : 'rgba(255, 255, 255, 0.84)';
+    const fBg = dark ? 'rgba(18, 24, 39, 0.86)' : 'rgba(255, 255, 255, 0.86)';
     const fSide = dark ? 'rgba(14, 19, 32, 0.88)' : 'rgba(248, 250, 252, 0.88)';
     const fBorder = dark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.11)';
     const fBlur = Math.max(8, blurPx);
@@ -335,22 +451,25 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
         background: ${dark ? 'rgba(30, 38, 56, 0.84)' : 'rgba(255, 255, 255, 0.86)'} !important;
         border: 1px solid ${fBorder} !important;
         box-shadow: none !important;
-        backdrop-filter: blur(8px) !important;
       }
       [data-testid="agent-input-box"] { background: transparent !important; backdrop-filter: none !important; }
       .surface-composer { background: transparent !important; padding: 0 !important; border-radius: 16px !important; }
-      .surface-composer-card, [data-testid="user-message-bubble"], .agy-user-bubble,
-      .artifact-card, [data-testid="step-plan"], [data-testid="changed-files-card"] > div, [data-testid="changed-files-card-header"] {
+      .surface-composer-card {
         background: ${fBg} !important;
         backdrop-filter: blur(${fBlur}px) saturate(118%) !important;
         border: 1px solid ${fBorder} !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, ${dark ? '0.26' : '0.06'}) !important;
       }
+      [data-testid="user-message-bubble"], .agy-user-bubble,
+      .artifact-card, [data-testid="step-plan"], [data-testid="changed-files-card"] > div, [data-testid="changed-files-card-header"] {
+        background: ${fBg} !important;
+        border: 1px solid ${fBorder} !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, ${dark ? '0.24' : '0.05'}) !important;
+      }
       ${readingOn && hasWp ? `
       [data-testid="planner-response-text"],
       [data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
-        background: ${dark ? 'rgba(16, 22, 36, 0.82)' : 'rgba(255, 255, 255, 0.84)'} !important;
-        backdrop-filter: blur(${fBlur}px) !important;
+        background: ${dark ? 'rgba(16, 22, 36, 0.84)' : 'rgba(255, 255, 255, 0.86)'} !important;
         border: 1px solid ${fBorder} !important;
         border-radius: 14px !important;
         padding: 12px 15px !important;
@@ -361,10 +480,12 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
   }
 
   // solid
-  const sSide = dark ? '#0f1422' : '#f8fafc';
-  const sCard = dark ? '#161e31' : '#ffffff';
-  const sBubble = dark ? '#1e2942' : '#f1f5f9';
-  const sBorder = dark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.12)';
+  const sSide = isNeutralMinimal ? (dark ? '#111215' : '#f3f0ea') : (dark ? '#0f1422' : '#f8fafc');
+  const sCard = isNeutralMinimal ? (dark ? '#16181d' : '#ffffff') : (dark ? '#161e31' : '#ffffff');
+  const sBubble = isNeutralMinimal ? (dark ? '#1d2027' : '#efece6') : (dark ? '#1e2942' : '#f1f5f9');
+  const sBorder = isNeutralMinimal
+    ? (dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(28, 25, 23, 0.1)')
+    : (dark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.12)');
   return `
     .shrink-0.flex.bg-sidebar {
       position: relative !important;
@@ -417,8 +538,33 @@ function buildMaterialCss(dark, material, blurPx, satPct, readingOn, hasWp) {
   `;
 }
 
-function buildContainmentAndMenuCss(dark) {
+function buildScrollbarAndContainmentCss(dark, preset) {
+  const thumb = dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(15, 23, 42, 0.18)';
+  const thumbHover = dark ? 'rgba(255, 255, 255, 0.34)' : 'rgba(15, 23, 42, 0.34)';
+  const linkColor = preset === 'obsidian-minimal'
+    ? '#a1a1aa'
+    : preset === 'porcelain-minimal'
+      ? '#57534e'
+      : (dark ? '#67e8f9' : '#0369a1');
+  const menuBg = preset === 'obsidian-minimal'
+    ? 'rgba(22, 24, 29, 0.96)'
+    : preset === 'porcelain-minimal'
+      ? 'rgba(255, 255, 255, 0.98)'
+      : (dark ? 'rgba(18, 24, 38, 0.94)' : 'rgba(255, 255, 255, 0.96)');
+
   return `
+    /* Sleek thin rounded scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: ${thumb};
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: ${thumbHover}; }
+    ::-webkit-scrollbar-corner { background: transparent; }
+
+    /* Wide Markdown table & code block containment */
     [data-testid="planner-response-text"],
     [data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
       max-width: 100% !important;
@@ -458,11 +604,11 @@ function buildContainmentAndMenuCss(dark) {
     [data-testid="planner-response-text"] pre { overflow-x: auto !important; }
     [data-testid="tool-group-collapsible"],
     [data-testid="worked-for-collapsible"] {
-      color: ${dark ? '#67e8f9' : '#0369a1'} !important;
+      color: ${linkColor} !important;
       font-weight: 500 !important;
     }
     [data-testid="title-menu-bar"] .border-menu-border {
-      background: ${dark ? 'rgba(18, 24, 38, 0.94)' : 'rgba(255, 255, 255, 0.96)'} !important;
+      background: ${menuBg} !important;
       backdrop-filter: blur(18px) saturate(160%) !important;
       border-color: ${dark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)'} !important;
       box-shadow: ${dark ? '0 14px 36px rgba(0, 0, 0, 0.5)' : '0 10px 28px rgba(15, 23, 42, 0.14)'} !important;
@@ -483,7 +629,7 @@ function buildFontCss(uiFont, monoFont) {
       font-family: ${uiStack} !important;
     }
     body, button, input, textarea, select, [contenteditable="true"],
-    [data-testid="conversation-view"], [data-testid="planner-response-text"],
+    [data-testid="conversation-view"], [data-testid="planner-response-text"] > :not(.katex):not(.katex-display),
     [data-testid="user-message-bubble"], [data-testid="sidebar-split"],
     [data-testid="title-menu-bar"], [role="menu"], [role="dialog"] {
       font-family: ${uiStack} !important;
@@ -494,19 +640,19 @@ function buildFontCss(uiFont, monoFont) {
       --default-mono-font-family: ${monoStack} !important;
       --sdk-font-family-mono: ${monoStack} !important;
     }
-    code, pre, pre code, kbd, samp, .font-mono,
-    [data-testid="planner-response-text"] code,
+    code:not(.katex *), pre, pre code, kbd, samp, .font-mono,
+    [data-testid="planner-response-text"] code:not(.katex *),
     [data-testid="planner-response-text"] pre {
       font-family: ${monoStack} !important;
     }` : ''}
-    .katex, .katex * { font-family: KaTeX_Main, "Times New Roman", serif; }
+    /* Preserve KaTeX math glyph hierarchy (KaTeX_Math, KaTeX_Size1..4) and icon fonts */
+    .katex { font-family: KaTeX_Main, "Times New Roman", serif; }
     .codicon { font-family: codicon !important; }
     .material-symbols-outlined { font-family: "Material Symbols Outlined" !important; }
   `;
 }
 
-export function buildThemeBundle(config, { customCss = '', wallpaperDataUri = '', resolvedDark = null } = {}) {
-  const dark = typeof resolvedDark === 'boolean' ? resolvedDark : config.themeMode === 'dark';
+function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '' }) {
   const hasWp = Boolean(wallpaperDataUri);
   const strength = config.glassStrength;
   const blurPx = config.material === 'liquid'
@@ -516,16 +662,15 @@ export function buildThemeBundle(config, { customCss = '', wallpaperDataUri = ''
       : 0;
   const satPct = config.material === 'liquid' ? Math.round(150 + strength * 55) : 120;
 
-  const cssParts = [
-    buildPaletteCss(dark, hasWp),
+  const css = [
+    buildPaletteCss(dark, hasWp, config.preset),
     buildImmersionCss(dark, config.material, blurPx, satPct, hasWp),
-    buildMaterialCss(dark, config.material, blurPx, satPct, config.readingSurface, hasWp),
-    buildContainmentAndMenuCss(dark),
+    buildMaterialCss(dark, config.material, blurPx, satPct, config.readingSurface, hasWp, config.preset),
+    buildScrollbarAndContainmentCss(dark, config.preset),
     buildFontCss(config.uiFont, config.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
-  ].filter(Boolean);
+  ].filter(Boolean).join('\n');
 
-  const css = cssParts.join('\n');
   const wallpaper = hasWp
     ? {
         dataUri: wallpaperDataUri,
@@ -539,18 +684,51 @@ export function buildThemeBundle(config, { customCss = '', wallpaperDataUri = ''
       }
     : null;
 
-  const titleBar = {
-    color: '#00000000',
-    symbolColor: dark ? '#e2e8f0' : '#1e293b',
-  };
+  const symbolColor = config.preset === 'porcelain-minimal'
+    ? '#292524'
+    : config.preset === 'obsidian-minimal'
+      ? '#e4e4e7'
+      : (dark ? '#e2e8f0' : '#1e293b');
 
-  const payload = {
-    themeMode: config.themeMode,
+  return {
     dark,
     css,
     wallpaper,
-    titleBar,
+    titleBar: { color: '#00000000', symbolColor },
   };
+}
+
+export function buildThemeBundle(config, {
+  customCss = '',
+  wallpaperDataUri = '',
+  wallpaperLightUri = '',
+  wallpaperDarkUri = '',
+  resolvedDark = null,
+} = {}) {
+  let payload;
+
+  if (config.themeMode === 'system') {
+    const lightUri = wallpaperLightUri || wallpaperDataUri;
+    const darkUri = wallpaperDarkUri || wallpaperDataUri;
+    payload = {
+      themeMode: 'system',
+      variants: {
+        light: buildSingleVariant(config, { dark: false, customCss, wallpaperDataUri: lightUri }),
+        dark: buildSingleVariant(config, { dark: true, customCss, wallpaperDataUri: darkUri }),
+      },
+    };
+  } else {
+    const dark = typeof resolvedDark === 'boolean' ? resolvedDark : config.themeMode === 'dark';
+    const single = buildSingleVariant(config, {
+      dark,
+      customCss,
+      wallpaperDataUri: wallpaperDataUri || (dark ? wallpaperDarkUri : wallpaperLightUri),
+    });
+    payload = {
+      themeMode: config.themeMode,
+      ...single,
+    };
+  }
 
   const hash = createHash('sha256')
     .update(JSON.stringify(payload))
@@ -567,96 +745,175 @@ export function buildApplyExpression(bundle) {
     const STYLE_ID = 'agy-pure-theme-style';
     const WP_ID = 'agy-pure-theme-wallpaper';
     const root = document.documentElement;
-    const body = document.body;
-    if (!root || !body) return { applied: false, reason: 'no-dom' };
+    if (!root) return { applied: false, reason: 'no-root' };
 
-    const activeDark = B.themeMode === 'system'
-      ? Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches)
-      : Boolean(B.dark);
+    const mq = B.themeMode === 'system' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
 
-    const prevHash = root.dataset.agyPureThemeHash || '';
-    const existingStyle = document.getElementById(STYLE_ID);
-    const existingWp = document.getElementById(WP_ID);
-    if (prevHash === B.hash && existingStyle && (!B.wallpaper || existingWp)) {
-      return { applied: false, reason: 'unchanged', hash: B.hash };
-    }
+    const pickVariant = () => {
+      if (B.variants) {
+        return mq?.matches ? B.variants.dark : B.variants.light;
+      }
+      return B;
+    };
 
-    if (!window.__agyPureThemeSaved) {
-      window.__agyPureThemeSaved = {
-        htmlClasses: {
-          dark: root.classList.contains('dark'),
-          darkTheme: root.classList.contains('dark-theme'),
-          themeDark: root.classList.contains('theme-dark'),
-          themeLight: root.classList.contains('theme-light'),
-        },
-        bodyClasses: {
+    const applyVariant = (V, force = false) => {
+      const body = document.body;
+      const activeDark = Boolean(V.dark);
+      const prevHash = root.dataset.agyPureThemeHash || '';
+      const prevMode = root.getAttribute('data-agy-pure-theme') || '';
+      const existingStyle = document.getElementById(STYLE_ID);
+      const existingWp = document.getElementById(WP_ID);
+
+      if (!force && prevHash === B.hash && prevMode === (activeDark ? 'dark' : 'light') && existingStyle && (!V.wallpaper || !body || existingWp)) {
+        return { applied: false, reason: 'unchanged', hash: B.hash };
+      }
+
+      if (!window.__agyPureThemeSaved) {
+        const cs = typeof getComputedStyle === 'function' ? getComputedStyle(root) : null;
+        window.__agyPureThemeSaved = {
+          htmlClasses: {
+            dark: root.classList.contains('dark'),
+            darkTheme: root.classList.contains('dark-theme'),
+            themeDark: root.classList.contains('theme-dark'),
+            themeLight: root.classList.contains('theme-light'),
+          },
+          bodyClasses: body ? {
+            dark: body.classList.contains('dark'),
+            darkTheme: body.classList.contains('dark-theme'),
+            themeDark: body.classList.contains('theme-dark'),
+            themeLight: body.classList.contains('theme-light'),
+          } : null,
+          titleBar: {
+            sidebarBg: cs?.getPropertyValue('--sidebar')?.trim() || '',
+            fgColor: cs?.getPropertyValue('--secondary-foreground')?.trim() || '',
+          },
+        };
+      } else if (body && !window.__agyPureThemeSaved.bodyClasses) {
+        window.__agyPureThemeSaved.bodyClasses = {
           dark: body.classList.contains('dark'),
           darkTheme: body.classList.contains('dark-theme'),
           themeDark: body.classList.contains('theme-dark'),
           themeLight: body.classList.contains('theme-light'),
-        },
-      };
-    }
-
-    for (const el of [root, body]) {
-      el.classList.toggle('dark', activeDark);
-      el.classList.toggle('dark-theme', activeDark);
-      el.classList.toggle('theme-dark', activeDark);
-      el.classList.toggle('theme-light', !activeDark);
-    }
-    root.setAttribute('data-agy-pure-theme', activeDark ? 'dark' : 'light');
-
-    if (B.wallpaper) {
-      let wp = existingWp;
-      if (!wp) {
-        wp = document.createElement('div');
-        wp.id = WP_ID;
-        body.prepend(wp);
+        };
       }
-      wp.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
-      wp.innerHTML = '';
-      const base = document.createElement('div');
-      base.style.cssText = 'position:absolute;inset:0;background:' + B.wallpaper.baseColor + ';';
-      const img = document.createElement('div');
-      img.style.cssText = [
-        'position:absolute',
-        'inset:-' + Math.max(0, B.wallpaper.blur * 2) + 'px',
-        'background-image:url("' + B.wallpaper.dataUri + '")',
-        'background-size:cover',
-        'background-position:center center',
-        'background-repeat:no-repeat',
-        'opacity:' + B.wallpaper.opacity,
-        'filter:blur(' + B.wallpaper.blur + 'px)',
-      ].join(';');
-      const scrim = document.createElement('div');
-      scrim.style.cssText = 'position:absolute;inset:0;background:' + B.wallpaper.veil + ';';
-      wp.append(base, img, scrim);
-    } else if (existingWp) {
-      existingWp.remove();
+
+      root.classList.toggle('dark', activeDark);
+      root.classList.toggle('dark-theme', activeDark);
+      root.classList.toggle('theme-dark', activeDark);
+      root.classList.toggle('theme-light', !activeDark);
+      root.setAttribute('data-agy-pure-theme', activeDark ? 'dark' : 'light');
+
+      const styleEl = existingStyle || document.createElement('style');
+      styleEl.id = STYLE_ID;
+      styleEl.textContent = V.css;
+      if (!styleEl.isConnected) {
+        (document.head || root).appendChild(styleEl);
+      }
+
+      const mountBodyNodes = b => {
+        if (!b) return;
+        b.classList.toggle('dark', activeDark);
+        b.classList.toggle('dark-theme', activeDark);
+        b.classList.toggle('theme-dark', activeDark);
+        b.classList.toggle('theme-light', !activeDark);
+
+        if (V.wallpaper) {
+          let wp = document.getElementById(WP_ID);
+          if (!wp) {
+            wp = document.createElement('div');
+            wp.id = WP_ID;
+            b.prepend(wp);
+          }
+          wp.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
+          const base = document.createElement('div');
+          base.style.cssText = 'position:absolute;inset:0;background:' + V.wallpaper.baseColor + ';';
+          const img = document.createElement('div');
+          img.style.cssText = [
+            'position:absolute',
+            'inset:-' + Math.max(0, V.wallpaper.blur * 2) + 'px',
+            'background-image:url("' + V.wallpaper.dataUri + '")',
+            'background-size:cover',
+            'background-position:center center',
+            'background-repeat:no-repeat',
+            'opacity:' + V.wallpaper.opacity,
+            'filter:blur(' + V.wallpaper.blur + 'px)',
+          ].join(';');
+          const scrim = document.createElement('div');
+          scrim.style.cssText = 'position:absolute;inset:0;background:' + V.wallpaper.veil + ';';
+          wp.replaceChildren(base, img, scrim);
+        } else {
+          document.getElementById(WP_ID)?.remove();
+        }
+
+        const tbo = window.electronNative?.setTitleBarOverlay;
+        if (typeof tbo === 'function' && window.electronNative?.customWindowControls !== true) {
+          try {
+            const bar = document.querySelector('[data-testid="title-menu-bar"]');
+            const height = Math.max(24, Math.min(48, Math.round(bar?.getBoundingClientRect()?.height || 29)));
+            tbo({ color: V.titleBar.color, symbolColor: V.titleBar.symbolColor, height });
+          } catch {}
+        }
+      };
+
+      if (body) {
+        mountBodyNodes(body);
+      } else {
+        window.__agyPureThemeBodyObserver?.disconnect?.();
+        const tryComplete = () => {
+          if (!document.body) return false;
+          window.__agyPureThemeBodyObserver?.disconnect?.();
+          window.__agyPureThemeBodyObserver = null;
+          if (!window.__agyPureThemeSaved?.bodyClasses) {
+            window.__agyPureThemeSaved = window.__agyPureThemeSaved || {};
+            window.__agyPureThemeSaved.bodyClasses = {
+              dark: document.body.classList.contains('dark'),
+              darkTheme: document.body.classList.contains('dark-theme'),
+              themeDark: document.body.classList.contains('theme-dark'),
+              themeLight: document.body.classList.contains('theme-light'),
+            };
+          }
+          mountBodyNodes(document.body);
+          return true;
+        };
+        if (typeof MutationObserver === 'function') {
+          const obs = new MutationObserver(() => { tryComplete(); });
+          window.__agyPureThemeBodyObserver = obs;
+          obs.observe(root, { childList: true });
+        }
+        document.addEventListener('DOMContentLoaded', () => { tryComplete(); }, { once: true });
+      }
+
+      root.dataset.agyPureThemeHash = B.hash;
+      return { applied: true, hash: B.hash, dark: activeDark, deferredBody: !body };
+    };
+
+    // Clean up prior system color-scheme listener before registering current one
+    if (window.__agyPureThemeMedia?.mq && window.__agyPureThemeMedia?.onChange) {
+      window.__agyPureThemeMedia.mq.removeEventListener?.('change', window.__agyPureThemeMedia.onChange);
+      window.__agyPureThemeMedia = null;
     }
 
-    const styleEl = existingStyle || document.createElement('style');
-    styleEl.id = STYLE_ID;
-    styleEl.textContent = B.css;
-    if (!styleEl.isConnected) document.head.appendChild(styleEl);
-
-    const tbo = window.electronNative?.setTitleBarOverlay;
-    if (typeof tbo === 'function' && window.electronNative?.customWindowControls !== true) {
-      try {
-        const bar = document.querySelector('[data-testid="title-menu-bar"]');
-        const height = Math.max(24, Math.min(48, Math.round(bar?.getBoundingClientRect()?.height || 29)));
-        tbo({ color: B.titleBar.color, symbolColor: B.titleBar.symbolColor, height });
-      } catch {}
+    if (mq) {
+      const onChange = () => { applyVariant(pickVariant(), true); };
+      mq.addEventListener?.('change', onChange);
+      window.__agyPureThemeMedia = { mq, onChange };
     }
 
-    root.dataset.agyPureThemeHash = B.hash;
-    return { applied: true, hash: B.hash, dark: activeDark };
+    return applyVariant(pickVariant(), false);
   })()`;
 }
 
 export const REMOVE_EXPRESSION = `(() => {
   const root = document.documentElement;
   const body = document.body;
+  window.__agyPureThemeBodyObserver?.disconnect?.();
+  window.__agyPureThemeBodyObserver = null;
+  if (window.__agyPureThemeMedia?.mq && window.__agyPureThemeMedia?.onChange) {
+    window.__agyPureThemeMedia.mq.removeEventListener?.('change', window.__agyPureThemeMedia.onChange);
+    window.__agyPureThemeMedia = null;
+  }
   document.getElementById('agy-pure-theme-style')?.remove();
   document.getElementById('agy-pure-theme-wallpaper')?.remove();
   if (root) {
@@ -664,29 +921,34 @@ export const REMOVE_EXPRESSION = `(() => {
     root.removeAttribute('data-agy-pure-theme');
   }
   const saved = window.__agyPureThemeSaved;
-  if (saved && root && body) {
+  if (saved && root) {
     root.classList.toggle('dark', Boolean(saved.htmlClasses?.dark));
     root.classList.toggle('dark-theme', Boolean(saved.htmlClasses?.darkTheme));
     root.classList.toggle('theme-dark', Boolean(saved.htmlClasses?.themeDark));
     root.classList.toggle('theme-light', Boolean(saved.htmlClasses?.themeLight));
-    body.classList.toggle('dark', Boolean(saved.bodyClasses?.dark));
-    body.classList.toggle('dark-theme', Boolean(saved.bodyClasses?.darkTheme));
-    body.classList.toggle('theme-dark', Boolean(saved.bodyClasses?.themeDark));
-    body.classList.toggle('theme-light', Boolean(saved.bodyClasses?.themeLight));
-    delete window.__agyPureThemeSaved;
+    if (body && saved.bodyClasses) {
+      body.classList.toggle('dark', Boolean(saved.bodyClasses.dark));
+      body.classList.toggle('dark-theme', Boolean(saved.bodyClasses.darkTheme));
+      body.classList.toggle('theme-dark', Boolean(saved.bodyClasses.themeDark));
+      body.classList.toggle('theme-light', Boolean(saved.bodyClasses.themeLight));
+    }
   }
   const tbo = window.electronNative?.setTitleBarOverlay;
   if (typeof tbo === 'function' && window.electronNative?.customWindowControls !== true) {
     try {
       const hostDark = Boolean(saved?.bodyClasses?.dark || saved?.htmlClasses?.dark || window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
+      const isHex = s => /^#[0-9a-f]{6}$/i.test(String(s || ''));
+      const savedBg = saved?.titleBar?.sidebarBg;
+      const savedFg = saved?.titleBar?.fgColor;
       const bar = document.querySelector('[data-testid="title-menu-bar"]');
       const height = Math.max(24, Math.min(48, Math.round(bar?.getBoundingClientRect()?.height || 29)));
       tbo({
-        color: hostDark ? '#131313' : '#FAFAFA',
-        symbolColor: hostDark ? '#FAFAFA' : '#3F3F46',
+        color: isHex(savedBg) ? savedBg : (hostDark ? '#131313' : '#FAFAFA'),
+        symbolColor: isHex(savedFg) ? savedFg : (hostDark ? '#FAFAFA' : '#3F3F46'),
         height,
       });
     } catch {}
   }
+  if (saved) delete window.__agyPureThemeSaved;
   return { removed: true };
 })()`;

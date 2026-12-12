@@ -1,69 +1,68 @@
 # AGY Pure Theme
 
-面向 **Google Antigravity 2.0+ 桌面端** 的极简纯外观美化插件（**默认主题：`liquid-light` 琉璃浅色玻璃**）：
+面向 **Google Antigravity 2.0+ 桌面端** 的极简纯外观美化插件（**默认预设：`liquid-light` 琉璃浅色玻璃**）：
 
-* **纯粹只做外观**：深/浅液态玻璃、极简黑曜/瓷白主题、标题栏色同步、可选本地静态壁纸、可选本机字体与 `custom.css` 热重载；
-* **硬性剔除一切无关功能**：**无**中文汉化、**无**配额 RPC 查询、**无** SQLite 监控、**无**外部子代理/MCP/Hooks、**无**代理桥接、**无**外网请求（零外链字体/遥测/更新）。
-
----
-
-## 目录说明
-
-* 插件安装目录（部署后）：`~/.gemini/config/plugins/agy-pure-theme/`
-* 个人主题配置目录：`~/.gemini/config/agy-pure-theme/`
-  * `config.json`：主题预设、材质、壁纸与字体配置（修改后即时热生效）
-  * `custom.css`：个人附加样式覆盖（最大 64 KiB，外链 `@import` / `http(s) url()` 自动剥离）
-  * `wallpapers/`：放置本地 `.png` / `.jpg` / `.webp` 静态壁纸
-  * `shortcut-backup.json`：Windows 原快捷方式参数备份（卸载时无损还原）
+* **纯粹只做外观**：`liquid-light` / `liquid-dark` / `obsidian-minimal` / `porcelain-minimal` 四套预设、支持 `themeMode: "system"` 实时跟随系统深浅色、Windows 标题栏色彩同步、可选本地静态壁纸与本机字体 / `custom.css` 热重载。
+* **硬性剔除一切多余功能**：**无**中文汉化、**无**配额 RPC 查询、**无** SQLite 监控、**无**外部子代理/MCP/Hooks、**无**代理桥接、**无**外网请求与本地 HTTP Server。
 
 ---
 
-## 配置示例（`~/.gemini/config/agy-pure-theme/config.json`）
+## 一键切换主题与配置（`npm run theme`）
 
-```json
-{
-  "preset": "liquid-light",
-  "themeMode": "light",
-  "material": "liquid",
-  "glassStrength": 0.84,
-  "readingSurface": true,
-  "wallpaper": "builtin",
-  "wallpaperPath": "",
-  "wallpaperOpacity": 0.96,
-  "wallpaperBlur": 0,
-  "wallpaperScrim": 0.2,
-  "uiFont": "",
-  "monoFont": ""
-}
-```
-
-### 可选参数说明
-* **`preset`**：`"liquid-light"`（默认琉璃浅色）、`"liquid-dark"`（深海液态）、`"obsidian-minimal"`（黑曜极简）、`"porcelain-minimal"`（瓷白极简）
-* **`material`**：`"liquid"`（液态玻璃）、`"frosted"`（轻柔磨砂）、`"solid"`（纯净实体，无 `backdrop-filter`）
-* **`wallpaper`**：`"builtin"`（内置矢量渐变）、`"custom"`（读取 `wallpapers/` 下的 `wallpaperPath` 文件，例如 `"bg.jpg"`）、`"none"`（纯色背景）
-* **`uiFont` / `monoFont`**：填本机已安装字体名称（如 `"Microsoft YaHei"` / `"JetBrains Mono"`），自动保护图标字体不被破坏
-
----
-
-## 常用维护命令
+个人配置采用**最小覆盖模型**（`~/.gemini/config/agy-pure-theme/config.json` 默认仅包含 `{"preset": "liquid-light"}`），推荐用内置 CLI 调整，无需手改 JSON：
 
 ```powershell
-# 查看部署状态、Sidecar 启用状态与快捷方式参数
+# 查看当前配置与生效参数
+npm run theme -- --show
+
+# 切换预设（自动清理旧视觉覆写项）
+npm run theme -- --preset liquid-dark
+npm run theme -- --preset obsidian-minimal
+npm run theme -- --preset porcelain-minimal
+npm run theme -- --preset liquid-light
+
+# 开启系统深浅色自动跟随
+npm run theme -- --mode system
+
+# 切换材质（liquid | frosted | solid）或设置本地壁纸/字体
+npm run theme -- --material frosted
+npm run theme -- --wallpaper D:\Pictures\my-bg.png
+npm run theme -- --ui-font "Microsoft YaHei" --mono-font "JetBrains Mono"
+
+# 恢复当前预设的默认参数
+npm run theme -- --reset
+```
+
+如需进一步自定义样式，可编辑 `~/.gemini/config/agy-pure-theme/custom.css`（上限 64 KiB，外链 `@import` 与 `http(s)`/`//` `url()` 会自动剥离），保存即热重载。
+
+---
+
+## 安装、诊断与卸载命令
+
+```powershell
+# 部署插件、启用 Sidecar 并备份/补全快捷方式调试参数
+npm run install-plugin
+
+# 查看部署状态、Sidecar 进程与快捷方式备份状态
 npm run status
 
-# 运行环境诊断与实时内存测量
+# 运行诊断（检查 CDP 端口、样式体积与真实 Sidecar 进程内存）
 npm run doctor
 
-# 运行单元测试与安全门禁测试
-npm test
+# 立即清理当前窗口注入的样式（零参兜底）
+npm run clean
 
-# 一键无损卸载并还原原版快捷方式（保留个人 config/壁纸；加 -- --purge 可一并清除）
+# 完整卸载并无损还原快捷方式（加 -- --purge 可同时删除个人配置目录）
 npm run uninstall-plugin
+
+# 运行全部单元测试与安全门禁测试
+npm test
 ```
 
 ---
 
-## 参考与合规说明
+## 协议与致谢
 
-* 本项目采用 [MIT License](./LICENSE) 独立编写，仅在设计阶段参考了 `Groueey/obsidian-prism-pure` 的回环 CDP 隔离思路与 `hongyanmo/agy-beautify` 的 Antigravity CSS 变量命名体系。
+* 本项目代码基于 [MIT License](./LICENSE) 独立编写。
+* Antigravity CSS 变量命名与液态玻璃美学参考自 `hongyanmo/agy-beautify`（MIT），详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 * 产品需求文档：[PRD.md](./PRD.md)

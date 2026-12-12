@@ -1,6 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  clearInjectedDomViaCdp,
   getInstallStatus,
   installPlugin,
   restoreShortcutsFromBackup,
@@ -23,6 +24,11 @@ async function main() {
     console.log(JSON.stringify(res, null, 2));
     return;
   }
+  if (args.has('--clean')) {
+    const res = await clearInjectedDomViaCdp();
+    console.log(JSON.stringify({ ok: true, ...res }, null, 2));
+    return;
+  }
   if (args.has('--restore-shortcuts')) {
     const res = restoreShortcutsFromBackup(paths);
     console.log(JSON.stringify(res, null, 2));
@@ -38,9 +44,10 @@ async function main() {
     'AGY Pure Theme Installer',
     'Usage:',
     '  node tools/install.mjs --install            Deploy plugin, enable Sidecar, backup & patch shortcuts',
-    '  node tools/install.mjs --uninstall [--purge] Restore shortcuts, clean DOM/config, remove plugin',
+    '  node tools/install.mjs --uninstall [--purge] Disable, stop daemon, clean DOM, restore shortcuts, remove plugin',
+    '  node tools/install.mjs --clean              Remove injected DOM via CDP without uninstalling',
     '  node tools/install.mjs --restore-shortcuts  Restore original shortcut arguments only',
-    '  node tools/install.mjs --status             Print current install & shortcut status',
+    '  node tools/install.mjs --status             Print current install, daemon & shortcut status',
   ].join('\n'));
 }
 

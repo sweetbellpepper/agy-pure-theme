@@ -9,8 +9,10 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "theme": "node tools/theme.mjs",
     "install-plugin": "node tools/install.mjs --install",
     "uninstall-plugin": "node tools/install.mjs --uninstall",
+    "clean": "node tools/cleanup.mjs",
     "restore-shortcuts": "node tools/install.mjs --restore-shortcuts",
     "status": "node tools/install.mjs --status",
     "doctor": "node tools/doctor.mjs"
