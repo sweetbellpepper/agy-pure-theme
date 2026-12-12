@@ -1,28 +1,30 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
-import { basename, extname, resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  CANVAS_PATTERN_ORDER,
   CURATED_MONO_FONTS,
   CURATED_UI_FONTS,
+  DECOR_PACK_ORDER,
   DEFAULT_RAW_CONFIG,
+  getDecorCatalog,
+  getPatternCatalog,
   getPresetCatalog,
-  listWallpapers,
   loadRawConfig,
-  MAX_WALLPAPER_BYTES,
   normalizeThemeConfig,
   patchRawConfig,
   PRESET_ORDER,
-  resolveConfinedWallpaperPath,
+  QUICK_ACCENTS,
+  resolveDecorPackId,
   resolvePaths,
+  resolvePatternId,
   resolvePresetId,
-  resolveSurfaceId,
   sanitizeFontFamily,
+  sanitizeHexColor,
   saveRawConfig,
-  SURFACE_ORDER,
 } from '../src/config.mjs';
 
 const VALID_MODES = new Set(['light', 'dark', 'system']);
-const VALID_WP_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 export function parseThemeCliArgs(argv = process.argv.slice(2)) {
   const opts = {};
@@ -31,17 +33,24 @@ export function parseThemeCliArgs(argv = process.argv.slice(2)) {
     if (arg === '--show') opts.show = true;
     else if (arg === '--list') opts.list = true;
     else if (arg === '--reset') opts.reset = true;
+    else if (arg === '--clear-colors') opts.clearColors = true;
     else if (arg === '--pause') opts.paused = true;
     else if (arg === '--resume') opts.paused = false;
+    else if (arg === '--sidebar-accents') opts.sidebarAccents = true;
+    else if (arg === '--no-sidebar-accents') opts.sidebarAccents = false;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--preset' && argv[i + 1] !== undefined) opts.preset = argv[++i];
     else if (arg === '--mode' && argv[i + 1] !== undefined) opts.themeMode = argv[++i];
+    else if (arg === '--pattern' && argv[i + 1] !== undefined) opts.canvasPattern = argv[++i];
+    else if (arg === '--decor' && argv[i + 1] !== undefined) opts.decorPack = argv[++i];
+    else if (arg === '--canvas' && argv[i + 1] !== undefined) opts.canvas = argv[++i];
+    else if (arg === '--sidebar' && argv[i + 1] !== undefined) opts.sidebar = argv[++i];
     else if (arg === '--surface' && argv[i + 1] !== undefined) opts.surface = argv[++i];
-    else if (arg === '--material' && argv[i + 1] !== undefined) opts.material = argv[++i];
-    else if (arg === '--wallpaper' && argv[i + 1] !== undefined) opts.wallpaper = argv[++i];
+    else if (arg === '--accent' && argv[i + 1] !== undefined) opts.accent = argv[++i];
+    else if (arg === '--foreground' && argv[i + 1] !== undefined) opts.foreground = argv[++i];
+    else if (arg === '--code-color' && argv[i + 1] !== undefined) opts.codeColor = argv[++i];
     else if (arg === '--ui-font' && argv[i + 1] !== undefined) opts.uiFont = argv[++i];
     else if (arg === '--mono-font' && argv[i + 1] !== undefined) opts.monoFont = argv[++i];
-    else if (arg === '--blur' && argv[i + 1] !== undefined) opts.glassBlur = argv[++i];
     else if (arg === '--radius' && argv[i + 1] !== undefined) opts.cornerRadius = argv[++i];
     else if (arg.startsWith('--')) {
       throw new Error(`Unknown or incomplete option: ${arg}`);
@@ -58,48 +67,16 @@ function parseBoundedNumber(raw, min, max, flagName) {
   return num;
 }
 
-function resolveWallpaperOption(rawVal, paths) {
-  const val = String(rawVal || '').trim();
-  if (val === 'none') return { wallpaper: 'none' };
-  if (val === 'ambient' || val === 'builtin') return { wallpaper: 'ambient' };
-
-  const ext = extname(val).toLowerCase();
-  if (!VALID_WP_EXTS.has(ext)) {
-    throw new Error(
-      `Unsupported --wallpaper "${val}". Use none, ambient, or a .png/.jpg/.jpeg/.webp filename/path`,
-    );
+function parseHexOption(raw, flagName) {
+  const clean = sanitizeHexColor(raw);
+  if (!clean) {
+    throw new Error(`Invalid ${flagName} "${raw}". Expected #RRGGBB hex color`);
   }
-
-  mkdirSync(paths.wallpapersDir, { recursive: true });
-  const existingInside = resolveConfinedWallpaperPath(paths.wallpapersDir, val);
-  if (existingInside) {
-    return { wallpaper: 'custom', wallpaperPath: basename(existingInside) };
-  }
-
-  const absSource = resolve(val);
-  if (!existsSync(absSource)) {
-    throw new Error(`Wallpaper file not found: ${absSource}`);
-  }
-  const stat = lstatSync(absSource);
-  if (!stat.isFile() || stat.isSymbolicLink()) {
-    throw new Error(`Wallpaper must be a regular non-symlink file: ${absSource}`);
-  }
-  if (stat.size <= 0 || stat.size > MAX_WALLPAPER_BYTES) {
-    throw new Error(`Wallpaper size exceeds limit (${MAX_WALLPAPER_BYTES} bytes): ${absSource}`);
-  }
-
-  const cleanName = basename(absSource)
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/^[.-]+/, '') || `wallpaper${ext}`;
-  const dest = resolve(paths.wallpapersDir, cleanName);
-  if (absSource.toLowerCase() !== dest.toLowerCase()) {
-    copyFileSync(absSource, dest);
-  }
-  return { wallpaper: 'custom', wallpaperPath: cleanName };
+  return clean;
 }
 
 export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
-  let baseRaw = opts.reset ? { ...DEFAULT_RAW_CONFIG } : loadRawConfig(paths);
+  const baseRaw = opts.reset ? { ...DEFAULT_RAW_CONFIG } : loadRawConfig(paths);
   const patch = {};
 
   if (opts.preset !== undefined) {
@@ -117,30 +94,43 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
     patch.themeMode = opts.themeMode;
   }
 
-  if (opts.surface !== undefined) {
-    const resolvedSurface = resolveSurfaceId(opts.surface);
-    if (!resolvedSurface) {
-      throw new Error(`Invalid --surface "${opts.surface}". Allowed: ${SURFACE_ORDER.join(', ')}`);
+  if (opts.canvasPattern !== undefined) {
+    const resolved = resolvePatternId(opts.canvasPattern);
+    if (!resolved) {
+      throw new Error(`Invalid --pattern "${opts.canvasPattern}". Allowed: ${CANVAS_PATTERN_ORDER.join(', ')}`);
     }
-    patch.surface = resolvedSurface;
-  } else if (opts.material !== undefined) {
-    const resolvedMaterial = resolveSurfaceId(opts.material);
-    if (!resolvedMaterial) {
-      throw new Error(`Invalid --material "${opts.material}". Allowed: ${SURFACE_ORDER.join(', ')}`);
-    }
-    patch.surface = resolvedMaterial;
+    patch.canvasPattern = resolved;
   }
 
-  if (opts.glassBlur !== undefined) {
-    patch.glassBlur = parseBoundedNumber(opts.glassBlur, 0, 28, '--blur');
+  if (opts.decorPack !== undefined) {
+    const resolved = resolveDecorPackId(opts.decorPack);
+    if (!resolved) {
+      throw new Error(`Invalid --decor "${opts.decorPack}". Allowed: ${DECOR_PACK_ORDER.join(', ')}`);
+    }
+    patch.decorPack = resolved;
+  }
+
+  if (typeof opts.sidebarAccents === 'boolean') {
+    patch.sidebarAccents = opts.sidebarAccents;
   }
 
   if (opts.cornerRadius !== undefined) {
-    patch.cornerRadius = parseBoundedNumber(opts.cornerRadius, 6, 20, '--radius');
+    patch.cornerRadius = parseBoundedNumber(opts.cornerRadius, 6, 18, '--radius');
   }
 
-  if (opts.wallpaper !== undefined) {
-    Object.assign(patch, resolveWallpaperOption(opts.wallpaper, paths));
+  if (opts.clearColors) {
+    patch.customColors = null;
+  } else {
+    const customColors = {};
+    if (opts.canvas !== undefined) customColors.canvas = parseHexOption(opts.canvas, '--canvas');
+    if (opts.sidebar !== undefined) customColors.sidebar = parseHexOption(opts.sidebar, '--sidebar');
+    if (opts.surface !== undefined) customColors.surface = parseHexOption(opts.surface, '--surface');
+    if (opts.accent !== undefined) customColors.accent = parseHexOption(opts.accent, '--accent');
+    if (opts.foreground !== undefined) customColors.foreground = parseHexOption(opts.foreground, '--foreground');
+    if (opts.codeColor !== undefined) customColors.codeColor = parseHexOption(opts.codeColor, '--code-color');
+    if (Object.keys(customColors).length > 0) {
+      patch.customColors = customColors;
+    }
   }
 
   if (opts.uiFont !== undefined) {
@@ -168,18 +158,19 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v2.1 CLI',
+      'AGY Pure Theme v3.0 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',
       `  npm run theme -- --preset <${PRESET_ORDER.join('|')}>`,
       '  npm run theme -- --mode <light|dark|system>',
-      `  npm run theme -- --surface <${SURFACE_ORDER.join('|')}>`,
-      '  npm run theme -- --blur <0-28> --radius <6-20>',
-      '  npm run theme -- --wallpaper <none|ambient|filename-or-path>',
-      '  npm run theme -- --ui-font <font-name|none> --mono-font <font-name|none>',
-      '  npm run theme -- --pause | --resume',
-      '  npm run theme -- --reset',
+      '  npm run theme -- --canvas <#RRGGBB> --sidebar <#RRGGBB> --accent <#RRGGBB> --surface <#RRGGBB> --code-color <#RRGGBB>',
+      '  npm run theme -- --clear-colors',
+      `  npm run theme -- --pattern <${CANVAS_PATTERN_ORDER.join('|')}>`,
+      `  npm run theme -- --decor <${DECOR_PACK_ORDER.join('|')}>`,
+      '  npm run theme -- --sidebar-accents | --no-sidebar-accents',
+      '  npm run theme -- --radius <6-18> --ui-font <name|none> --mono-font <name|none>',
+      '  npm run theme -- --pause | --resume | --reset',
     ].join('\n'),
   );
 }
@@ -198,10 +189,11 @@ function main() {
       JSON.stringify(
         {
           presets: getPresetCatalog(),
-          surfaces: SURFACE_ORDER,
+          patterns: getPatternCatalog(),
+          decorPacks: getDecorCatalog(),
+          quickAccents: QUICK_ACCENTS,
           uiFonts: CURATED_UI_FONTS,
           monoFonts: CURATED_MONO_FONTS,
-          wallpapers: listWallpapers(paths),
         },
         null,
         2,
@@ -219,7 +211,6 @@ function main() {
           configFile: paths.userConfigFile,
           overrides: raw,
           effective: normalizeThemeConfig(raw),
-          wallpapers: listWallpapers(paths),
         },
         null,
         2,

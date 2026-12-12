@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readJsonSafe, resolvePaths, THEME_PRESETS } from '../src/config.mjs';
+import { readJsonSafe, resolvePaths } from '../src/config.mjs';
 import {
   discoverDevToolsPort,
   fetchAttachablePages,
@@ -34,10 +34,9 @@ async function main() {
   const selfMem = process.memoryUsage();
   await probeDaemon.stop({ cleanupDom: false });
 
-  const cssBytes = bundle.variants
-    ? Buffer.byteLength(bundle.variants.light?.css || '', 'utf8')
-      + Buffer.byteLength(bundle.variants.dark?.css || '', 'utf8')
-    : Buffer.byteLength(bundle.css || '', 'utf8');
+  const cssBytes =
+    Buffer.byteLength(bundle.variants?.light?.css || '', 'utf8')
+    + Buffer.byteLength(bundle.variants?.dark?.css || '', 'utf8');
 
   const liveSidecarProcesses = Array.isArray(status.liveSidecarProcesses)
     ? status.liveSidecarProcesses
@@ -46,7 +45,7 @@ async function main() {
   console.log(
     JSON.stringify(
       {
-        version: pkg?.version || '2.1.0',
+        version: pkg?.version || '3.0.0',
         nodeVersion: process.version,
         status,
         cdp: {
@@ -58,16 +57,12 @@ async function main() {
           hash: bundle.hash,
           preset: config.preset,
           themeMode: bundle.themeMode,
-          surface: config.surface,
-          wallpaper: config.wallpaper,
-          preserveHostColors: Boolean(THEME_PRESETS[config.preset]?.preserveHostColors),
+          hasCustomColors: Boolean(bundle.hasCustomColors),
+          sidebarAccents: Boolean(config.sidebarAccents),
+          canvasPattern: config.canvasPattern,
+          decorPack: config.decorPack,
           paused: Boolean(config.paused),
           cssBytes,
-          hasWallpaper: Boolean(
-            bundle.wallpaper
-              || bundle.variants?.light?.wallpaper
-              || bundle.variants?.dark?.wallpaper,
-          ),
         },
         liveSidecarProcesses,
         doctorProcessMemoryMB: {

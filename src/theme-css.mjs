@@ -1,20 +1,19 @@
 import { createHash } from 'node:crypto';
 import { NATIVE_MONO_FALLBACK, NATIVE_SANS_FALLBACK } from './config.mjs';
 import {
-  buildAmbientWallpaperDataUri,
+  buildCanvasPatternDataUri,
+  buildCornerArtDataUri,
+  buildDividerOrnamentDataUri,
+  buildSidebarDecorDataUri,
   DEFAULT_PRESET_ID,
+  hasCustomColors,
   resolveCounterpartPresetId,
+  resolveEffectiveTokens,
   THEME_PRESETS,
 } from './palettes.mjs';
 
 export const STYLE_ELEMENT_ID = 'agy-pure-theme-style';
-export const WALLPAPER_ELEMENT_ID = 'agy-pure-theme-wallpaper';
-
-const LEGACY_SURFACE_MAP = Object.freeze({
-  ceramic: 'solid',
-  mist: 'frosted',
-  glass: 'liquid',
-});
+export const DECOR_ELEMENT_ID = 'agy-pure-theme-decor';
 
 function clamp(value, min, max, fallback) {
   const n = Number(value);
@@ -30,38 +29,23 @@ function sanitizeInlineFont(raw) {
     .slice(0, 120);
 }
 
-function normalizeSurface(raw, fallback = 'liquid') {
-  if (raw === 'solid' || raw === 'frosted' || raw === 'liquid') return raw;
-  if (typeof raw === 'string' && LEGACY_SURFACE_MAP[raw]) return LEGACY_SURFACE_MAP[raw];
-  return fallback;
-}
-
-function pickSurfaceValue(surface, solid, frosted, liquid) {
-  if (surface === 'liquid') return liquid;
-  if (surface === 'frosted') return frosted;
-  return solid;
-}
-
-function resolveEffectivePreset(config, dark) {
+function resolveEffectivePresetAndTokens(config, dark) {
   const baseId = config?.preset && THEME_PRESETS[config.preset] ? config.preset : DEFAULT_PRESET_ID;
   const effectiveId = resolveCounterpartPresetId(baseId, dark);
-  return THEME_PRESETS[effectiveId] || THEME_PRESETS[DEFAULT_PRESET_ID];
+  const preset = THEME_PRESETS[effectiveId] || THEME_PRESETS[DEFAULT_PRESET_ID];
+  const resolved = resolveEffectiveTokens(preset, config?.customColors, dark);
+  return {
+    preset,
+    dark: resolved.dark,
+    tokens: resolved.tokens,
+  };
 }
 
-function resolveBlurPx(surface, rawBlur, fallbackBlur) {
-  if (surface === 'solid') return 0;
-  const val = clamp(rawBlur, 0, 28, fallbackBlur);
-  if (surface === 'frosted') return Math.max(8, Math.min(24, Math.round(val || 16)));
-  return Math.max(14, Math.min(28, Math.round(val || 22)));
-}
-
-function buildTokenVariablesCss(preset, dark, hasWallpaper, cornerRadius, proseLineHeight) {
-  const t = preset.tokens;
+function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight) {
   const s = t.syntax;
   const e = t.editor;
   const c = t.charts;
-  const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
-  const shellToken = hasWallpaper ? 'transparent' : t.shell;
+  const sp = t.sidebarPalette;
 
   return `
 :root,
@@ -73,10 +57,10 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --agy-pure-line-height: ${proseLineHeight};
 
   --background: ${t.canvas} !important;
-  --body-background: ${canvasToken} !important;
-  --content: ${canvasToken} !important;
-  --shell: ${shellToken} !important;
-  --shell-canvas: ${shellToken} !important;
+  --body-background: ${t.canvas} !important;
+  --content: ${t.canvas} !important;
+  --shell: ${t.shell} !important;
+  --shell-canvas: ${t.shell} !important;
 
   --foreground: ${t.foreground} !important;
   --secondary-foreground: ${t.secondaryForeground} !important;
@@ -99,16 +83,16 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --sidebar-secondary: ${t.sidebarSecondary} !important;
   --sidebar-muted: ${t.sidebarMuted} !important;
 
-  --card: ${t.surface} !important;
+  --card: ${t.cardBg} !important;
   --card-border: ${t.borderSubtle} !important;
   --card-edge: ${t.borderStrong} !important;
   --border: ${t.borderHairline} !important;
   --menu-border: ${t.borderSubtle} !important;
   --scrim: ${t.scrim} !important;
 
-  --glass: ${t.glass} !important;
-  --glass-border: ${t.glassBorder} !important;
-  --glass-highlight: ${t.glassHighlight} !important;
+  --glass: ${t.popoverBg} !important;
+  --glass-border: ${t.borderSubtle} !important;
+  --glass-highlight: transparent !important;
 
   --onyx-frame: ${t.onyxFrame} !important;
   --onyx-well: ${t.onyxWell} !important;
@@ -119,11 +103,11 @@ html[data-agy-pure-theme] body[data-agy-theme] {
 
   --vscode-editor-background: ${t.canvas} !important;
   --vscode-sideBar-background: ${t.sidebar} !important;
-  --vscode-panel-background: ${t.surface} !important;
+  --vscode-panel-background: ${t.cardBg} !important;
   --vscode-foreground: ${t.foreground} !important;
   --vscode-descriptionForeground: ${t.mutedForeground} !important;
 
-  --sdk-color-surface: ${t.surface} !important;
+  --sdk-color-surface: ${t.cardBg} !important;
   --sdk-color-canvas: ${t.canvas} !important;
   --sdk-sidebar-bg: ${t.sidebar} !important;
   --sdk-primary: ${t.primary} !important;
@@ -143,6 +127,7 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --chart-5: ${c[4]} !important;
   --chart-6: ${c[5]} !important;
 
+  /* Native-fidelity semantic green inline code vs neutral code-block default text */
   --code-foreground: ${t.codeForeground} !important;
   --syntax-comment: ${s.comment} !important;
   --syntax-punctuation: ${s.punctuation} !important;
@@ -152,239 +137,135 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --syntax-function: ${s.function} !important;
   --syntax-variable: ${s.variable} !important;
   --syntax-default-fg: ${s.defaultFg} !important;
+
+  /* Sidebar semantic differentiation palette */
+  --agy-nav-new: ${sp.navNew};
+  --agy-nav-auto: ${sp.navAuto};
+  --agy-nav-custom: ${sp.navCustom};
+  --agy-nav-search: ${sp.navSearch};
+  --agy-nav-settings: ${sp.navSettings};
+  --agy-pinned: ${sp.pinned};
+  --agy-running: ${sp.running};
 }
 
 html[data-agy-pure-theme] body {
+  background-color: var(--background);
   color: var(--foreground);
 }
 `;
 }
 
-function buildWallpaperCanvasCss(hasWallpaper, borderHairline) {
-  if (!hasWallpaper) return '';
-  return `
-html, body {
-  background-color: transparent !important;
-}
-#root {
-  position: relative !important;
-  z-index: 1 !important;
-}
-#root,
-.agy-shell,
-body[data-agy-theme] .agy-shell,
-.agy-inset-shell,
-body[data-agy-theme] .agy-inset-shell,
-.agy-sheet,
-.agy-sheet[data-sheet-inset],
-.agy-sheet[data-sheet-inset] [data-main-content-body],
-[data-main-content-body],
-[data-testid="main-content-body"],
-[data-testid="conversation-view"],
-[data-testid="conversation-list-sidebar"],
-[data-testid="conversation-list-sidebar"] .bg-sidebar,
-.browser-hole-opaque > .flex-1.min-h-0.flex.flex-col {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-.agy-sheet[data-sheet-inset] [data-main-content-body]::after {
-  box-shadow: inset 0 0 0 1px ${borderHairline} !important;
-}
-.agy-inset-shell [data-side-panel-strip],
-[data-side-panel-strip] {
-  background: transparent !important;
-  border-bottom-color: ${borderHairline} !important;
-}
-.absolute.bottom-0.z-10.pointer-events-none.left-4,
-.absolute.bottom-0.z-10.pointer-events-none {
-  background: transparent !important;
-  background-image: none !important;
-}
-`;
-}
+function buildSolidChromeAndCanvasCss(t, { cornerRadius, patternUri, cornerArtUri, decorPack, sidebarDecorUri }) {
+  const rCard = cornerRadius;
+  const rComposer = cornerRadius + 3;
+  const rBubble = cornerRadius + 2;
+  const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
+  const hasDecor = decorPack && decorPack !== 'none';
 
-function buildCuratedSurfaceAndChromeCss(preset, { surface, dark, blurPx, cornerRadius, readingBackdrop, hasWallpaper }) {
-  const t = preset.tokens;
-  const isSolid = surface === 'solid';
-  const isLiquid = surface === 'liquid';
-
-  const titleBg = pickSurfaceValue(surface, t.titleBgSolid, t.titleBgFrosted, t.titleBgLiquid);
-  const sidebarBg = pickSurfaceValue(surface, t.sidebarBgSolid, t.sidebarBgFrosted, t.sidebarBgLiquid);
-  const composerBg = pickSurfaceValue(surface, t.composerBgSolid, t.composerBgFrosted, t.composerBgLiquid);
-  const bubbleBg = pickSurfaceValue(surface, t.bubbleBgSolid, t.bubbleBgFrosted, t.bubbleBgLiquid);
-  const cardBg = pickSurfaceValue(surface, t.cardBgSolid, t.cardBgFrosted, t.cardBgLiquid);
-  const auxBg = pickSurfaceValue(surface, t.auxBgSolid, t.auxBgFrosted, t.auxBgLiquid);
-  const popoverBg = pickSurfaceValue(surface, t.popoverBgSolid, t.popoverBgFrosted, t.popoverBgLiquid);
-
-  const satPct = isLiquid ? 185 : isSolid ? 100 : 135;
-  const brightStr = isLiquid ? ` brightness(${dark ? 1.06 : 1.03})` : '';
-  const chromeBlur = isSolid
-    ? 'backdrop-filter: none !important;'
-    : `backdrop-filter: blur(${blurPx}px) saturate(${satPct}%)${brightStr} !important;`;
-  const barBlur = isSolid
-    ? 'backdrop-filter: none !important;'
-    : `backdrop-filter: blur(${Math.max(10, Math.round(blurPx * 0.9))}px) saturate(${satPct}%)${brightStr} !important;`;
-  const cardBlur = isLiquid
-    ? `backdrop-filter: blur(${Math.max(14, Math.round(blurPx * 0.86))}px) saturate(185%) brightness(${dark ? 1.05 : 1.03}) !important;`
-    : isSolid
-      ? 'backdrop-filter: none !important;'
-      : `backdrop-filter: blur(${Math.max(8, Math.round(blurPx * 0.65))}px) saturate(125%) !important;`;
-  const popoverBlur = isSolid
-    ? 'backdrop-filter: none !important;'
-    : `backdrop-filter: blur(${Math.max(14, blurPx)}px) saturate(${isLiquid ? 190 : 145}%)${brightStr} !important;`;
-
-  const sheenProp = isLiquid
-    ? `background-image: ${t.liquidSheen} !important;`
+  const convBgImages = [];
+  const convBgRepeats = [];
+  const convBgPositions = [];
+  const convBgSizes = [];
+  if (hasDecor && cornerArtUri) {
+    convBgImages.push(`url("${cornerArtUri}")`);
+    convBgRepeats.push('no-repeat');
+    convBgPositions.push('right 14px top 10px');
+    convBgSizes.push('196px 196px');
+  }
+  if (patternUri) {
+    convBgImages.push(`url("${patternUri}")`);
+    convBgRepeats.push('repeat');
+    convBgPositions.push('top left');
+    convBgSizes.push('auto');
+  }
+  const convBgCss = convBgImages.length
+    ? `background-image: ${convBgImages.join(', ')} !important; background-repeat: ${convBgRepeats.join(', ')} !important; background-position: ${convBgPositions.join(', ')} !important; background-size: ${convBgSizes.join(', ')} !important;`
     : 'background-image: none !important;';
 
-  const rCard = cornerRadius;
-  const rComposer = cornerRadius + 4;
-  const rBubble = cornerRadius + 2;
-  const rControl = Math.max(6, Math.round(cornerRadius * 0.68));
-
-  const cardBorderColor = isLiquid ? t.liquidBorder : t.borderHairline;
-  const composerBorderColor = isLiquid ? t.liquidBorder : t.borderSubtle;
-  const popoverBorderColor = isLiquid ? t.liquidBorder : t.borderSubtle;
-
-  const cardShadow = isLiquid
-    ? `inset 0 1.5px 0 ${t.liquidRimTop}, inset 0 -1px 0 ${t.liquidRimBottom}, 0 0 0 0.5px ${t.liquidOuterBorder}, ${t.shadowLiquid}`
-    : isSolid
-      ? t.shadowResting
-      : `inset 0 1px 0 ${t.specularTop}, ${t.shadowResting}`;
-
-  const bubbleShadow = isLiquid
-    ? `inset 0 1.5px 0 ${t.liquidRimTop}, inset 0 -1px 0 ${t.liquidRimBottom}, 0 0 0 0.5px ${t.liquidOuterBorder}, ${t.shadowLiquid}`
-    : isSolid
-      ? 'none'
-      : `inset 0 1px 0 ${t.specularTop}, ${t.shadowResting}`;
-
-  const composerShadow = isLiquid
-    ? `inset 0 1.5px 0 ${t.liquidRimTop}, inset 0 -1px 0 ${t.liquidRimBottom}, 0 0 0 0.5px ${t.liquidOuterBorder}, ${t.shadowLiquidComposer}`
-    : isSolid
-      ? t.shadowComposer
-      : `inset 0 1px 0 ${t.specularTop}, ${t.shadowComposer}`;
-
-  const composerFocusShadow = isLiquid
-    ? `inset 0 1.5px 0 ${t.liquidRimTop}, inset 0 -1px 0 ${t.liquidRimBottom}, ${t.shadowLiquidComposerFocus}`
-    : `inset 0 1px 0 ${t.specularTop}, 0 0 0 2px ${t.primaryRing}, ${t.shadowComposerFocus}`;
-
-  const popoverShadow = isLiquid
-    ? `inset 0 1.5px 0 ${t.liquidRimTop}, inset 0 -1px 0 ${t.liquidRimBottom}, 0 0 0 0.5px ${t.liquidOuterBorder}, ${t.shadowLiquidPopover}`
-    : `inset 0 1px 0 ${t.specularTop}, ${t.shadowPopover}`;
-
-  const activeBarGlow = isLiquid ? `box-shadow: 0 0 10px ${t.primaryRing} !important;` : 'box-shadow: none !important;';
-  const chromeTopRim = isLiquid ? `box-shadow: inset 0 -1px 0 ${t.liquidRimBottom} !important;` : 'box-shadow: none !important;';
-
   return `
-/* Top title menu bar (Antigravity 2.37 & 2.38) */
+/* Crisp solid top title bar (zero backdrop blur) */
 header[data-testid="title-menu-bar"],
 .shrink-0.flex.bg-sidebar {
   position: relative !important;
   z-index: 90 !important;
-  background-color: ${titleBg} !important;
-  ${isLiquid ? `background-image: linear-gradient(180deg, ${t.liquidRimTop} 0%, transparent 18%, transparent 100%) !important;` : 'background-image: none !important;'}
-  ${barBlur}
-  border-bottom: 1px solid ${cardBorderColor} !important;
-  ${chromeTopRim}
+  background-color: ${t.titleBg} !important;
+  background-image: none !important;
+  border-bottom: 1px solid ${t.borderHairline} !important;
 }
 .shrink-0.flex.bg-sidebar [data-testid="title-menu-bar"] {
   background: transparent !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
 /* Workspace pane titlebar toolbar */
 [data-testid="pane-titlebar-toolbar"] {
-  background-color: ${isSolid ? t.canvas : titleBg} !important;
-  ${barBlur}
+  background-color: ${t.canvas} !important;
+  background-image: none !important;
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* Left primary sidebar & conversation rail */
+/* Main workspace canvas, repeating micro-pattern & non-blocking top-right corner vector art */
+main[data-testid="main-content-body"] {
+  background-color: ${t.canvas} !important;
+  background-image: none !important;
+}
+[data-testid="conversation-view"],
+.agy-home {
+  background-color: ${t.canvas} !important;
+  ${convBgCss}
+}
+
+/* Left primary sidebar shell */
 [data-testid="sidebar-split"] > aside,
 [data-testid="sidebar-split"] > div:first-child > .bg-sidebar,
 [data-testid="sidebar-split"] > div:first-child:not(:has(> .bg-sidebar)) {
-  background-color: ${sidebarBg} !important;
-  ${isLiquid ? sheenProp : 'background-image: none !important;'}
-  ${chromeBlur}
-  border-right: 1px solid ${cardBorderColor} !important;
-  ${isLiquid ? `box-shadow: inset -1px 0 0 ${t.liquidRimTop} !important;` : 'box-shadow: none !important;'}
+  position: relative !important;
+  background-color: ${t.sidebar} !important;
+  ${hasDecor && sidebarDecorUri ? `background-image: url("${sidebarDecorUri}") !important; background-repeat: no-repeat !important; background-position: center bottom 46px !important; background-size: 210px 34px !important;` : 'background-image: none !important;'}
+  border-right: 1px solid ${t.borderHairline} !important;
 }
+${hasDecor ? `
+[data-testid="sidebar-split"] > aside::before,
+[data-testid="sidebar-split"] > div:first-child > .bg-sidebar::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%) !important;
+  opacity: 0.72 !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+` : ''}
 [data-testid="sidebar-split"] > aside .bg-sidebar,
 .agy-shell aside .bg-sidebar {
   background: transparent !important;
   background-image: none !important;
-  backdrop-filter: none !important;
-}
-
-/* Sidebar raised buttons & quick actions */
-[data-testid="sidebar-split"] > aside :is(.bg-background, .bg-card),
-[data-testid="sidebar-split"] > div:first-child :is(.bg-background, .bg-card) {
-  background-color: ${cardBg} !important;
-  ${sheenProp}
-  border: 1px solid ${cardBorderColor} !important;
-  border-radius: ${rControl}px !important;
-  box-shadow: ${cardShadow} !important;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease !important;
-}
-[data-testid="sidebar-split"] > aside :is(.bg-background, .bg-card):hover,
-[data-testid="sidebar-split"] > div:first-child :is(.bg-background, .bg-card):hover {
-  border-color: ${t.borderStrong} !important;
-}
-
-/* Conversation rows & luminous 3px left-edge active indicator */
-[data-testid="conversation-row-sidebar"] {
-  position: relative !important;
-  border-radius: ${rControl}px !important;
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease !important;
-}
-[data-testid="conversation-row-sidebar"]:hover {
-  background-color: ${t.sidebarMuted} !important;
-}
-[data-testid="conversation-row-sidebar"]:is([data-selected="true"], [aria-current="page"], [data-active="true"], .bg-sidebar-secondary, .bg-onyx-selected) {
-  background-color: ${t.primarySoft} !important;
-  box-shadow: inset 0 0 0 1px ${isLiquid ? t.liquidBorder : t.borderHairline} !important;
-}
-[data-testid="conversation-row-sidebar"]:is([data-selected="true"], [aria-current="page"], [data-active="true"], .bg-sidebar-secondary, .bg-onyx-selected)::before {
-  content: "" !important;
-  position: absolute !important;
-  left: 3px !important;
-  top: 6px !important;
-  bottom: 6px !important;
-  width: 3px !important;
-  border-radius: 999px !important;
-  background: var(--primary) !important;
-  ${activeBarGlow}
-  pointer-events: none !important;
 }
 
 /* Right overview & auxiliary side panel */
 [data-testid="overview-panel-host-sibling"],
 [data-side-panel-body]:not([data-testid="overview-panel-host-sibling"] *),
 [data-testid="overview-panel"]:not([data-testid="overview-panel-host-sibling"] *) {
-  background-color: ${auxBg} !important;
-  ${isLiquid ? sheenProp : 'background-image: none !important;'}
-  ${chromeBlur}
-  border-left: 1px solid ${cardBorderColor} !important;
-  ${isLiquid ? `box-shadow: inset 1px 0 0 ${t.liquidRimTop} !important;` : 'box-shadow: none !important;'}
+  background-color: ${t.auxBg} !important;
+  background-image: none !important;
+  border-left: 1px solid ${t.borderHairline} !important;
 }
 [data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"],
 [data-testid="overview-panel-host-sibling"] [data-side-panel-body] {
   background: transparent !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
   border-left: 0 !important;
 }
 [data-side-panel-strip] {
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* Floating composer dock */
+/* Crisp elevated composer card */
 [data-testid="agent-input-box"] {
   background: transparent !important;
-  backdrop-filter: none !important;
 }
 .surface-composer {
   background: transparent !important;
@@ -392,56 +273,62 @@ header[data-testid="title-menu-bar"],
   border-radius: ${rComposer}px !important;
 }
 .surface-composer-card {
-  background-color: ${composerBg} !important;
-  ${sheenProp}
-  ${chromeBlur}
-  border: 1px solid ${composerBorderColor} !important;
+  position: relative !important;
+  background-color: ${t.composerBg} !important;
+  background-image: none !important;
+  border: 1px solid ${t.borderSubtle} !important;
   border-radius: ${rComposer}px !important;
-  box-shadow: ${composerShadow} !important;
-  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease !important;
+  box-shadow: ${t.shadowComposer} !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease !important;
 }
+${hasDecor ? `
+.surface-composer-card::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 24px !important;
+  right: 24px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%) !important;
+  opacity: 0.42 !important;
+  pointer-events: none !important;
+  transition: opacity 160ms ease, left 180ms ease, right 180ms ease !important;
+}
+.surface-composer-card:focus-within::before {
+  opacity: 0.88 !important;
+  left: 14px !important;
+  right: 14px !important;
+}
+` : ''}
 .surface-composer-card:focus-within {
   border-color: ${t.primary} !important;
-  box-shadow: ${composerFocusShadow} !important;
+  box-shadow: ${t.shadowComposerFocus} !important;
 }
 
-/* User message bubbles */
+/* User message bubbles — unmistakable tonal separation from AI prose */
 [data-testid="user-message-bubble"],
 .agy-user-bubble,
 [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])) {
-  background-color: ${bubbleBg} !important;
-  ${sheenProp}
-  ${cardBlur}
-  border: 1px solid ${cardBorderColor} !important;
+  background-color: ${t.bubbleBg} !important;
+  background-image: none !important;
+  border: 1px solid ${t.bubbleBorder} !important;
   border-radius: ${rBubble}px !important;
-  box-shadow: ${bubbleShadow} !important;
+  box-shadow: ${t.shadowResting} !important;
 }
 
 /* Structured artifact, step-plan, and changed-files cards */
 .artifact-card,
+[data-testid="artifact-card"],
 [data-testid="step-plan"],
 [data-testid="changed-files-card"] > div,
 [data-testid="changed-files-card-header"] {
-  background-color: ${cardBg} !important;
-  ${sheenProp}
-  ${cardBlur}
-  border: 1px solid ${cardBorderColor} !important;
+  background-color: ${t.cardBg} !important;
+  background-image: none !important;
+  border: 1px solid ${t.borderHairline} !important;
   border-radius: ${rCard}px !important;
-  box-shadow: ${cardShadow} !important;
+  box-shadow: ${t.shadowResting} !important;
 }
-
-/* Optional soft borderless reading veil ONLY when explicitly enabled over a wallpaper */
-${readingBackdrop && hasWallpaper ? `
-[data-testid="planner-response-text"],
-[data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
-  background: ${t.readingVeilBg} !important;
-  border: none !important;
-  border-radius: ${rCard}px !important;
-  padding: 12px 16px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}
-` : ''}
 
 /* Floating dialogs, menus, popovers, and model selector */
 [data-testid="model-selector-panel"],
@@ -452,289 +339,294 @@ ${readingBackdrop && hasWallpaper ? `
 .agy-fastpick,
 .quick-input-widget,
 [data-testid="title-menu-bar"] .border-menu-border {
-  background-color: ${popoverBg} !important;
-  ${sheenProp}
-  ${popoverBlur}
-  border: 1px solid ${popoverBorderColor} !important;
+  background-color: ${t.popoverBg} !important;
+  background-image: none !important;
+  border: 1px solid ${t.borderSubtle} !important;
   border-radius: ${rCard}px !important;
-  box-shadow: ${popoverShadow} !important;
-}
-`;
+  box-shadow: ${t.shadowPopover} !important;
 }
 
-function buildNativeOpticalCss({ surface, dark, blurPx, cornerRadius, proseLineHeight, readingBackdrop, hasWallpaper }) {
-  const isSolid = surface === 'solid';
-  const isLiquid = surface === 'liquid';
-  const satPct = isLiquid ? 185 : isSolid ? 100 : 135;
-  const brightStr = isLiquid ? ` brightness(${dark ? 1.06 : 1.03})` : '';
-
-  const chromeBlur = isSolid
-    ? 'backdrop-filter: none !important;'
-    : `backdrop-filter: blur(${blurPx}px) saturate(${satPct}%)${brightStr} !important;`;
-  const barBlur = isSolid
-    ? 'backdrop-filter: none !important;'
-    : `backdrop-filter: blur(${Math.max(10, Math.round(blurPx * 0.9))}px) saturate(${satPct}%)${brightStr} !important;`;
-  const cardBlur = isLiquid
-    ? `backdrop-filter: blur(${Math.max(14, Math.round(blurPx * 0.86))}px) saturate(185%) brightness(${dark ? 1.05 : 1.03}) !important;`
-    : isSolid
-      ? 'backdrop-filter: none !important;'
-      : `backdrop-filter: blur(${Math.max(8, Math.round(blurPx * 0.65))}px) saturate(125%) !important;`;
-
-  const barPct = isSolid ? 100 : isLiquid ? 58 : 80;
-  const cardPct = isSolid ? 100 : isLiquid ? 60 : 84;
-  const popPct = isSolid ? 100 : isLiquid ? 72 : 88;
-
-  const rCard = cornerRadius;
-  const rComposer = cornerRadius + 4;
-  const rBubble = cornerRadius + 2;
-  const rControl = Math.max(6, Math.round(cornerRadius * 0.68));
-  const rCode = Math.max(8, cornerRadius - 2);
-
-  const sheenImg = isLiquid
-    ? `background-image: linear-gradient(148deg, color-mix(in srgb, #ffffff ${dark ? 13 : 68}%, transparent) 0%, transparent 40%, color-mix(in srgb, var(--primary, #4285f4) 8%, transparent) 100%) !important;`
-    : 'background-image: none !important;';
-
-  const rimTop = `color-mix(in srgb, #ffffff ${dark ? 22 : 90}%, transparent)`;
-  const rimBottom = `color-mix(in srgb, var(--primary, #4285f4) 16%, transparent)`;
-  const opticalBorder = isLiquid
-    ? `color-mix(in srgb, #ffffff ${dark ? 18 : 74}%, var(--border, rgba(128,128,128,0.22)))`
-    : 'var(--border, rgba(128,128,128,0.18))';
-
-  const cardShadow = isLiquid
-    ? `inset 0 1.5px 0 ${rimTop}, inset 0 -1px 0 ${rimBottom}, 0 8px 28px rgba(0, 0, 0, ${dark ? 0.34 : 0.08})`
-    : isSolid
-      ? `0 1px 3px rgba(0, 0, 0, ${dark ? 0.24 : 0.05})`
-      : `inset 0 1px 0 ${rimTop}, 0 4px 16px rgba(0, 0, 0, ${dark ? 0.28 : 0.06})`;
-
-  const composerShadow = isLiquid
-    ? `inset 0 1.5px 0 ${rimTop}, inset 0 -1px 0 ${rimBottom}, 0 14px 40px rgba(0, 0, 0, ${dark ? 0.42 : 0.11})`
-    : `0 10px 28px rgba(0, 0, 0, ${dark ? 0.34 : 0.08})`;
-
-  const composerFocusShadow = isLiquid
-    ? `inset 0 1.5px 0 ${rimTop}, inset 0 -1px 0 ${rimBottom}, 0 0 0 2.5px color-mix(in srgb, var(--primary, #4285f4) 30%, transparent), 0 18px 46px rgba(0, 0, 0, ${dark ? 0.46 : 0.12})`
-    : `0 0 0 2px color-mix(in srgb, var(--primary, #4285f4) 26%, transparent), 0 12px 32px rgba(0, 0, 0, ${dark ? 0.38 : 0.10})`;
-
-  return `
-/* Native Optical Mode — 100% preserves host theme & font colors while adding optical material physics */
-:root {
-  --agy-pure-radius: ${cornerRadius}px;
-  --agy-pure-line-height: ${proseLineHeight};
-}
-
-header[data-testid="title-menu-bar"],
-.shrink-0.flex.bg-sidebar {
-  position: relative !important;
-  z-index: 90 !important;
-  background-color: color-mix(in srgb, var(--sidebar, var(--background)) ${barPct}%, transparent) !important;
-  ${barBlur}
-  border-bottom: 1px solid ${opticalBorder} !important;
-}
-.shrink-0.flex.bg-sidebar [data-testid="title-menu-bar"] {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  border: 0 !important;
-}
-
-[data-testid="pane-titlebar-toolbar"] {
-  background-color: color-mix(in srgb, var(--background) ${isSolid ? 100 : barPct}%, transparent) !important;
-  ${barBlur}
-}
-
-[data-testid="sidebar-split"] > aside,
-[data-testid="sidebar-split"] > div:first-child > .bg-sidebar,
-[data-testid="sidebar-split"] > div:first-child:not(:has(> .bg-sidebar)) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background)) ${barPct}%, transparent) !important;
-  ${isLiquid ? sheenImg : 'background-image: none !important;'}
-  ${chromeBlur}
-  border-right: 1px solid ${opticalBorder} !important;
-}
-[data-testid="sidebar-split"] > aside .bg-sidebar,
-.agy-shell aside .bg-sidebar {
-  background: transparent !important;
-  backdrop-filter: none !important;
-}
-
+/* Conversation rows base geometry */
 [data-testid="conversation-row-sidebar"] {
   position: relative !important;
   border-radius: ${rControl}px !important;
-  transition: background-color 150ms ease, box-shadow 150ms ease !important;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+}
+[data-testid="conversation-row-sidebar"]:hover {
+  background-color: ${t.sidebarMuted} !important;
+  color: var(--foreground) !important;
+}
+[data-testid="conversation-row-sidebar"]:is([data-selected="true"], [aria-current="page"], [data-active="true"], .bg-sidebar-secondary, .bg-onyx-selected) {
+  background-color: ${t.primarySoft} !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px ${t.primaryRing} !important;
 }
 [data-testid="conversation-row-sidebar"]:is([data-selected="true"], [aria-current="page"], [data-active="true"], .bg-sidebar-secondary, .bg-onyx-selected)::before {
   content: "" !important;
   position: absolute !important;
   left: 3px !important;
-  top: 6px !important;
-  bottom: 6px !important;
-  width: 3px !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  width: 3.5px !important;
   border-radius: 999px !important;
-  background: var(--primary, #4285f4) !important;
+  background: var(--primary) !important;
   pointer-events: none !important;
-}
-
-[data-testid="overview-panel-host-sibling"],
-[data-side-panel-body]:not([data-testid="overview-panel-host-sibling"] *),
-[data-testid="overview-panel"]:not([data-testid="overview-panel-host-sibling"] *) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background)) ${barPct}%, transparent) !important;
-  ${isLiquid ? sheenImg : 'background-image: none !important;'}
-  ${chromeBlur}
-  border-left: 1px solid ${opticalBorder} !important;
-}
-[data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"],
-[data-testid="overview-panel-host-sibling"] [data-side-panel-body] {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  border-left: 0 !important;
-}
-
-[data-testid="agent-input-box"],
-.surface-composer {
-  background: transparent !important;
-  border-radius: ${rComposer}px !important;
-}
-.surface-composer-card {
-  background-color: color-mix(in srgb, var(--card, var(--background)) ${cardPct}%, transparent) !important;
-  ${sheenImg}
-  ${chromeBlur}
-  border: 1px solid ${opticalBorder} !important;
-  border-radius: ${rComposer}px !important;
-  box-shadow: ${composerShadow} !important;
-  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-.surface-composer-card:focus-within {
-  border-color: var(--primary, #4285f4) !important;
-  box-shadow: ${composerFocusShadow} !important;
-}
-
-[data-testid="user-message-bubble"],
-.agy-user-bubble,
-[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])) {
-  background-color: color-mix(in srgb, var(--card, var(--secondary)) ${cardPct}%, transparent) !important;
-  ${sheenImg}
-  ${cardBlur}
-  border: 1px solid ${opticalBorder} !important;
-  border-radius: ${rBubble}px !important;
-  box-shadow: ${cardShadow} !important;
-}
-
-.artifact-card,
-[data-testid="step-plan"],
-[data-testid="changed-files-card"] > div,
-[data-testid="changed-files-card-header"] {
-  background-color: color-mix(in srgb, var(--card, var(--background)) ${cardPct}%, transparent) !important;
-  ${sheenImg}
-  ${cardBlur}
-  border: 1px solid ${opticalBorder} !important;
-  border-radius: ${rCard}px !important;
-  box-shadow: ${cardShadow} !important;
-}
-
-${readingBackdrop && hasWallpaper ? `
-[data-testid="planner-response-text"],
-[data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
-  background: color-mix(in srgb, var(--background) 78%, transparent) !important;
-  border: none !important;
-  border-radius: ${rCard}px !important;
-  padding: 12px 16px !important;
-}
-` : ''}
-
-[data-testid="model-selector-panel"],
-[data-hover-card-popup],
-[data-radix-popper-content-wrapper] [role="menu"],
-[role="dialog"],
-[role="menu"],
-.agy-fastpick,
-.quick-input-widget,
-[data-testid="title-menu-bar"] .border-menu-border {
-  background-color: color-mix(in srgb, var(--card, var(--background)) ${popPct}%, transparent) !important;
-  ${sheenImg}
-  ${chromeBlur}
-  border: 1px solid ${opticalBorder} !important;
-  border-radius: ${rCard}px !important;
-  box-shadow: ${composerShadow} !important;
-}
-
-/* Reading rhythm, wide tables & thin scrollbars without touching native font colors */
-[data-testid="planner-response-text"],
-[data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  overflow-x: clip !important;
-  line-height: ${proseLineHeight} !important;
-}
-[data-testid="planner-response-text"] p,
-[data-testid="planner-response-text"] li {
-  line-height: ${proseLineHeight} !important;
-}
-[data-testid="planner-response-text"] pre {
-  border-radius: ${rCode}px !important;
-  overflow-x: auto !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-[data-testid="planner-response-text"] :is(img, svg, .katex-display, .md-math-display) {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-.md-table-bleed [data-testid="planner-response-text"] .md-table-host,
-.md-table-bleed [data-testid="planner-response-text"] .md-table-host[data-width-mode],
-.md-table-bleed [data-testid="agent-response"] .md-table-host[data-width-mode],
-[data-testid="planner-response-text"] .md-table-host {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  margin-inline: 0 !important;
-  margin-inline-start: 0 !important;
-  transform: none !important;
-}
-[data-testid="planner-response-text"] .md-table-scroll {
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  box-sizing: border-box !important;
-  border-radius: ${rCode}px !important;
-}
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--foreground, #888888) 20%, transparent) transparent;
-}
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--foreground, #888888) 20%, transparent);
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground, #888888) 36%, transparent);
-}
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-[data-testid="overlay-scrollbar-thumb"],
-[data-testid="vertical-scrollbar-thumb"],
-[data-testid="horizontal-scrollbar-thumb"] {
-  background-color: color-mix(in srgb, var(--foreground, #888888) 24%, transparent) !important;
-  border-radius: 999px !important;
 }
 `;
 }
 
-function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLineHeight }) {
-  const t = preset.tokens;
-  const rCode = Math.max(8, cornerRadius - 2);
-  const rTable = Math.max(8, cornerRadius - 2);
-  const useGlassCode = surface !== 'solid';
+function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }) {
+  if (!sidebarAccents) return '';
+  const sp = t.sidebarPalette;
+  const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
+  const p = sp.projects;
 
   return `
-/* Refined reading rhythm & Markdown containment (NO blanket color !important on container shells) */
+/* ============================================================================
+   Left Sidebar & Workspace Semantic Color / Icon Differentiation
+   ============================================================================ */
+
+/* 1. Primary Action: New Conversation stands out with accent pill & colored icon */
+[data-testid="new-conversation-button"],
+[data-testid="sidebar-split"] > aside .new-chat-btn {
+  background-color: ${sp.navNewBg} !important;
+  border: 1px solid ${sp.navNewBorder} !important;
+  border-radius: ${rControl}px !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+[data-testid="new-conversation-button"]:hover,
+[data-testid="sidebar-split"] > aside .new-chat-btn:hover {
+  background-color: ${t.primarySoft} !important;
+  border-color: ${sp.navNew} !important;
+}
+[data-testid="new-conversation-button"] svg,
+[data-testid="sidebar-split"] > aside .new-chat-btn svg {
+  color: ${sp.navNew} !important;
+}
+
+/* 2. Automations (Amber) & Customizations / 3rd Nav Item (Violet) icon color-coding */
+[data-testid="automations-button"] {
+  border-radius: ${rControl}px !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+[data-testid="automations-button"] svg {
+  color: ${sp.navAuto} !important;
+}
+[data-testid="automations-button"]:hover {
+  background-color: ${sp.navAutoBg} !important;
+  color: var(--foreground) !important;
+}
+
+[data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3) {
+  border-radius: ${rControl}px !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+[data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3) svg {
+  color: ${sp.navCustom} !important;
+}
+[data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3):hover {
+  background-color: ${sp.navCustomBg} !important;
+  color: var(--foreground) !important;
+}
+
+[data-testid="sidebar-search-button"]:hover {
+  color: ${sp.navSearch} !important;
+}
+[data-testid="settings-button"] svg {
+  color: ${sp.navSettings} !important;
+}
+
+/* 3. Pinned Section Header — warm amber badge marker */
+[data-testid="pinned-section-header"] {
+  position: relative !important;
+  padding: 4px 8px 4px 18px !important;
+  border-radius: 6px !important;
+  background-color: ${sp.pinnedBg} !important;
+  color: ${sp.pinned} !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+}
+[data-testid="pinned-section-header"]::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 7px !important;
+  top: 50% !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  transform: translateY(-50%) !important;
+  background-color: ${sp.pinned} !important;
+}
+
+/* 4. Project / Workspace Headers — distinct tinted strip + 5-color rotating folder accents */
+[data-testid="project-header"] {
+  position: relative !important;
+  margin-top: 6px !important;
+  margin-bottom: 2px !important;
+  padding: 5px 8px 5px 12px !important;
+  border-radius: 7px !important;
+  background-color: ${t.sidebarMuted} !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  border-left: 3px solid ${p[0]} !important;
+}
+[data-testid="project-header"] svg,
+[data-testid="project-header"] [data-testid="project-header-icon"] {
+  color: ${p[0]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+2 of [data-testid="project-header"]),
+.sidebar-project-group:nth-child(5n+2 of .sidebar-project-group) [data-testid="project-header"] {
+  border-left-color: ${p[1]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+2 of [data-testid="project-header"]) svg,
+[data-testid="project-header"]:nth-child(5n+2 of [data-testid="project-header"]) [data-testid="project-header-icon"],
+.sidebar-project-group:nth-child(5n+2 of .sidebar-project-group) [data-testid="project-header"] svg,
+.sidebar-project-group:nth-child(5n+2 of .sidebar-project-group) [data-testid="project-header"] [data-testid="project-header-icon"] {
+  color: ${p[1]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+3 of [data-testid="project-header"]),
+.sidebar-project-group:nth-child(5n+3 of .sidebar-project-group) [data-testid="project-header"] {
+  border-left-color: ${p[2]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+3 of [data-testid="project-header"]) svg,
+[data-testid="project-header"]:nth-child(5n+3 of [data-testid="project-header"]) [data-testid="project-header-icon"],
+.sidebar-project-group:nth-child(5n+3 of .sidebar-project-group) [data-testid="project-header"] svg,
+.sidebar-project-group:nth-child(5n+3 of .sidebar-project-group) [data-testid="project-header"] [data-testid="project-header-icon"] {
+  color: ${p[2]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+4 of [data-testid="project-header"]),
+.sidebar-project-group:nth-child(5n+4 of .sidebar-project-group) [data-testid="project-header"] {
+  border-left-color: ${p[3]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+4 of [data-testid="project-header"]) svg,
+[data-testid="project-header"]:nth-child(5n+4 of [data-testid="project-header"]) [data-testid="project-header-icon"],
+.sidebar-project-group:nth-child(5n+4 of .sidebar-project-group) [data-testid="project-header"] svg,
+.sidebar-project-group:nth-child(5n+4 of .sidebar-project-group) [data-testid="project-header"] [data-testid="project-header-icon"] {
+  color: ${p[3]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+5 of [data-testid="project-header"]),
+.sidebar-project-group:nth-child(5n+5 of .sidebar-project-group) [data-testid="project-header"] {
+  border-left-color: ${p[4]} !important;
+}
+[data-testid="project-header"]:nth-child(5n+5 of [data-testid="project-header"]) svg,
+[data-testid="project-header"]:nth-child(5n+5 of [data-testid="project-header"]) [data-testid="project-header-icon"],
+.sidebar-project-group:nth-child(5n+5 of .sidebar-project-group) [data-testid="project-header"] svg,
+.sidebar-project-group:nth-child(5n+5 of .sidebar-project-group) [data-testid="project-header"] [data-testid="project-header-icon"] {
+  color: ${p[4]} !important;
+}
+
+/* 5. Inactive conversation rows get subtle indent dot; running rows get emerald accent */
+[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not([aria-current="page"]):not([data-active="true"]):not(.bg-sidebar-secondary):not(.bg-onyx-selected) {
+  padding-left: 18px !important;
+}
+[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not([aria-current="page"]):not([data-active="true"]):not(.bg-sidebar-secondary):not(.bg-onyx-selected)::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 7px !important;
+  top: 50% !important;
+  width: 4.5px !important;
+  height: 4.5px !important;
+  border-radius: 999px !important;
+  transform: translateY(-50%) !important;
+  background-color: var(--muted-foreground) !important;
+  opacity: 0.42 !important;
+  transition: opacity 140ms ease, background-color 140ms ease !important;
+  pointer-events: none !important;
+}
+[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):hover::before {
+  opacity: 0.92 !important;
+  background-color: var(--primary) !important;
+}
+[data-testid="conversation-row-sidebar"]:is([data-running="true"], :has([data-testid="status-loading-spinner"])) {
+  background-color: ${sp.runningBg} !important;
+  color: var(--foreground) !important;
+}
+[data-testid="conversation-row-sidebar"]:is([data-running="true"], :has([data-testid="status-loading-spinner"]))::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 3px !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  width: 3.5px !important;
+  height: auto !important;
+  transform: none !important;
+  border-radius: 999px !important;
+  background-color: ${sp.running} !important;
+  opacity: 1 !important;
+}
+
+/* 6. Overview Panel color-coded row icons */
+[data-testid="overview-panel-row-review"] svg,
+[data-testid="overview-panel-row-review-detail"] svg {
+  color: ${sp.navAuto} !important;
+  opacity: 0.95 !important;
+}
+[data-testid="overview-panel-row-files"] svg {
+  color: ${sp.navNew} !important;
+  opacity: 0.95 !important;
+}
+[data-testid="overview-panel-row-terminal"] svg {
+  color: ${sp.running} !important;
+  opacity: 0.95 !important;
+}
+[data-testid="overview-panel-row-plugins"] svg {
+  color: ${sp.navCustom} !important;
+  opacity: 0.95 !important;
+}
+
+/* 7. Collapsible thinking / tool / worked-for pills with subtle color dots */
+[data-testid="thinking-collapsible-trigger"],
+[data-testid="tool-group-collapsible"],
+[data-testid="worked-for-collapsible"] {
+  position: relative !important;
+  padding: 3px 10px 3px 20px !important;
+  border-radius: 999px !important;
+  background-color: ${t.muted} !important;
+  border: 1px solid ${t.borderHairline} !important;
+  color: var(--secondary-foreground) !important;
+  font-weight: 500 !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+[data-testid="thinking-collapsible-trigger"]::before,
+[data-testid="tool-group-collapsible"]::before,
+[data-testid="worked-for-collapsible"]::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 8px !important;
+  top: 50% !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+}
+[data-testid="thinking-collapsible-trigger"]::before {
+  background-color: ${sp.navCustom} !important;
+}
+[data-testid="tool-group-collapsible"]::before {
+  background-color: ${sp.navSearch} !important;
+}
+[data-testid="worked-for-collapsible"]::before {
+  background-color: ${sp.running} !important;
+}
+[data-testid="thinking-collapsible-trigger"]:hover,
+[data-testid="tool-group-collapsible"]:hover,
+[data-testid="worked-for-collapsible"]:hover {
+  border-color: ${t.borderSubtle} !important;
+  color: var(--foreground) !important;
+}
+`;
+}
+
+function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents }) {
+  const rCode = Math.max(7, cornerRadius - 2);
+  const rTable = Math.max(7, cornerRadius - 2);
+
+  return `
+/* Reading rhythm, semantic green inline code, syntax blocks, & structured headings */
 [data-testid="planner-response-text"],
 [data-testid="agent-response"] > div:has(> .prose, > .markdown-body) {
   max-width: 100% !important;
@@ -747,7 +639,18 @@ function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLin
 [data-testid="planner-response-text"] li {
   line-height: ${proseLineHeight} !important;
 }
-[data-testid="planner-response-text"] a {
+${sidebarAccents ? `
+[data-testid="planner-response-text"] h2 {
+  border-left: 3px solid var(--primary) !important;
+  padding-left: 10px !important;
+  padding-bottom: 4px !important;
+  border-bottom: 1px solid ${t.borderHairline} !important;
+}
+[data-testid="planner-response-text"] h3 {
+  color: color-mix(in srgb, var(--primary) 72%, var(--foreground)) !important;
+}
+` : ''}
+[data-testid="planner-response-text"] a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
   color: var(--link);
   text-underline-offset: 3px !important;
 }
@@ -760,11 +663,26 @@ function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLin
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
+[data-testid="planner-response-text"] .markdown-alert-tip {
+  border-left: 3px solid var(--success) !important;
+  background: ${t.editor.diffInsertedLine} !important;
+}
+[data-testid="planner-response-text"] .markdown-alert-tip .markdown-alert-title {
+  color: var(--success) !important;
+}
+[data-testid="planner-response-text"] .markdown-alert-warning {
+  border-left: 3px solid var(--warning) !important;
+}
+[data-testid="planner-response-text"] .markdown-alert-caution {
+  border-left: 3px solid var(--error) !important;
+}
+
+/* Code blocks use neutral --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
 [data-testid="planner-response-text"] pre {
-  background: ${useGlassCode ? t.codeBgGlass : t.codeBg} !important;
+  background: ${t.codeBg} !important;
   border: 1px solid ${t.codeBorder} !important;
   border-radius: ${rCode}px !important;
-  color: var(--code-foreground);
+  color: var(--syntax-default-fg);
   overflow-x: auto !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -774,8 +692,20 @@ function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLin
   border: 1px solid ${t.codeInlineBorder} !important;
   border-radius: 5px !important;
   padding: 1px 5px !important;
-  color: ${t.codeInlineFg} !important;
+  color: var(--code-foreground);
+  font-weight: 500;
 }
+${dividerUri ? `
+[data-testid="planner-response-text"] hr {
+  position: relative !important;
+  border: 0 !important;
+  height: 16px !important;
+  margin: 16px 0 !important;
+  background:
+    url("${dividerUri}") center / 44px 14px no-repeat,
+    linear-gradient(90deg, transparent 0%, ${t.borderSubtle} 24%, transparent 45%, transparent 55%, ${t.borderSubtle} 76%, transparent 100%) center / 100% 1px no-repeat !important;
+}
+` : ''}
 [data-testid="planner-response-text"] :is(img, svg, .katex-display, .md-math-display) {
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -801,13 +731,13 @@ function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLin
   border-radius: ${rTable}px !important;
 }
 [data-testid="planner-response-text"] .agy-md-table {
-  background: ${useGlassCode ? t.tableBgGlass : t.tableBg} !important;
+  background: ${t.tableBg} !important;
   border: 1px solid ${t.tableBorder} !important;
   border-radius: ${rTable}px !important;
   overflow: hidden !important;
 }
 [data-testid="planner-response-text"] table.md-table-el thead th {
-  background: ${useGlassCode ? t.tableHeaderBgGlass : t.tableHeaderBg} !important;
+  background: ${t.tableHeaderBg} !important;
   color: var(--foreground);
   border-bottom: 1px solid ${t.tableBorder} !important;
   font-weight: 600 !important;
@@ -817,20 +747,6 @@ function buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLin
 }
 [data-testid="planner-response-text"] table.md-table-el tbody tr:hover {
   background: ${t.tableRowHover} !important;
-}
-
-/* Collapsible thinking & tool triggers — crisp muted hierarchy brightening on hover */
-[data-testid="thinking-collapsible-trigger"],
-[data-testid="worked-for-collapsible"],
-[data-testid="tool-group-collapsible"] {
-  color: color-mix(in srgb, var(--muted-foreground) 92%, transparent);
-  font-weight: 500;
-  transition: color 150ms ease;
-}
-[data-testid="thinking-collapsible-trigger"]:hover,
-[data-testid="worked-for-collapsible"]:hover,
-[data-testid="tool-group-collapsible"]:hover {
-  color: var(--foreground);
 }
 
 /* Thin rounded scrollbars & Antigravity custom overlay scrollbars */
@@ -929,142 +845,110 @@ pre, pre code, kbd, samp, .font-mono,
 `;
 }
 
-export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpaper = false } = {}) {
+export function buildVariantCss(config = {}, { dark, customCss = '' } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
-  const activeDark = typeof dark === 'boolean' ? dark : basePreset.themeMode === 'dark';
-  const preset = resolveEffectivePreset(config, activeDark);
+  const requestedDark = typeof dark === 'boolean' ? dark : basePreset.themeMode === 'dark';
+  const { preset, dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, requestedDark);
 
-  const surface = normalizeSurface(config?.surface, preset.surface);
-  const blurPx = resolveBlurPx(surface, config?.glassBlur, preset.glassBlur);
-  const cornerRadius = Math.round(clamp(config?.cornerRadius, 6, 20, preset.cornerRadius));
+  const cornerRadius = Math.round(clamp(config?.cornerRadius, 6, 18, preset.cornerRadius));
   const proseLineHeight = Number(clamp(config?.proseLineHeight, 1.45, 1.85, preset.proseLineHeight).toFixed(2));
-  const readingBackdrop = typeof config?.readingBackdrop === 'boolean'
-    ? config.readingBackdrop
-    : preset.readingBackdrop;
+  const sidebarAccents = typeof config?.sidebarAccents === 'boolean' ? config.sidebarAccents : preset.sidebarAccents;
+  const canvasPattern = config?.canvasPattern || preset.canvasPattern;
+  const patternOpacity = clamp(config?.patternOpacity, 0.03, 0.20, preset.patternOpacity);
+  const decorPack = config?.decorPack || preset.decorPack;
 
-  if (preset.preserveHostColors) {
-    return [
-      buildWallpaperCanvasCss(hasWallpaper, 'var(--border, rgba(128,128,128,0.16))'),
-      buildNativeOpticalCss({ surface, dark: activeDark, blurPx, cornerRadius, proseLineHeight, readingBackdrop, hasWallpaper }),
-      buildFontCss(config?.uiFont, config?.monoFont),
-      customCss ? `/* User custom.css */\n${customCss}` : '',
-    ].filter(Boolean).join('\n');
-  }
+  const patternUri = buildCanvasPatternDataUri(canvasPattern, {
+    inkColor: t.foreground,
+    accentColor: t.primary,
+    opacity: patternOpacity,
+    dark: activeDark,
+  });
+  const cornerArtUri = buildCornerArtDataUri(decorPack, {
+    accentColor: t.primary,
+    codeColor: t.codeForeground,
+    inkColor: t.foreground,
+    dark: activeDark,
+  });
+  const sidebarDecorUri = buildSidebarDecorDataUri(decorPack, {
+    accentColor: t.primary,
+    codeColor: t.codeForeground,
+    dark: activeDark,
+  });
+  const dividerUri = buildDividerOrnamentDataUri(decorPack, {
+    accentColor: t.primary,
+    codeColor: t.codeForeground,
+  });
 
   return [
-    buildTokenVariablesCss(preset, activeDark, hasWallpaper, cornerRadius, proseLineHeight),
-    buildWallpaperCanvasCss(hasWallpaper, preset.tokens.borderHairline),
-    buildCuratedSurfaceAndChromeCss(preset, { surface, dark: activeDark, blurPx, cornerRadius, readingBackdrop, hasWallpaper }),
-    buildTypographyAndMarkdownCss(preset, { surface, cornerRadius, proseLineHeight }),
+    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight),
+    buildSolidChromeAndCanvasCss(t, { cornerRadius, patternUri, cornerArtUri, decorPack, sidebarDecorUri }),
+    buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
+    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents }),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
 }
 
-function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '' }) {
-  const preset = resolveEffectivePreset(config, dark);
-  const t = preset.tokens;
-  const surface = normalizeSurface(config?.surface, preset.surface);
-  const wpMode = config?.wallpaper || preset.wallpaper;
-  const preserveHostColors = Boolean(preset.preserveHostColors);
+function buildSingleVariant(config, { dark, customCss = '' }) {
+  const { preset, dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, dark);
+  const decorPack = config?.decorPack || preset.decorPack;
+  const css = buildVariantCss(config, { dark, customCss });
 
-  let resolvedUri = '';
-  let autoOpticalAmbient = false;
+  const cornerArtUri = buildCornerArtDataUri(decorPack, {
+    accentColor: t.primary,
+    codeColor: t.codeForeground,
+    inkColor: t.foreground,
+    dark: activeDark,
+  });
 
-  if (wpMode === 'custom') {
-    resolvedUri = wallpaperDataUri || '';
-  } else if (wpMode === 'ambient' && surface !== 'solid') {
-    resolvedUri = wallpaperDataUri || buildAmbientWallpaperDataUri(preset.id, dark, { force: true });
-  } else if (wpMode === 'none' && !preserveHostColors && (surface === 'frosted' || surface === 'liquid')) {
-    // Engage subtle ambient optical light field so frosted/liquid glass refracts real tonal depth
-    resolvedUri = buildAmbientWallpaperDataUri(preset.id, dark, { force: true });
-    autoOpticalAmbient = Boolean(resolvedUri);
-  }
-
-  const hasWallpaper = Boolean(resolvedUri);
-  const css = buildVariantCss(config, { dark, customCss, hasWallpaper });
-
-  const baseOpacity = clamp(config?.wallpaperOpacity, 0.1, 1.0, preset.wallpaperOpacity);
-  const opacity = autoOpticalAmbient
-    ? Number(Math.min(surface === 'liquid' ? 0.90 : 0.72, baseOpacity).toFixed(2))
-    : baseOpacity;
-  const blur = autoOpticalAmbient ? 0 : Math.round(clamp(config?.wallpaperBlur, 0, 24, preset.wallpaperBlur));
-  const baseScrim = clamp(config?.wallpaperScrim, 0.0, 0.85, preset.wallpaperScrim);
-  const scrim = autoOpticalAmbient
-    ? Number(Math.min(0.85, surface === 'liquid' ? Math.max(0.06, baseScrim) : Math.max(0.16, baseScrim + 0.08)).toFixed(2))
-    : baseScrim;
-
-  const wpBaseColor = preserveHostColors
-    ? (dark ? t.wallpaperBaseDark : t.wallpaperBaseLight)
-    : t.wallpaperBase;
-  const wpVeilRgb = preserveHostColors
-    ? (dark ? t.wallpaperVeilRgbDark : t.wallpaperVeilRgbLight)
-    : t.wallpaperVeilRgb;
-
-  const wallpaper = hasWallpaper
+  const decor = cornerArtUri
     ? {
-        dataUri: resolvedUri,
-        opacity,
-        blur,
-        scrim,
-        baseColor: wpBaseColor,
-        veil: `linear-gradient(180deg, rgba(${wpVeilRgb}, ${(scrim * 0.86).toFixed(3)}) 0%, rgba(${wpVeilRgb}, ${scrim.toFixed(3)}) 58%, rgba(${wpVeilRgb}, ${Math.min(0.92, scrim + 0.08).toFixed(3)}) 100%)`,
+        pack: decorPack,
+        cornerArtUri,
+        accentColor: t.primary,
+        codeColor: t.codeForeground,
       }
     : null;
 
-  let titleBar = null;
-  if (preserveHostColors) {
-    if (hasWallpaper) {
-      titleBar = {
-        color: '#00000000',
-        symbolColor: dark ? t.titleBarSymbolDark : t.titleBarSymbolLight,
-      };
-    }
-  } else {
-    titleBar = {
-      color: hasWallpaper || surface !== 'solid' ? '#00000000' : t.titleBarSolid,
-      symbolColor: t.titleBarSymbol,
-    };
-  }
+  const titleBar = {
+    color: t.titleBarSolid,
+    symbolColor: t.titleBarSymbol,
+  };
 
   return {
-    dark: Boolean(dark),
+    dark: Boolean(activeDark),
     presetId: preset.id,
-    preserveHostColors,
     css,
-    wallpaper,
+    decor,
     titleBar,
+    effectivePalette: {
+      canvas: t.canvas,
+      sidebar: t.sidebar,
+      surface: t.surface,
+      accent: t.primary,
+      foreground: t.foreground,
+      codeColor: t.codeForeground,
+    },
   };
 }
 
-export function buildThemeBundle(config = {}, {
-  customCss = '',
-  lightWallpaperDataUri = '',
-  darkWallpaperDataUri = '',
-  wallpaperLightUri = '',
-  wallpaperDarkUri = '',
-  wallpaperDataUri = '',
-} = {}) {
+export function buildThemeBundle(config = {}, { customCss = '' } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const themeMode = ['light', 'dark', 'system'].includes(config?.themeMode)
     ? config.themeMode
     : basePreset.themeMode;
   const paused = Boolean(config?.paused);
-  const preserveHostColors = Boolean(basePreset.preserveHostColors);
-
-  const lightUri = lightWallpaperDataUri || wallpaperLightUri || wallpaperDataUri || '';
-  const darkUri = darkWallpaperDataUri || wallpaperDarkUri || wallpaperDataUri || '';
 
   const variants = {
-    light: buildSingleVariant(config, { dark: false, customCss, wallpaperDataUri: lightUri }),
-    dark: buildSingleVariant(config, { dark: true, customCss, wallpaperDataUri: darkUri }),
+    light: buildSingleVariant(config, { dark: false, customCss }),
+    dark: buildSingleVariant(config, { dark: true, customCss }),
   };
 
   const payload = {
     preset: basePreset.id,
     themeMode,
     paused,
-    preserveHostColors,
+    hasCustomColors: hasCustomColors(config?.customColors),
     variants,
   };
 
@@ -1084,7 +968,7 @@ export function buildApplyExpression(bundle) {
   return `(() => {
   const B = ${serialized};
   const STYLE_ID = ${JSON.stringify(STYLE_ELEMENT_ID)};
-  const WP_ID = ${JSON.stringify(WALLPAPER_ELEMENT_ID)};
+  const DECOR_ID = ${JSON.stringify(DECOR_ELEMENT_ID)};
   const root = document.documentElement;
   if (!root) return { applied: false, reason: 'no-root', deferredBody: false, dark: false, paused: Boolean(B.paused), hash: B.hash };
 
@@ -1195,7 +1079,8 @@ export function buildApplyExpression(bundle) {
     stopMediaListener();
     stopBodyWait();
     document.getElementById(STYLE_ID)?.remove();
-    document.getElementById(WP_ID)?.remove();
+    document.getElementById(DECOR_ID)?.remove();
+    document.getElementById('agy-pure-theme-wallpaper')?.remove();
     const saved = window.__agyPureThemeSaved;
     if (saved) {
       restoreClasses(root, saved.htmlClasses);
@@ -1203,7 +1088,6 @@ export function buildApplyExpression(bundle) {
       restoreTitleBar();
     }
     root.removeAttribute('data-agy-pure-theme');
-    root.removeAttribute('data-agy-pure-theme-native');
     root.setAttribute('data-agy-pure-theme-paused', 'true');
     root.dataset.agyPureThemeHash = B.hash;
     root.dataset.agyPureThemePreset = B.preset || '';
@@ -1211,14 +1095,11 @@ export function buildApplyExpression(bundle) {
     return { applied: true, paused: true, deferredBody: false, dark: detectHostDark(), hash: B.hash };
   }
 
-  const mq = (B.themeMode === 'system' || B.preserveHostColors) && typeof window.matchMedia === 'function'
+  const mq = B.themeMode === 'system' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
   const pickVariant = () => {
-    if (B.preserveHostColors) {
-      return detectHostDark() ? B.variants.dark : B.variants.light;
-    }
     if (B.themeMode === 'dark') return B.variants.dark;
     if (B.themeMode === 'light') return B.variants.light;
     return mq?.matches ? B.variants.dark : B.variants.light;
@@ -1229,37 +1110,24 @@ export function buildApplyExpression(bundle) {
     if (!body) return false;
     ensureSnapshot();
     const isDark = Boolean(variant.dark);
+    applyClasses(body, isDark);
 
-    if (variant.preserveHostColors) {
-      if (window.__agyPureThemeSaved?.bodyClasses) {
-        restoreClasses(body, window.__agyPureThemeSaved.bodyClasses);
+    // Clean up any legacy v2 wallpaper node if upgrading hot
+    document.getElementById('agy-pure-theme-wallpaper')?.remove();
+
+    // Mount subtle bottom-left status marker on body when decorPack is enabled (corner art lives cleanly inside conversation-view background so Overview never covers it)
+    const existingDecor = document.getElementById(DECOR_ID);
+    if (variant.decor && variant.decor.cornerArtUri) {
+      const host = existingDecor || document.createElement('div');
+      host.id = DECOR_ID;
+      host.setAttribute('aria-hidden', 'true');
+      host.setAttribute('data-agy-decor-pack', variant.decor.pack || '');
+      host.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;z-index:0;';
+      if (!existingDecor) {
+        body.appendChild(host);
       }
-    } else {
-      applyClasses(body, isDark);
-    }
-
-    const existingWp = document.getElementById(WP_ID);
-    if (variant.wallpaper && variant.wallpaper.dataUri) {
-      const wp = existingWp || document.createElement('div');
-      wp.id = WP_ID;
-      wp.setAttribute('aria-hidden', 'true');
-      wp.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:' + variant.wallpaper.baseColor + ';';
-
-      const img = document.createElement('div');
-      const blur = Number(variant.wallpaper.blur || 0);
-      const scale = blur > 0 ? ' scale(1.06)' : '';
-      const filterStr = blur > 0 ? 'filter:blur(' + blur + 'px);' : '';
-      img.style.cssText = 'position:absolute;inset:0;background-image:url("' + variant.wallpaper.dataUri + '");background-size:cover;background-position:center;opacity:' + variant.wallpaper.opacity + ';transform:translateZ(0)' + scale + ';' + filterStr;
-
-      const veil = document.createElement('div');
-      veil.style.cssText = 'position:absolute;inset:0;background:' + variant.wallpaper.veil + ';';
-
-      wp.replaceChildren(img, veil);
-      if (!existingWp) {
-        body.prepend(wp);
-      }
-    } else if (existingWp) {
-      existingWp.remove();
+    } else if (existingDecor) {
+      existingDecor.remove();
     }
 
     if (variant.titleBar) {
@@ -1273,17 +1141,15 @@ export function buildApplyExpression(bundle) {
           window.__agyPureThemeTitleOverridden = true;
         }
       } catch {}
-    } else if (variant.preserveHostColors && window.__agyPureThemeTitleOverridden) {
-      restoreTitleBar();
     }
     return true;
   };
 
   const applyVariant = (variant, force = false) => {
     const isDark = Boolean(variant.dark);
-    const modeLabel = variant.preserveHostColors ? 'native' : (isDark ? 'dark' : 'light');
+    const modeLabel = isDark ? 'dark' : 'light';
     const existingStyle = document.getElementById(STYLE_ID);
-    const existingWp = document.getElementById(WP_ID);
+    const existingDecor = document.getElementById(DECOR_ID);
     const body = document.body;
 
     if (
@@ -1292,7 +1158,7 @@ export function buildApplyExpression(bundle) {
       root.getAttribute('data-agy-pure-theme') === modeLabel &&
       !root.getAttribute('data-agy-pure-theme-paused') &&
       existingStyle &&
-      (!variant.wallpaper || !body || existingWp)
+      (!variant.decor || !body || existingDecor)
     ) {
       return { applied: false, reason: 'unchanged', paused: false, deferredBody: !body, dark: isDark, hash: B.hash };
     }
@@ -1308,17 +1174,8 @@ export function buildApplyExpression(bundle) {
       styleParent.appendChild(styleEl);
     }
 
-    if (variant.preserveHostColors) {
-      if (window.__agyPureThemeSaved?.htmlClasses) {
-        restoreClasses(root, window.__agyPureThemeSaved.htmlClasses);
-      }
-      root.setAttribute('data-agy-pure-theme', 'native');
-      root.setAttribute('data-agy-pure-theme-native', 'true');
-    } else {
-      applyClasses(root, isDark);
-      root.setAttribute('data-agy-pure-theme', modeLabel);
-      root.removeAttribute('data-agy-pure-theme-native');
-    }
+    applyClasses(root, isDark);
+    root.setAttribute('data-agy-pure-theme', modeLabel);
     root.removeAttribute('data-agy-pure-theme-paused');
     root.dataset.agyPureThemeHash = B.hash;
     root.dataset.agyPureThemePreset = variant.presetId || B.preset || '';
@@ -1382,12 +1239,13 @@ export function buildApplyExpression(bundle) {
 
 export const REMOVE_EXPRESSION = `(() => {
   const STYLE_ID = ${JSON.stringify(STYLE_ELEMENT_ID)};
-  const WP_ID = ${JSON.stringify(WALLPAPER_ELEMENT_ID)};
+  const DECOR_ID = ${JSON.stringify(DECOR_ELEMENT_ID)};
   const DRAWER_ID = 'agy-pure-theme-drawer-host';
   const TRIGGER_STYLE_ID = 'agy-pure-theme-trigger-style';
 
   document.getElementById(STYLE_ID)?.remove();
-  document.getElementById(WP_ID)?.remove();
+  document.getElementById(DECOR_ID)?.remove();
+  document.getElementById('agy-pure-theme-wallpaper')?.remove();
   document.getElementById(TRIGGER_STYLE_ID)?.remove();
 
   if (typeof window.__agyPureThemeMediaCleanup === 'function') {

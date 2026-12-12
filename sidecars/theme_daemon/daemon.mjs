@@ -12,19 +12,20 @@ import {
   CURATED_MONO_FONTS,
   CURATED_UI_FONTS,
   DEFAULT_RAW_CONFIG,
-  deleteWallpaper,
+  deleteUserCustomTheme,
+  getDecorCatalog,
+  getPatternCatalog,
   getPresetCatalog,
   isPluginEnabledInHostConfig,
-  listWallpapers,
   loadCustomCss,
   loadRawConfig,
   loadThemeConfigWithStatus,
   patchRawConfig,
+  QUICK_ACCENTS,
   resolvePaths,
-  resolveWallpaperDataUri,
   saveCustomCss,
   saveRawConfig,
-  saveUploadedWallpaper,
+  saveUserCustomTheme,
   writeJsonAtomic,
 } from '../../src/config.mjs';
 import {
@@ -44,16 +45,15 @@ import {
   DRAWER_HOST_ID,
 } from '../../src/drawer-ui.mjs';
 
-const MAX_BINDING_PAYLOAD_BYTES = 16 * 1024 * 1024;
+const MAX_BINDING_PAYLOAD_BYTES = 1 * 1024 * 1024;
 
 const ALLOWED_RPC_ACTIONS = Object.freeze(
   new Set([
     'getState',
     'patchConfig',
     'resetConfig',
-    'listWallpapers',
-    'uploadWallpaper',
-    'deleteWallpaper',
+    'saveCustomTheme',
+    'deleteCustomTheme',
     'saveCustomCss',
   ]),
 );
@@ -115,7 +115,7 @@ export class ThemeDaemon {
     this.logger = silent ? createLogger({ silent: true }) : logger;
     this.usePidLock = usePidLock;
 
-    this.sessions = new Map(); // pageId -> entry
+    this.sessions = new Map();
     this.watchers = [];
     this.pollTimer = null;
     this.debounceTimer = null;
@@ -129,7 +129,6 @@ export class ThemeDaemon {
     this.cachedConfig = null;
     this.cachedApplyExpr = '';
     this.lastConfigErrorMsg = '';
-    this.lastWallpaperErrorMsg = '';
     this.ownsPidLock = false;
   }
 
@@ -174,7 +173,9 @@ export class ThemeDaemon {
     return {
       config,
       presets: getPresetCatalog(),
-      wallpapers: listWallpapers(this.paths),
+      patterns: getPatternCatalog(),
+      decorPacks: getDecorCatalog(),
+      quickAccents: QUICK_ACCENTS,
       customCss,
       uiFonts: CURATED_UI_FONTS,
       monoFonts: CURATED_MONO_FONTS,
@@ -194,42 +195,15 @@ export class ThemeDaemon {
     }
 
     const customCss = loadCustomCss(this.paths);
-    let wpErr = '';
-    const onWpError = reason => {
-      wpErr = reason;
-    };
-
-    let lightWallpaperDataUri = '';
-    let darkWallpaperDataUri = '';
-    if (!config.paused && (config.wallpaper === 'custom' || config.wallpaper === 'ambient')) {
-      lightWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, false, { onError: onWpError });
-      darkWallpaperDataUri = resolveWallpaperDataUri(config, this.paths, true, { onError: onWpError });
-    }
-
-    if (wpErr) {
-      if (wpErr !== this.lastWallpaperErrorMsg) {
-        this.lastWallpaperErrorMsg = wpErr;
-        this.logger.warn(`Wallpaper warning: ${wpErr}`);
-      }
-    } else {
-      this.lastWallpaperErrorMsg = '';
-    }
-
     const drawerState = this.buildDrawerState(config, customCss);
     const drawerStateSig = JSON.stringify({
       config: drawerState.config,
-      wallpapers: drawerState.wallpapers,
       customCss: drawerState.customCss,
     });
 
     const bundleSig = JSON.stringify({
       config,
       customCss,
-      wallpapers: drawerState.wallpapers,
-      lightLen: lightWallpaperDataUri.length,
-      darkLen: darkWallpaperDataUri.length,
-      lightTail: lightWallpaperDataUri.slice(-32),
-      darkTail: darkWallpaperDataUri.slice(-32),
     });
 
     if (bundleSig === this.cachedSignature && this.cachedBundle) {
@@ -243,11 +217,7 @@ export class ThemeDaemon {
       };
     }
 
-    const bundle = buildThemeBundle(config, {
-      customCss,
-      lightWallpaperDataUri,
-      darkWallpaperDataUri,
-    });
+    const bundle = buildThemeBundle(config, { customCss });
     const applyExpr = buildApplyExpression(bundle);
     const changed = Boolean(this.cachedSignature);
 
@@ -258,7 +228,7 @@ export class ThemeDaemon {
 
     if (changed) {
       this.logger.info(
-        `Theme updated (preset=${config.preset}, mode=${config.themeMode}, surface=${config.surface}, paused=${config.paused}, hash=${bundle.hash})`,
+        `Theme updated (preset=${config.preset}, mode=${config.themeMode}, pattern=${config.canvasPattern}, decor=${config.decorPack}, paused=${config.paused}, hash=${bundle.hash})`,
       );
     }
 
@@ -309,50 +279,20 @@ export class ThemeDaemon {
       return { ok: true, state: this.buildDrawerState() };
     }
 
-    if (action === 'listWallpapers') {
-      const wallpapers = listWallpapers(this.paths);
-      return { ok: true, wallpapers, state: this.buildDrawerState() };
+    if (action === 'saveCustomTheme') {
+      const name = typeof payload?.name === 'string' ? payload.name : '';
+      const { raw, saved } = saveUserCustomTheme(loadRawConfig(this.paths), { name });
+      saveRawConfig(this.paths, raw);
+      await this.syncOnce();
+      return { ok: true, saved, state: this.buildDrawerState() };
     }
 
-    if (action === 'uploadWallpaper') {
-      const dataUri = typeof payload?.dataUri === 'string'
-        ? payload.dataUri
-        : typeof payload?.dataUrl === 'string'
-          ? payload.dataUrl
-          : '';
-      if (!dataUri || Buffer.byteLength(dataUri, 'utf8') > MAX_BINDING_PAYLOAD_BYTES) {
-        return { ok: false, error: 'Wallpaper payload missing or exceeds 16 MiB limit' };
-      }
-      const filename = payload?.filename || payload?.name || 'wallpaper';
-      const saved = saveUploadedWallpaper(this.paths, { filename, dataUri });
-      const nextRaw = patchRawConfig(loadRawConfig(this.paths), {
-        wallpaper: 'custom',
-        wallpaperPath: saved.filename,
-      });
-      saveRawConfig(this.paths, nextRaw);
+    if (action === 'deleteCustomTheme') {
+      const id = typeof payload?.id === 'string' ? payload.id : '';
+      const { raw, deleted } = deleteUserCustomTheme(loadRawConfig(this.paths), id);
+      saveRawConfig(this.paths, raw);
       await this.syncOnce();
-      return { ok: true, filename: saved.filename, state: this.buildDrawerState() };
-    }
-
-    if (action === 'deleteWallpaper') {
-      const filename = typeof payload?.filename === 'string'
-        ? payload.filename
-        : typeof payload?.name === 'string'
-          ? payload.name
-          : '';
-      const result = deleteWallpaper(this.paths, filename);
-      const currentRaw = loadRawConfig(this.paths);
-      const currentWp = String(currentRaw.wallpaperPath || '');
-      const sameFile =
-        process.platform === 'win32'
-          ? currentWp.toLowerCase() === filename.toLowerCase()
-          : currentWp === filename;
-      if (result.deleted && sameFile) {
-        const nextRaw = patchRawConfig(currentRaw, { wallpaper: 'none', wallpaperPath: '' });
-        saveRawConfig(this.paths, nextRaw);
-      }
-      await this.syncOnce();
-      return { ok: true, deleted: result.deleted, state: this.buildDrawerState() };
+      return { ok: true, deleted, state: this.buildDrawerState() };
     }
 
     if (action === 'saveCustomCss') {
@@ -438,7 +378,6 @@ export class ThemeDaemon {
       else if (typeof session.onEvent === 'function') session.onEvent(eventName, fn);
     };
 
-    // Register context & binding listeners BEFORE Runtime.enable so initial contexts are captured
     register('Runtime.executionContextCreated', params => {
       const ctx = params?.context;
       if (ctx && Number.isInteger(ctx.id)) {
@@ -588,7 +527,6 @@ export class ThemeDaemon {
           if (added?.identifier) entry.newDocId = added.identifier;
           entry.hash = bundle.hash;
         } else if (!needsThemeApply) {
-          // Tiny probe on routine polls; never resend large CSS/wallpaper bundles when hash matches
           const probe = await entry.session.evaluate(STATE_PROBE_EXPR);
           const domHash = typeof probe === 'string' ? probe : String(probe?.hash || '');
           const hasDrawer = typeof probe === 'string' ? true : Boolean(probe?.drawer);
@@ -681,14 +619,13 @@ export class ThemeDaemon {
       } catch {}
     };
     watchDir(this.paths.userThemeDir);
-    watchDir(this.paths.wallpapersDir);
     watchDir(this.paths.geminiConfigDir);
   }
 
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon v2.1 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v3.0 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();

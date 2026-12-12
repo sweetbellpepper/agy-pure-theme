@@ -213,7 +213,6 @@ export function deployPluginFiles(sourceRoot, paths = resolvePaths()) {
 
 export function ensureUserThemeDefaults(paths = resolvePaths(), { resetConfig = false } = {}) {
   mkdirSync(paths.userThemeDir, { recursive: true });
-  mkdirSync(paths.wallpapersDir, { recursive: true });
   let createdConfig = false;
   let createdCustomCss = false;
 
@@ -226,7 +225,7 @@ export function ensureUserThemeDefaults(paths = resolvePaths(), { resetConfig = 
     writeFileSync(
       paths.customCssFile,
       [
-        '/* AGY Pure Theme v2.0 — Optional custom CSS overrides (hot-reloaded automatically) */',
+        '/* AGY Pure Theme v3.0 — Optional custom CSS overrides (hot-reloaded automatically) */',
         '/* External @import and remote url() are stripped for strict offline safety. */',
         '',
       ].join('\n'),

@@ -214,9 +214,9 @@ test('installer handles quoted shortcut args, deploys all 10 files, writes minim
     assert.ok(existsSync(join(paths.pluginInstallDir, 'src', 'palettes.mjs')));
     assert.ok(existsSync(join(paths.pluginInstallDir, 'src', 'drawer-ui.mjs')));
 
-    // Fresh config.json is minimal (only { preset: 'crystal-glass' })
+    // Fresh config.json is minimal (only { preset: 'nordic-paper' })
     const userCfg = JSON.parse(readFileSync(paths.userConfigFile, 'utf8'));
-    assert.deepEqual(userCfg, { preset: 'crystal-glass' });
+    assert.deepEqual(userCfg, { preset: 'nordic-paper' });
 
     // Re-patching preserves original quoted args in backup
     patchShortcutsWithBackup(paths, { platform: 'win32', shortcutPaths: [lnkPath], adapter });
