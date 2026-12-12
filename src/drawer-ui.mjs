@@ -1057,10 +1057,19 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  const DRAWER_VER = '3.0.0';
   const existingHost = document.getElementById(CFG.hostId);
-  if (existingHost && typeof window.__agyPureThemeUpdateDrawer === 'function') {
+  if (
+    existingHost &&
+    existingHost.getAttribute('data-agy-drawer-ver') === DRAWER_VER &&
+    typeof window.__agyPureThemeUpdateDrawer === 'function'
+  ) {
     window.__agyPureThemeUpdateDrawer(CFG.initialState);
     return { mounted: false, updated: true };
+  }
+  if (existingHost) {
+    try { window.__agyPureThemeDrawerCleanup?.(); } catch {}
+    try { existingHost.remove(); } catch {}
   }
 
   const mountDrawer = () => {
@@ -1235,7 +1244,7 @@ export function buildDrawerExpression({
     }
 
     // Shadow DOM host
-    const host = el('div', { id: CFG.hostId });
+    const host = el('div', { id: CFG.hostId, attrs: { 'data-agy-drawer-ver': DRAWER_VER } });
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.appendChild(el('style', { text: CFG.css }));
     const rootWrap = el('div', { className: 'agy-root', attrs: { 'data-tone': 'light' } });
