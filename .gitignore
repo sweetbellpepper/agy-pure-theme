@@ -1,0 +1,17 @@
+# Local upstream reference repositories (kept outside version history)
+references/
+
+# Dependencies & runtime artifacts
+node_modules/
+dist/
+*.log
+.bundle-cache.json
+
+# User local overrides
+config.local.json
+custom.css
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
