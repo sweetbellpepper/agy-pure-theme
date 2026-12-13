@@ -50,7 +50,7 @@ const VALID_PNG_1X1_DATA_URI =
 
 function assertSoftLightGlassScoped(css, label = 'theme') {
   // Parse all CSS rule blocks containing backdrop-filter and verify ONLY
-  // user message bubbles and the bottom composer card use soft-light glass.
+  // left sidebar, user message bubbles, and bottom composer card use soft-light glass.
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
   const glassSelectors = [];
   for (const match of css.matchAll(ruleRegex)) {
@@ -59,12 +59,13 @@ function assertSoftLightGlassScoped(css, label = 'theme') {
     if (!body.includes('backdrop-filter')) continue;
     glassSelectors.push(selector);
     const allowed =
-      selector.includes('.surface-composer-card')
+      selector.includes('[data-testid="sidebar-split"] > aside')
+      || selector.includes('.surface-composer-card')
       || selector.includes('[data-testid="user-message-bubble"]');
-    assert.ok(allowed, `${label}: unexpected backdrop-filter outside bubble/composer on selector: ${selector}`);
+    assert.ok(allowed, `${label}: unexpected backdrop-filter outside sidebar/bubble/composer on selector: ${selector}`);
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
-  assert.equal(glassSelectors.length, 2, `${label}: expected soft-light glass strictly on composer + user bubble`);
+  assert.equal(glassSelectors.length, 3, `${label}: expected soft-light glass strictly on left sidebar + composer + user bubble`);
 }
 
 test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {
@@ -216,38 +217,52 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     decorPack: 'constellation',
     wallpaper: 'custom',
     wallpaperPath: 'sky.png',
-    wallpaperSidebarOpacity: 0.24,
+    glassSidebarOpacity: 0.24,
+    glassBubbleOpacity: 0.44,
+    glassComposerOpacity: 0.60,
   });
   assert.equal(raw.customColors.accent, '#7DD3FC');
   assert.equal(raw.wallpaper, 'custom');
-  assert.equal(raw.wallpaperSidebarOpacity, 0.24);
+  assert.equal(raw.glassSidebarOpacity, 0.24);
+  assert.equal(raw.glassBubbleOpacity, 0.44);
+  assert.equal(raw.glassComposerOpacity, 0.60);
 
   const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
   assert.equal(saved.name, '浅蓝炭黑');
   assert.equal(withSaved.savedThemes.length, 1);
 
-  // Switching presets clears customColors overrides while preserving savedThemes, fonts, and custom wallpaper
+  // Switching presets clears customColors overrides while preserving savedThemes, fonts, wallpaper & glass opacities
   const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'glacier-mist' });
   assert.equal(switched.preset, 'glacier-mist');
   assert.equal(switched.customColors, undefined);
   assert.equal(switched.uiFont, 'Inter');
   assert.equal(switched.wallpaper, 'custom');
   assert.equal(switched.wallpaperPath, 'sky.png');
-  assert.equal(switched.wallpaperSidebarOpacity, 0.24);
+  assert.equal(switched.glassSidebarOpacity, 0.24);
+  assert.equal(switched.glassBubbleOpacity, 0.44);
+  assert.equal(switched.glassComposerOpacity, 0.60);
   assert.equal(switched.savedThemes.length, 1);
 
-  // Verify light-mode de-haze perceptual scrim calibration + independent sidebar opacity control
+  // Legacy wallpaperSidebarOpacity migrates smoothly into glassSidebarOpacity
+  assert.equal(normalizeThemeConfig({ wallpaperSidebarOpacity: 0.34 }).glassSidebarOpacity, 0.34);
+
+  // Verify light-mode de-haze perceptual scrim calibration + 3 independent soft-light glass opacities
   const wpBundle = buildThemeBundle(
     normalizeThemeConfig({
       preset: 'warm-manuscript',
       wallpaper: 'custom',
       wallpaperPath: 'sky.png',
       wallpaperScrim: 0.70,
-      wallpaperSidebarOpacity: 0.28,
+      glassSidebarOpacity: 0.28,
+      glassBubbleOpacity: 0.46,
+      glassComposerOpacity: 0.62,
     }),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
   assert.equal(wpBundle.variants.dark.wallpaper.effectiveScrim, 0.70);
+  assert.equal(wpBundle.variants.dark.wallpaper.sidebarOpacity, 0.28);
+  assert.equal(wpBundle.variants.dark.wallpaper.bubbleOpacity, 0.46);
+  assert.equal(wpBundle.variants.dark.wallpaper.composerOpacity, 0.62);
   assert.ok(
     wpBundle.variants.light.wallpaper.effectiveScrim < wpBundle.variants.dark.wallpaper.effectiveScrim,
     'Light mode must apply perceptual de-haze scrim calibration lower than dark mode',
@@ -255,21 +270,24 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('contrast('));
   assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('saturate('));
   assert.equal(wpBundle.variants.dark.wallpaper.imageFilter, '');
-  assert.ok(wpBundle.variants.dark.css.includes('rgba(24, 23, 21, 0.28)'));
-  assert.equal(wpBundle.variants.dark.css.includes('rgba(24, 23, 21, 0.88)'), false);
+  assert.ok(wpBundle.variants.dark.css.includes(', 0.28)'));
+  assert.ok(wpBundle.variants.dark.css.includes(', 0.46)'));
+  assert.ok(wpBundle.variants.dark.css.includes(', 0.62)'));
 
-  const zeroSidebarBundle = buildThemeBundle(
+  const zeroGlassBundle = buildThemeBundle(
     normalizeThemeConfig({
       preset: 'warm-manuscript',
       wallpaper: 'custom',
       wallpaperPath: 'sky.png',
       wallpaperScrim: 0.65,
-      wallpaperSidebarOpacity: 0,
+      glassSidebarOpacity: 0,
+      glassBubbleOpacity: 0,
+      glassComposerOpacity: 0,
     }),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
-  assert.ok(zeroSidebarBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
-  assert.ok(zeroSidebarBundle.variants.light.css.includes('--sidebar: transparent !important;'));
+  assert.ok(zeroGlassBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
+  assert.ok(zeroGlassBundle.variants.light.css.includes('--sidebar: transparent !important;'));
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
   assert.equal(deleted, true);

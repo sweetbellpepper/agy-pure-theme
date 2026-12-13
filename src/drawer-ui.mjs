@@ -1231,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.5.0';
+  const DRAWER_VER = '3.6.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -2293,14 +2293,6 @@ export function buildDrawerExpression({
       format: v => Math.round(v * 100) + '%',
       onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
     });
-    const wpSidebarSlider = makeSlider({
-      label: '侧栏与顶栏遮罩（越低越透）',
-      min: 0,
-      max: 0.95,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ wallpaperSidebarOpacity: Number(v.toFixed(2)) }, imm),
-    });
     const wpOpacitySlider = makeSlider({
       label: '背景图片可见度',
       min: 0.15,
@@ -2328,9 +2320,64 @@ export function buildDrawerExpression({
       wpListEl,
       el('div', { className: 'agy-slider-group', style: { marginTop: '9px' } }, [
         wpScrimSlider.row,
-        wpSidebarSlider.row,
         wpOpacitySlider.row,
         wpBlurSlider.row,
+      ]),
+    ]);
+
+    // 1.5 HyperOS 4 Soft-Light Glass — 3 Independent Controls (Left Sidebar, User Bubble, Bottom Composer)
+    const glassSidebarSlider = makeSlider({
+      label: '左侧边栏玻璃浓度（越低越透）',
+      min: 0,
+      max: 0.95,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ glassSidebarOpacity: Number(v.toFixed(2)) }, imm),
+    });
+    const glassBubbleSlider = makeSlider({
+      label: '我发的消息框玻璃浓度',
+      min: 0,
+      max: 0.95,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ glassBubbleOpacity: Number(v.toFixed(2)) }, imm),
+    });
+    const glassComposerSlider = makeSlider({
+      label: '底部输入栏玻璃浓度',
+      min: 0,
+      max: 0.95,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ glassComposerOpacity: Number(v.toFixed(2)) }, imm),
+    });
+    const glassSyncBtn = el('button', {
+      type: 'button',
+      className: 'agy-pill-toggle',
+      text: '同步同浓度',
+      attrs: { title: '将左侧栏与底部输入栏同步为当前消息框浓度（已一致时恢复默认 52%）' },
+      onClick: () => {
+        const c = state.config || {};
+        const bb = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
+        const sb = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
+        const cp = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
+        const target = (sb === bb && cp === bb) ? 0.52 : bb;
+        sendPatch({
+          glassSidebarOpacity: target,
+          glassBubbleOpacity: target,
+          glassComposerOpacity: target,
+        }, true);
+      },
+    });
+    const softGlassSection = el('div', { className: 'agy-section' }, [
+      el('div', { className: 'agy-section-head' }, [
+        el('span', { className: 'agy-section-title', text: '柔光玻璃材质' }),
+        glassSyncBtn,
+      ]),
+      el('div', { className: 'agy-section-desc', text: '作用于左侧边栏、我发的消息框与底部输入栏，三处默认同浓度（52%），可分别微调' }),
+      el('div', { className: 'agy-slider-group', style: { marginTop: '6px' } }, [
+        glassSidebarSlider.row,
+        glassBubbleSlider.row,
+        glassComposerSlider.row,
       ]),
     ]);
 
@@ -2572,6 +2619,7 @@ export function buildDrawerExpression({
     const advancedSection = el('div', { className: 'agy-section' }, [foldBtn, foldBody]);
 
     paneDecor.appendChild(wallpaperSection);
+    paneDecor.appendChild(softGlassSection);
     paneDecor.appendChild(patternSection);
     paneDecor.appendChild(decorSection);
     paneDecor.appendChild(readabilitySection);
@@ -2643,11 +2691,20 @@ export function buildDrawerExpression({
       wpScrimSlider.input.disabled = !wpActive;
       wpScrimSlider.row.setAttribute('data-muted', String(!wpActive));
 
-      const sbOpVal = Number.isFinite(Number(c.wallpaperSidebarOpacity)) ? Number(c.wallpaperSidebarOpacity) : 0.30;
-      wpSidebarSlider.input.value = String(sbOpVal);
-      wpSidebarSlider.valEl.textContent = wpSidebarSlider.format(sbOpVal);
-      wpSidebarSlider.input.disabled = !wpActive;
-      wpSidebarSlider.row.setAttribute('data-muted', String(!wpActive));
+      const glassSbVal = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
+      glassSidebarSlider.input.value = String(glassSbVal);
+      glassSidebarSlider.valEl.textContent = glassSidebarSlider.format(glassSbVal);
+
+      const glassBbVal = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
+      glassBubbleSlider.input.value = String(glassBbVal);
+      glassBubbleSlider.valEl.textContent = glassBubbleSlider.format(glassBbVal);
+
+      const glassCpVal = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
+      glassComposerSlider.input.value = String(glassCpVal);
+      glassComposerSlider.valEl.textContent = glassComposerSlider.format(glassCpVal);
+
+      const allGlassMatched = glassSbVal === glassBbVal && glassCpVal === glassBbVal;
+      glassSyncBtn.textContent = allGlassMatched ? '恢复 52%' : '同步同浓度';
 
       const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
       wpOpacitySlider.input.value = String(opVal);

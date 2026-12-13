@@ -10,6 +10,7 @@ import {
   CANVAS_PATTERNS,
   DEFAULT_PRESET_ID,
   hasCustomColors,
+  mixHex,
   resolveCounterpartPresetId,
   resolveEffectiveTokens,
   rgba,
@@ -46,10 +47,10 @@ function resolveEffectivePresetAndTokens(config, dark) {
   };
 }
 
-function resolveEffectiveSidebarAlpha(rawSidebarOpacity, dark) {
-  const op = clamp(rawSidebarOpacity, 0.0, 0.95, 0.30);
+function resolveGlassAlpha(rawOpacity, dark) {
+  const op = clamp(rawOpacity, 0.0, 0.95, 0.52);
   if (op <= 0) return 0;
-  return dark ? op : Number(Math.pow(op, 1.18).toFixed(3));
+  return dark ? op : Number(Math.pow(op, 1.08).toFixed(3));
 }
 
 function resolveEffectiveWallpaperScrim(rawScrim, dark) {
@@ -60,16 +61,15 @@ function resolveEffectiveWallpaperScrim(rawScrim, dark) {
   return dark ? s : Number(Math.pow(s, 1.55).toFixed(3));
 }
 
-function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha = 0.30) {
+function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha = 0.52) {
   const s = t.syntax;
   const e = t.editor;
   const c = t.charts;
   const sp = t.sidebarPalette;
   const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
   const shellToken = hasWallpaper ? 'transparent' : t.shell;
-  const sidebarToken = hasWallpaper
-    ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.sidebar, sidebarAlpha))
-    : t.sidebar;
+  const sidebarBaseHex = dark ? mixHex(t.sidebar, t.surface, 0.45) : t.sidebar;
+  const sidebarToken = sidebarAlpha <= 0 ? 'transparent' : rgba(sidebarBaseHex, sidebarAlpha);
 
   return `
 :root,
@@ -226,7 +226,9 @@ function buildSolidChromeAndCanvasCss(t, {
   decorPack,
   sidebarDecorUri,
   hasWallpaper,
-  sidebarAlpha = 0.30,
+  sidebarAlpha = 0.52,
+  bubbleAlpha = 0.52,
+  composerAlpha = 0.52,
 }) {
   const rCard = cornerRadius;
   const rAssistantCard = Math.max(7, cornerRadius - 2);
@@ -256,28 +258,45 @@ function buildSolidChromeAndCanvasCss(t, {
     ? `background-image: ${convBgImages.join(', ')} !important; background-repeat: ${convBgRepeats.join(', ')} !important; background-position: ${convBgPositions.join(', ')} !important; background-size: ${convBgSizes.join(', ')} !important;`
     : 'background-image: none !important;';
 
-  const titleAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.95, Number((sidebarAlpha * 1.1).toFixed(3)));
-  const toolbarAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.95).toFixed(3)));
+  const titleAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.95, Number((sidebarAlpha * 0.92).toFixed(3)));
+  const toolbarAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.80).toFixed(3)));
+  const auxAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.86).toFixed(3)));
   const titleBg = hasWallpaper ? (titleAlpha <= 0 ? 'transparent' : rgba(t.titleBg, titleAlpha)) : t.titleBg;
   const toolbarBg = hasWallpaper ? (toolbarAlpha <= 0 ? 'transparent' : rgba(t.canvas, toolbarAlpha)) : t.canvas;
-  const sidebarBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.sidebar, sidebarAlpha)) : t.sidebar;
-  const auxBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.auxBg, sidebarAlpha)) : t.auxBg;
+  const auxBg = hasWallpaper ? (auxAlpha <= 0 ? 'transparent' : rgba(t.auxBg, auxAlpha)) : t.auxBg;
   const bubbleAccent = t.bubbleAccent || t.primary;
 
-  // Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) tokens — scoped strictly to user bubbles & bottom composer
-  const bubbleBackdrop = dark
-    ? 'blur(22px) saturate(1.50) brightness(1.12)'
+  // Unified Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) recipe across 3 focal zones:
+  // 1) Left Primary Sidebar  2) User Message Bubble  3) Bottom Composer Dock
+  const softGlassBackdrop = dark
+    ? 'blur(22px) saturate(1.52) brightness(1.10)'
     : 'blur(20px) saturate(1.55) brightness(1.06)';
-  const composerBackdrop = dark
-    ? 'blur(24px) saturate(1.50) brightness(1.10)'
-    : 'blur(22px) saturate(1.55) brightness(1.05)';
 
-  const bubbleGlassBg = dark
-    ? rgba(t.bubbleBg, hasWallpaper ? 0.52 : 0.72)
-    : rgba(t.bubbleBg, hasWallpaper ? 0.56 : 0.78);
+  const sheenScale = a => (a <= 0 ? 0.25 : Math.min(1, 0.35 + a * 0.95));
+
+  // 1) Left Sidebar Soft-Light Glass
+  const sidebarGlassBase = dark ? mixHex(t.sidebar, t.surface, 0.45) : t.sidebar;
+  const sidebarGlassBg = sidebarAlpha <= 0 ? 'transparent' : rgba(sidebarGlassBase, sidebarAlpha);
+  const sbSheen = sheenScale(sidebarAlpha);
+  const sidebarGlassSheen = dark
+    ? `linear-gradient(155deg, rgba(255, 255, 255, ${(0.12 * sbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.022 * sbSheen).toFixed(3)}) 48%, ${rgba(t.primary, Number((0.07 * sbSheen).toFixed(3)))} 100%)`
+    : `linear-gradient(155deg, rgba(255, 255, 255, ${(0.52 * sbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.14 * sbSheen).toFixed(3)}) 48%, ${rgba(t.primary, Number((0.06 * sbSheen).toFixed(3)))} 100%)`;
+  const sidebarGlassRim = dark
+    ? 'rgba(255, 255, 255, 0.14)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.72)' : t.borderHairline);
+  const sidebarGlassShadow = dark
+    ? 'inset -1px 0 0 rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)'
+    : 'inset -1px 0 0 rgba(255, 255, 255, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.76)';
+  const sidebarBgCss = hasDecor && sidebarDecorUri
+    ? `background-image: url("${sidebarDecorUri}"), ${sidebarGlassSheen} !important; background-repeat: no-repeat, no-repeat !important; background-position: center bottom 46px, 0 0 !important; background-size: 210px 34px, 100% 100% !important;`
+    : `background-image: ${sidebarGlassSheen} !important; background-repeat: no-repeat !important; background-position: 0 0 !important; background-size: 100% 100% !important;`;
+
+  // 2) User Message Bubble Soft-Light Glass
+  const bubbleGlassBg = bubbleAlpha <= 0 ? 'transparent' : rgba(t.bubbleBg, bubbleAlpha);
+  const bbSheen = sheenScale(bubbleAlpha);
   const bubbleGlassSheen = dark
-    ? `linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, ${rgba(bubbleAccent, 0.11)} 100%)`
-    : `linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 45%, ${rgba(bubbleAccent, 0.10)} 100%)`;
+    ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * bbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * bbSheen).toFixed(3)}) 46%, ${rgba(bubbleAccent, Number((0.11 * bbSheen).toFixed(3)))} 100%)`
+    : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.56 * bbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.16 * bbSheen).toFixed(3)}) 45%, ${rgba(bubbleAccent, Number((0.10 * bbSheen).toFixed(3)))} 100%)`;
   const bubbleGlassRim = dark
     ? 'rgba(255, 255, 255, 0.18)'
     : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
@@ -285,27 +304,30 @@ function buildSolidChromeAndCanvasCss(t, {
     ? 'rgba(255, 255, 255, 0.28)'
     : (hasWallpaper ? 'rgba(255, 255, 255, 0.94)' : rgba(bubbleAccent, 0.48));
   const bubbleGlassShadow = dark
-    ? `inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)`
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)'
     : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 8px 24px -6px ${rgba(bubbleAccent, 0.16)}, 0 2px 6px rgba(15, 23, 42, 0.05)`;
   const bubbleGlassShadowHover = dark
     ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 12px 32px -6px rgba(0, 0, 0, 0.52), 0 0 0 1px ${rgba(bubbleAccent, 0.16)}`
     : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}, 0 2px 8px rgba(15, 23, 42, 0.06)`;
 
-  const composerGlassBg = dark
-    ? rgba(t.composerBg, hasWallpaper ? 0.52 : 0.68)
-    : rgba('#FFFFFF', hasWallpaper ? 0.58 : 0.74);
+  // 3) Bottom Composer Dock Soft-Light Glass (luminance-matched to User Bubble)
+  const composerGlassBase = dark
+    ? mixHex(t.composerBg, t.elevated, 0.45)
+    : mixHex('#FFFFFF', t.bubbleBg, 0.78);
+  const composerGlassBg = composerAlpha <= 0 ? 'transparent' : rgba(composerGlassBase, composerAlpha);
+  const cpSheen = sheenScale(composerAlpha);
   const composerGlassSheen = dark
-    ? `linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.025) 48%, ${rgba(t.primary, 0.07)} 100%)`
-    : `linear-gradient(135deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.20) 48%, ${rgba(t.primary, 0.06)} 100%)`;
+    ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * cpSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * cpSheen).toFixed(3)}) 46%, ${rgba(t.primary, Number((0.08 * cpSheen).toFixed(3)))} 100%)`
+    : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.58 * cpSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.17 * cpSheen).toFixed(3)}) 46%, ${rgba(t.primary, Number((0.07 * cpSheen).toFixed(3)))} 100%)`;
   const composerGlassRim = dark
-    ? 'rgba(255, 255, 255, 0.16)'
-    : (hasWallpaper ? 'rgba(255, 255, 255, 0.78)' : rgba(t.borderSubtle, 0.85));
+    ? 'rgba(255, 255, 255, 0.18)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.borderSubtle, 0.82));
   const composerGlassFocusRim = rgba(t.primary, dark ? 0.50 : 0.44);
   const composerGlassShadow = dark
-    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 14px 38px -8px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.30)'
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 14px 38px -8px rgba(0, 0, 0, 0.54), 0 4px 12px rgba(0, 0, 0, 0.28)'
     : 'inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 12px 34px -8px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05)';
   const composerGlassFocusShadow = dark
-    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 0 0 3px ${rgba(t.primary, 0.16)}, 0 16px 42px -8px ${rgba(t.primary, 0.24)}`
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 0 0 3px ${rgba(t.primary, 0.16)}, 0 16px 42px -8px ${rgba(t.primary, 0.24)}`
     : `inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 ${rgba(t.primary, 0.10)}, 0 0 0 3px ${rgba(t.primary, 0.12)}, 0 14px 38px -8px ${rgba(t.primary, 0.18)}`;
 
   const assistantCardShadow = dark
@@ -355,14 +377,17 @@ main[data-testid="main-content-body"] {
   ${convBgCss}
 }
 
-/* Left primary sidebar shell */
+/* Left primary sidebar shell — HyperOS 4 Soft-Light Glass */
 [data-testid="sidebar-split"] > aside,
 [data-testid="sidebar-split"] > div:first-child > .bg-sidebar,
 [data-testid="sidebar-split"] > div:first-child:not(:has(> .bg-sidebar)) {
   position: relative !important;
-  background-color: ${sidebarBg} !important;
-  ${hasDecor && sidebarDecorUri ? `background-image: url("${sidebarDecorUri}") !important; background-repeat: no-repeat !important; background-position: center bottom 46px !important; background-size: 210px 34px !important;` : 'background-image: none !important;'}
-  border-right: 1px solid ${t.borderHairline} !important;
+  background-color: ${sidebarGlassBg} !important;
+  ${sidebarBgCss}
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border-right: 1px solid ${sidebarGlassRim} !important;
+  box-shadow: ${sidebarGlassShadow} !important;
 }
 ${hasDecor ? `
 [data-testid="sidebar-split"] > aside::before,
@@ -380,7 +405,9 @@ ${hasDecor ? `
 }
 ` : ''}
 [data-testid="sidebar-split"] > aside .bg-sidebar,
-.agy-shell aside .bg-sidebar {
+.agy-shell aside .bg-sidebar,
+[data-testid="conversation-list-sidebar"],
+[data-testid="conversation-list-sidebar"] .bg-sidebar {
   background: transparent !important;
   background-image: none !important;
 }
@@ -415,8 +442,8 @@ ${hasDecor ? `
   position: relative !important;
   background-color: ${composerGlassBg} !important;
   background-image: ${composerGlassSheen} !important;
-  -webkit-backdrop-filter: ${composerBackdrop} !important;
-  backdrop-filter: ${composerBackdrop} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
   border: 1px solid ${composerGlassRim} !important;
   border-radius: ${rComposer}px !important;
   box-shadow: ${composerGlassShadow} !important;
@@ -448,8 +475,8 @@ ${hasDecor && composerBadgeUri ? `
   position: relative !important;
   background-color: ${bubbleGlassBg} !important;
   background-image: ${bubbleGlassSheen} !important;
-  -webkit-backdrop-filter: ${bubbleBackdrop} !important;
-  backdrop-filter: ${bubbleBackdrop} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
   border: 1px solid ${bubbleGlassRim} !important;
   border-radius: ${rBubbleGlass}px !important;
   box-shadow: ${bubbleGlassShadow} !important;
@@ -1090,7 +1117,12 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     dark: activeDark,
   });
 
-  const sidebarAlpha = resolveEffectiveSidebarAlpha(config?.wallpaperSidebarOpacity, activeDark);
+  const rawSidebarOp = config?.glassSidebarOpacity !== undefined
+    ? config.glassSidebarOpacity
+    : config?.wallpaperSidebarOpacity;
+  const sidebarAlpha = resolveGlassAlpha(rawSidebarOp, activeDark);
+  const bubbleAlpha = resolveGlassAlpha(config?.glassBubbleOpacity, activeDark);
+  const composerAlpha = resolveGlassAlpha(config?.glassComposerOpacity, activeDark);
 
   return [
     buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha),
@@ -1106,6 +1138,8 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       sidebarDecorUri,
       hasWallpaper,
       sidebarAlpha,
+      bubbleAlpha,
+      composerAlpha,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
     buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
@@ -1144,7 +1178,12 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
   const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
   const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
   const effectiveScrim = resolveEffectiveWallpaperScrim(wallpaperScrim, activeDark);
-  const wallpaperSidebarOpacity = Number(clamp(config?.wallpaperSidebarOpacity, 0.0, 0.95, 0.30).toFixed(2));
+  const rawSidebarOp = config?.glassSidebarOpacity !== undefined
+    ? config.glassSidebarOpacity
+    : config?.wallpaperSidebarOpacity;
+  const glassSidebarOpacity = Number(clamp(rawSidebarOp, 0.0, 0.95, 0.52).toFixed(2));
+  const glassBubbleOpacity = Number(clamp(config?.glassBubbleOpacity, 0.0, 0.95, 0.52).toFixed(2));
+  const glassComposerOpacity = Number(clamp(config?.glassComposerOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
 
   // Subtle contrast & saturation pre-compensation in light mode counters white-veil haze
@@ -1158,7 +1197,9 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
         opacity: wallpaperOpacity,
         scrim: wallpaperScrim,
         effectiveScrim,
-        sidebarOpacity: wallpaperSidebarOpacity,
+        sidebarOpacity: glassSidebarOpacity,
+        bubbleOpacity: glassBubbleOpacity,
+        composerOpacity: glassComposerOpacity,
         blur: wallpaperBlur,
         imageFilter: lightDehazeFilter,
         baseColor: t.canvas,

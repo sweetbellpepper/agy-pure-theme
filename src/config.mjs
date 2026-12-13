@@ -401,7 +401,12 @@ export function normalizeThemeConfig(raw = {}) {
     typeof merged.wallpaperPath === 'string' ? merged.wallpaperPath.trim().slice(0, 512) : '';
   const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
   const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
-  const wallpaperSidebarOpacity = Number(clampNumber(merged.wallpaperSidebarOpacity, 0.0, 0.95, 0.30).toFixed(2));
+  const rawGlassSidebar = merged.glassSidebarOpacity !== undefined
+    ? merged.glassSidebarOpacity
+    : merged.wallpaperSidebarOpacity;
+  const glassSidebarOpacity = Number(clampNumber(rawGlassSidebar, 0.0, 0.95, 0.52).toFixed(2));
+  const glassBubbleOpacity = Number(clampNumber(merged.glassBubbleOpacity, 0.0, 0.95, 0.52).toFixed(2));
+  const glassComposerOpacity = Number(clampNumber(merged.glassComposerOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 
   const customColors = sanitizeCustomColors(merged.customColors);
@@ -426,7 +431,9 @@ export function normalizeThemeConfig(raw = {}) {
     wallpaperPath,
     wallpaperOpacity,
     wallpaperScrim,
-    wallpaperSidebarOpacity,
+    glassSidebarOpacity,
+    glassBubbleOpacity,
+    glassComposerOpacity,
     wallpaperBlur,
     customColors,
     savedThemes,
@@ -457,7 +464,9 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         wallpaperPath: curNorm.wallpaperPath,
         wallpaperOpacity: curNorm.wallpaperOpacity,
         wallpaperScrim: curNorm.wallpaperScrim,
-        wallpaperSidebarOpacity: curNorm.wallpaperSidebarOpacity,
+        glassSidebarOpacity: curNorm.glassSidebarOpacity,
+        glassBubbleOpacity: curNorm.glassBubbleOpacity,
+        glassComposerOpacity: curNorm.glassComposerOpacity,
         wallpaperBlur: curNorm.wallpaperBlur,
         paused: curNorm.paused,
         customColors: {},
@@ -507,8 +516,14 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   if (nextNorm.wallpaperPath) minimized.wallpaperPath = nextNorm.wallpaperPath;
   if (nextNorm.wallpaperOpacity !== 0.88) minimized.wallpaperOpacity = nextNorm.wallpaperOpacity;
   if (nextNorm.wallpaperScrim !== 0.62) minimized.wallpaperScrim = nextNorm.wallpaperScrim;
-  if (nextNorm.wallpaperSidebarOpacity !== 0.3) {
-    minimized.wallpaperSidebarOpacity = nextNorm.wallpaperSidebarOpacity;
+  if (nextNorm.glassSidebarOpacity !== 0.52) {
+    minimized.glassSidebarOpacity = nextNorm.glassSidebarOpacity;
+  }
+  if (nextNorm.glassBubbleOpacity !== 0.52) {
+    minimized.glassBubbleOpacity = nextNorm.glassBubbleOpacity;
+  }
+  if (nextNorm.glassComposerOpacity !== 0.52) {
+    minimized.glassComposerOpacity = nextNorm.glassComposerOpacity;
   }
   if (nextNorm.wallpaperBlur !== 0) minimized.wallpaperBlur = nextNorm.wallpaperBlur;
   if (Object.keys(nextNorm.customColors).length > 0) {

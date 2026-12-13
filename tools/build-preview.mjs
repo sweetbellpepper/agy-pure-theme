@@ -654,7 +654,9 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--decor' && argv[i + 1]) out.config.decorPack = argv[++i];
     else if (a === '--wallpaper-demo') out.wallpaperDemo = true;
     else if (a === '--scrim' && argv[i + 1]) out.config.wallpaperScrim = Number(argv[++i]);
-    else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.wallpaperSidebarOpacity = Number(argv[++i]);
+    else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.glassSidebarOpacity = Number(argv[++i]);
+    else if (a === '--bubble-opacity' && argv[i + 1]) out.config.glassBubbleOpacity = Number(argv[++i]);
+    else if (a === '--composer-opacity' && argv[i + 1]) out.config.glassComposerOpacity = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
       out.config.customColors = { ...(out.config.customColors || {}), canvas: argv[++i] };
     } else if (a === '--sidebar' && argv[i + 1]) {
