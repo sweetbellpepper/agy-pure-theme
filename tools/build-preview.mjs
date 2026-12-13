@@ -486,7 +486,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v3.4 纯色、四季、签名手稿与星辰主题 · 语义绿代码 · 阅读画布与装饰</span>
+          <span class="pane-crumb-cur">v3.4 纯色、四季、暖光手稿与星辰主题 · 语义绿代码 · 阅读画布与装饰</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">

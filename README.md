@@ -1,6 +1,6 @@
 # AGY Pure Theme v3.4
 
-Pure-appearance **Color, Four Seasons, Signature Manuscript, Stellar Cosmos, Reading Canvas, Custom Background & Pattern Studio** for Google Antigravity.
+Pure-appearance **Color, Four Seasons, Warm Manuscript, Stellar Cosmos, Reading Canvas, Custom Background & Pattern Studio** for Google Antigravity.
 
 - **Zero glass/blur overhead**: 100% crisp, high-contrast solid surfaces (`backdrop-filter`-free).
 - **Native-fidelity semantic green inline code**: Preserves Antigravity's unmistakable semantic green inline code (`--code-foreground`), green string syntax tokens (`--syntax-string`), and green/red diff indicators (`--success` / `--error`).
@@ -12,10 +12,10 @@ Pure-appearance **Color, Four Seasons, Signature Manuscript, Stellar Cosmos, Rea
   - `summer-breeze` (夏 · 晴岚薄荷 — cool mint-white paper, lotus-breeze sidebar, clear sky links, `summer-ripple` line art)
   - `autumn-maple` (秋 · 银杏霜枫 — warm ginkgo parchment, autumn wheat sidebar, maple-amber accent, `autumn-leaf` line art)
   - `winter-frost` (冬 · 初雪冰蓝 — crisp snow-white paper, silvery frost light-blue sidebar & ice-blue accent, zero dark blue, `winter-frost` crystal line art)
-- **Signature Edition — Claude Manuscript (`claude-manuscript` · 暖光手稿, Dual-Mode Daylight & Candlelight)**:
-  - Default Light: warm hand-made ivory paper (`#FAF9F5`) + warm linen sidebar (`#F3F0E8`) + clay-terracotta signature spark (`#C0603C`) + luminous light sky-blue user bubbles, quote bars & link underlines (`#5AA9E0`) + crisp forest-green inline code (`#1F7A47`) and generous `1.72` reading rhythm.
-  - Switchable Dark (`themeMode: 'dark'`): automatically shifts to warm Candlelight Night (`#1E1D1A` / `#181715`, **zero dark blue**) with soft clay-apricot (`#E38B67`), ice-sky blue (`#8CCBF2`), and mint-emerald inline code (`#8BD5A8`).
-  - Paired with `claude-spark` (`灵感星芒`) ornaments: hand-drawn 11-ray terracotta spark inside an open sky-blue ensō ring on the top-left canvas, H2 heading spark glyph, composer mini-spark, sidebar ribbon, and Markdown `<hr>` divider.
+- **Collector Edition — Warm Manuscript (`warm-manuscript` · 暖光手稿, Dual-Mode Daylight & Candlelight)**:
+  - Default Light: warm hand-made ivory paper (`#FAF9F5`) + warm linen sidebar (`#F3F0E8`) + terracotta seal-ink accent (`#C0603C`) + luminous light sky-blue user bubbles, quote bars & link underlines (`#5AA9E0`) + crisp forest-green inline code (`#1F7A47`) and generous `1.72` reading rhythm.
+  - Switchable Dark (`themeMode: 'dark'`): automatically shifts to warm Candlelight Night (`#1E1D1A` / `#181715`, **zero dark blue**) with soft terracotta-apricot (`#E38B67`), ice-sky blue (`#8CCBF2`), and mint-emerald inline code (`#8BD5A8`).
+  - Paired with `ink-quill` (`墨羽书笺`) ornaments: sculptural fountain-pen nib & flowing sky-blue calligraphy ribbon inside a bookplate corner arch, H2 nib prefix, composer nib-and-ink badge, sidebar scroll ribbon, and Markdown `<hr>` fleuron divider.
 - **Special Edition — Stellar Cosmos (`stellar-cosmos` · 星辰曜夜, Dual-Mode Night & Day)**:
   - Default Dark: pure neutral obsidian night sky (`#131316` / `#0C0C0E`, **zero dark blue**) illuminated by luminous light ice-blue (`#68C8FF`) and warm champagne star-gold (`#F4CB72`) + native mint-emerald inline code (`#6EE7B7`).
   - Switchable Daylight (`themeMode: 'light'`): automatically transforms into Starlight Pearl Daylight (`#FAFBFD` canvas + `#EAF2FA` pale celestial blue sidebar + antique star-gold accents) while keeping the bespoke `stellar-astrolabe` celestial ornaments.
@@ -23,10 +23,10 @@ Pure-appearance **Color, Four Seasons, Signature Manuscript, Stellar Cosmos, Rea
 - **Custom Local Background Images**: Upload local PNG / JPG / WEBP wallpapers (≤ 10 MB, magic-byte verified & confined to `wallpapers/`), adjust theme-tinted reading scrim (`wallpaperScrim`), image visibility (`wallpaperOpacity`), and optional image soft-focus (`wallpaperBlur`) — zero `backdrop-filter`.
 - **Reading-Friendly Stationery Canvases (100% Offline SVG)**:
   - `none` (纯色素面), `paper-grain` (细腻纸纹), `notebook-lines` (信笺横格), `soft-grid` (手账米格), `linen-weave` (亚麻布纹), `margin-folio` (书页边线).
-- **Vector Decorative Pattern Components (Classic + Four Seasons + Signature & Stellar)**:
+- **Vector Decorative Pattern Components (Classic + Four Seasons + Manuscript & Stellar)**:
   - Classic: `geometric` (星芒轨环), `botanical` (清雅枝叶), `constellation` (微光星图), `origami` (折纸千鹤)
   - Seasons: `spring-blossom` (春樱落瓣), `summer-ripple` (夏荷清波), `autumn-leaf` (秋枫银杏), `winter-frost` (冬雪霜晶)
-  - Special: `claude-spark` (灵感星芒 — hand-drawn clay spark, open sky-blue ensō ring, H2 heading glyph & manuscript pen flourish), `stellar-astrolabe` (星辰星轨 — crescent moon, 4-point Polaris star & tilted celestial orbit in light ice-blue + champagne star-gold)
+  - Special: `ink-quill` (墨羽书笺 — fountain-pen nib, flowing sky-blue ink ribbon, H2 heading nib glyph & bookplate corner arch), `stellar-astrolabe` (星辰星轨 — crescent moon, 4-point Polaris star & tilted celestial orbit in light ice-blue + champagne star-gold)
   - Renders as subtle top-left conversation watermark (always visible even while the right drawer is open), composer corner badge, sidebar ribbon & crest, and Markdown `<hr>` ornaments.
 - **Left Sidebar & Workspace Differentiation**: Color-coded icons and indicators for New Conversation, Automations, Customizations, Search, Settings, Pinned badge, 5-color rotating Project folders, Active conversation bar, Running emerald strip, Overview panel icons, collapsible thinking/tool pills, and `h2`/`h3` heading hierarchy.
 

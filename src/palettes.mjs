@@ -11,7 +11,7 @@ export const PRESET_ORDER = Object.freeze([
   'summer-breeze',
   'autumn-maple',
   'winter-frost',
-  'claude-manuscript',
+  'warm-manuscript',
   'stellar-cosmos',
 ]);
 
@@ -34,7 +34,7 @@ export const DECOR_PACK_ORDER = Object.freeze([
   'summer-ripple',
   'autumn-leaf',
   'winter-frost',
-  'claude-spark',
+  'ink-quill',
   'stellar-astrolabe',
 ]);
 
@@ -111,7 +111,7 @@ export const DECOR_PACKS = Object.freeze({
   'summer-ripple': Object.freeze({ id: 'summer-ripple', group: 'season', label: '夏荷清波', desc: '夏季轻柔水波荷叶线稿 + 晨露角标，清爽透气' }),
   'autumn-leaf': Object.freeze({ id: 'autumn-leaf', group: 'season', label: '秋枫银杏', desc: '秋季银杏扇叶与霜枫线稿 + 双叶分隔饰，雅致沉静' }),
   'winter-frost': Object.freeze({ id: 'winter-frost', group: 'season', label: '冬雪霜晶', desc: '冬季极简六角霜花晶格线稿 + 冰晶微徽，清冽通透' }),
-  'claude-spark': Object.freeze({ id: 'claude-spark', group: 'special', label: '灵感星芒', desc: '陶土星芒、天青圆环与手稿笔触，点缀标题与分隔线' }),
+  'ink-quill': Object.freeze({ id: 'ink-quill', group: 'special', label: '墨羽书笺', desc: '钢笔笔尖、天青墨韵与书签纹，点缀标题与分隔线' }),
   'stellar-astrolabe': Object.freeze({ id: 'stellar-astrolabe', group: 'special', label: '星辰星轨', desc: '弯月、北极星芒与倾斜椭圆星轨线稿 + 浅蓝星金双色点缀' }),
 });
 
@@ -1408,27 +1408,27 @@ export const THEME_PRESETS = deepFreeze({
   },
 
   /* ============================================================================
-     Signature Edition — Claude Manuscript (Warm Ivory Daylight + Candlelight Night)
-     Warm hand-made paper, clay-terracotta signature spark, light sky-blue accents,
+     Collector Edition — Warm Manuscript (Warm Ivory Daylight + Candlelight Night)
+     Warm hand-made paper, terracotta seal-ink accents, light sky-blue highlights,
      generous reading rhythm. ZERO dark blue in both modes.
      ============================================================================ */
 
-  'claude-manuscript': {
-    id: 'claude-manuscript',
+  'warm-manuscript': {
+    id: 'warm-manuscript',
     group: 'special',
-    badgeTag: 'Claude 签名 · 昼夜双态',
-    glyph: 'spark',
-    name: 'Claude Manuscript',
+    badgeTag: '手稿 · 昼夜双态',
+    glyph: 'quill',
+    name: 'Warm Manuscript',
     label: '暖光手稿',
-    tagline: '暖象牙手稿纸配陶土星芒与天青浅蓝点睛，宽行距耐读；切深色自动转为烛光夜读',
+    tagline: '暖象牙手稿纸配陶土墨韵与天青浅蓝点睛，宽行距耐读；切深色自动转为烛光夜读',
     themeMode: 'light',
     cornerRadius: 12,
     proseLineHeight: 1.72,
     sidebarAccents: true,
     canvasPattern: 'paper-grain',
     patternOpacity: 0.07,
-    decorPack: 'claude-spark',
-    counterpart: 'claude-manuscript',
+    decorPack: 'ink-quill',
+    counterpart: 'warm-manuscript',
     swatches: {
       canvas: '#FAF9F5',
       sidebar: '#F3F0E8',
@@ -2184,37 +2184,22 @@ function encodeSvgUri(svgMarkup) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup.replace(/\s+/g, ' ').trim())}`;
 }
 
-/* Hand-drawn radiant spark: 11 slender rays with rounded tips and an organic angle/length rhythm */
-const SPARK_RAYS = Object.freeze([
-  [0, 1.0], [32, 0.78], [65, 0.95], [97, 0.72], [130, 0.98], [163, 0.8],
-  [196, 0.94], [229, 0.75], [262, 0.97], [294, 0.82], [327, 0.9],
-]);
-
-const fmt2 = v => Number(v.toFixed(2));
-
-export function buildSparkPath(cx, cy, radius, widthRatio = 0.12) {
-  return SPARK_RAYS.map(([deg, k]) => {
-    const len = radius * k;
-    const w = radius * widthRatio;
-    const a = (deg * Math.PI) / 180;
-    const cos = Math.cos(a);
-    const sin = Math.sin(a);
-    const pt = (x, y) => `${fmt2(cx + x * cos - y * sin)},${fmt2(cy + x * sin + y * cos)}`;
-    const capY = -(len - w);
-    return `M${pt(-w * 0.22, 0)} L${pt(-w, capY)} A${fmt2(w)},${fmt2(w)} 0 0 1 ${pt(w, capY)} L${pt(w * 0.22, 0)} Z`;
-  }).join(' ');
-}
-
 function resolveSky(secondaryColor, dark) {
   return sanitizeHexColor(secondaryColor) || (dark ? '#8CCBF2' : '#5AA9E0');
 }
 
-export function buildHeadingMarkDataUri(packId, { accentColor = '#C0603C', dark = false } = {}) {
-  if (packId !== 'claude-spark') return '';
+export function buildHeadingMarkDataUri(packId, { accentColor = '#C0603C', secondaryColor = '', dark = false } = {}) {
+  if (packId !== 'ink-quill') return '';
   const acc = sanitizeHexColor(accentColor) || (dark ? '#E38B67' : '#C0603C');
+  const sky = resolveSky(secondaryColor, dark);
   return encodeSvgUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">
-      <path d="${buildSparkPath(7, 7, 6.6, 0.15)}" fill="${acc}" fill-opacity="0.92"/>
+      <g transform="translate(7,7) rotate(40)">
+        <path d="M0 5.8 C-1.8 3 -3.8 1.4 -3.4 -1.2 L-2.1 -4.7 L2.1 -4.7 L3.4 -1.2 C3.8 1.4 1.8 3 0 5.8 Z" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-width="1.15" stroke-linejoin="round"/>
+        <line x1="-2.2" y1="-4.7" x2="2.2" y2="-4.7" stroke="${acc}" stroke-width="1.25" stroke-linecap="round"/>
+        <line x1="0" y1="5.2" x2="0" y2="0.4" stroke="${acc}" stroke-width="0.95"/>
+        <circle cx="0" cy="-0.4" r="1.05" fill="${sky}"/>
+      </g>
     </svg>
   `);
 }
@@ -2451,23 +2436,30 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
     `);
   }
 
-  /* Signature Claude Spark — hand-drawn clay spark inside an open sky-blue ensō ring + manuscript pen flourish */
-  if (id === 'claude-spark') {
+  /* Bespoke Ink Quill — sculptural fountain-pen nib & flowing sky-blue calligraphy ribbon inside bookplate corner arch */
+  if (id === 'ink-quill') {
     const sky = resolveSky(secondaryColor, dark);
-    const sparkFill = dark ? 0.6 : 0.5;
-    const ringOp = dark ? 0.56 : 0.5;
-    const ringSoftOp = Number((ringOp * 0.5).toFixed(3));
+    const nibFill = dark ? 0.28 : 0.20;
+    const nibStroke = dark ? 0.64 : 0.54;
+    const skyOp = dark ? 0.58 : 0.50;
+    const skySoftOp = Number((skyOp * 0.52).toFixed(3));
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-        <path d="M95.71,45 A38,38 0 1 1 66.6,20.58" fill="none" stroke="${sky}" stroke-opacity="${ringOp}" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M94.96,64.16 A35.5,35.5 0 1 1 47.86,24.64" fill="none" stroke="${sky}" stroke-opacity="${ringSoftOp}" stroke-width="0.75" stroke-linecap="round"/>
-        <path d="${buildSparkPath(60, 58, 25, 0.12)}" fill="${acc}" fill-opacity="${sparkFill}"/>
-        <path d="${buildSparkPath(88, 26, 7.5, 0.15)}" fill="${sky}" fill-opacity="${ringOp}"/>
-        <path d="M16 118 C40 105 70 113 96 101 S128 91 142 97" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1" stroke-linecap="round"/>
-        <circle cx="149" cy="99.5" r="1.8" fill="${acc}" fill-opacity="${accentOp}"/>
-        <circle cx="114" cy="60" r="1.6" fill="${sky}" fill-opacity="${ringOp}"/>
-        <circle cx="22" cy="92" r="1.8" fill="${grn}" fill-opacity="${grnOp}"/>
-        <circle cx="28" cy="20" r="1.3" fill="${ink}" fill-opacity="${lineOp}"/>
+        <path d="M16 90 A58 58 0 0 1 92 16" fill="none" stroke="${sky}" stroke-opacity="${skyOp}" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M23 82 A49 49 0 0 1 84 23" fill="none" stroke="${sky}" stroke-opacity="${skySoftOp}" stroke-width="0.8" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <g transform="translate(59,55) rotate(40)">
+          <path d="M0 30 C-5 16 -13.5 9 -12.5 -2.5 C-11.5 -10 -8.5 -17.5 -7.5 -23 L7.5 -23 C8.5 -17.5 11.5 -10 12.5 -2.5 C13.5 9 5 16 0 30 Z" fill="${acc}" fill-opacity="${nibFill}" stroke="${acc}" stroke-opacity="${nibStroke}" stroke-width="1.25" stroke-linejoin="round"/>
+          <path d="M-8.5 -23 H8.5 M-7 -27.5 H7" fill="none" stroke="${acc}" stroke-opacity="${nibStroke}" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="0" y1="29" x2="0" y2="3.5" stroke="${acc}" stroke-opacity="${nibStroke}" stroke-width="1.05" stroke-linecap="round"/>
+          <circle cx="0" cy="1.2" r="2.5" fill="none" stroke="${sky}" stroke-opacity="${skyOp}" stroke-width="1.15"/>
+          <path d="M-6.5 4 C-6.5 -3 -5 -10 -4.2 -17 M6.5 4 C6.5 -3 5 -10 4.2 -17" fill="none" stroke="${acc}" stroke-opacity="${Number((nibStroke * 0.45).toFixed(3))}" stroke-width="0.8" stroke-linecap="round"/>
+        </g>
+        <path d="M39.5 78.5 C53 84 70 76 92 82 C108 86 121 81 134 77" fill="none" stroke="${sky}" stroke-opacity="${skyOp}" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M46 84.5 C64 88 80 83 102 87" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="0.85" stroke-linecap="round"/>
+        <path d="M100 32 L104.5 36.5 L100 41 L95.5 36.5 Z" fill="${sky}" fill-opacity="${skySoftOp}" stroke="${sky}" stroke-opacity="${skyOp}" stroke-width="0.95"/>
+        <circle cx="140" cy="75.5" r="1.8" fill="${acc}" fill-opacity="${nibStroke}"/>
+        <circle cx="26" cy="96" r="1.8" fill="${grn}" fill-opacity="${grnOp}"/>
+        <circle cx="114" cy="54" r="1.4" fill="${ink}" fill-opacity="${lineOp}"/>
       </svg>
     `);
   }
@@ -2575,12 +2567,16 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
       </svg>
     `);
   }
-  if (id === 'claude-spark') {
+  if (id === 'ink-quill') {
     const sky = resolveSky(secondaryColor, dark);
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
-        <path d="${buildSparkPath(10.5, 11.5, 8.4, 0.14)}" fill="${acc}" fill-opacity="${dark ? 0.86 : 0.8}"/>
-        <circle cx="19" cy="4" r="1.4" fill="${sky}" fill-opacity="${op}"/>
+        <g transform="translate(11.4,9.8) rotate(40)">
+          <path d="M0 7.6 C-2.2 4 -4.5 1.8 -4.1 -1.5 L-2.6 -6.2 L2.6 -6.2 L4.1 -1.5 C4.5 1.8 2.2 4 0 7.6 Z" fill="${acc}" fill-opacity="0.24" stroke="${acc}" stroke-opacity="${dark ? 0.88 : 0.80}" stroke-width="1.15" stroke-linejoin="round"/>
+          <line x1="0" y1="6.8" x2="0" y2="0.6" stroke="${acc}" stroke-opacity="${op}" stroke-width="0.95"/>
+          <circle cx="0" cy="-0.4" r="1.15" fill="${sky}" fill-opacity="${op}"/>
+        </g>
+        <path d="M4.5 17.6 Q10.5 15.8 18.2 17.6" fill="none" stroke="${sky}" stroke-opacity="${op}" stroke-width="1.15" stroke-linecap="round"/>
       </svg>
     `);
   }
@@ -2714,13 +2710,17 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
     `);
   }
 
-  if (id === 'claude-spark') {
+  if (id === 'ink-quill') {
     const sky = resolveSky(secondaryColor, dark);
-    const sparkOp = dark ? 0.62 : 0.52;
+    const nibOp = dark ? 0.64 : 0.54;
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
         <path d="M22 20 Q62 14 92 18 M128 18 Q158 14 198 20" fill="none" stroke="${sky}" stroke-opacity="${op1}" stroke-width="1" stroke-linecap="round"/>
-        <path d="${buildSparkPath(110, 18, 10.5, 0.13)}" fill="${acc}" fill-opacity="${sparkOp}"/>
+        <g transform="translate(110,18) rotate(38)">
+          <path d="M0 9.5 C-2.6 5 -5.4 2.2 -4.9 -1.8 L-3.1 -7.6 L3.1 -7.6 L4.9 -1.8 C5.4 2.2 2.6 5 0 9.5 Z" fill="${acc}" fill-opacity="0.22" stroke="${acc}" stroke-opacity="${nibOp}" stroke-width="1.15" stroke-linejoin="round"/>
+          <line x1="0" y1="8.6" x2="0" y2="0.8" stroke="${acc}" stroke-opacity="${nibOp}" stroke-width="0.95"/>
+          <circle cx="0" cy="-0.4" r="1.3" fill="${sky}" fill-opacity="${nibOp}"/>
+        </g>
         <circle cx="84" cy="18.6" r="1.6" fill="${sky}" fill-opacity="${op1}"/>
         <circle cx="136" cy="18.6" r="1.6" fill="${sky}" fill-opacity="${op1}"/>
       </svg>
@@ -2812,13 +2812,14 @@ export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', c
     `);
   }
 
-  if (id === 'claude-spark') {
+  if (id === 'ink-quill') {
     const sky = resolveSky(secondaryColor, dark);
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
-        <circle cx="9" cy="7" r="1.5" fill="${sky}" fill-opacity="0.75"/>
-        <path d="${buildSparkPath(22, 7, 6.4, 0.15)}" fill="${acc}" fill-opacity="0.84"/>
-        <circle cx="35" cy="7" r="1.5" fill="${sky}" fill-opacity="0.75"/>
+        <circle cx="9" cy="7" r="1.5" fill="${sky}" fill-opacity="0.78"/>
+        <path d="M15 7 L22 2.4 L29 7 L22 11.6 Z" fill="${acc}" fill-opacity="0.22" stroke="${acc}" stroke-opacity="0.82" stroke-width="1.1" stroke-linejoin="round"/>
+        <circle cx="22" cy="7" r="1.45" fill="${acc}" fill-opacity="0.90"/>
+        <circle cx="35" cy="7" r="1.5" fill="${sky}" fill-opacity="0.78"/>
       </svg>
     `);
   }

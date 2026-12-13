@@ -1231,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.4.0';
+  const DRAWER_VER = '3.4.1';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1424,12 +1424,14 @@ export function buildDrawerExpression({
           { tag: 'circle', cx: '24', cy: '12', r: '2.2', fill: 'var(--d-accent)', stroke: 'none' },
         ]);
       }
-      if (id === 'claude-spark') {
+      if (id === 'ink-quill') {
         return svgEl('0 0 64 24', 58, [
-          { d: 'M42.15,8.81 A10.8,10.8 0 1 1 33.88,1.86', stroke: 'var(--d-sky)', 'stroke-width': '1.2', 'stroke-opacity': '0.78' },
-          { d: 'M31.72,12.5 L30.71,4.59 A1.29,1.29 0 0 1 33.29,4.59 L32.28,12.5 Z M31.76,12.35 L34.03,6.82 A1.29,1.29 0 0 1 36.21,8.19 L32.24,12.65 Z M31.88,12.24 L38.21,8.18 A1.29,1.29 0 0 1 39.3,10.52 L32.12,12.76 Z M32.03,12.22 L37.45,11.87 A1.29,1.29 0 0 1 37.14,14.43 L31.97,12.78 Z M32.18,12.28 L38.75,16.48 A1.29,1.29 0 0 1 37.09,18.45 L31.82,12.72 Z M32.27,12.42 L35.01,17.93 A1.29,1.29 0 0 1 32.54,18.68 L31.73,12.58 Z M32.27,12.58 L31.21,19.93 A1.29,1.29 0 0 1 28.73,19.22 L31.73,12.42 Z M32.19,12.71 L28.61,17.15 A1.29,1.29 0 0 1 26.92,15.21 L31.81,12.29 Z M32.04,12.78 L24.62,14.84 A1.29,1.29 0 0 1 24.26,12.29 L31.96,12.22 Z M31.88,12.76 L25.76,11.13 A1.29,1.29 0 0 1 26.81,8.78 L32.12,12.24 Z M31.76,12.65 L27.11,7.34 A1.29,1.29 0 0 1 29.27,5.93 L32.24,12.35 Z', fill: 'var(--d-accent)', stroke: 'none' },
-          { d: 'M46.38,5.5 L45.96,2.84 A0.54,0.54 0 0 1 47.04,2.84 L46.62,5.5 Z M46.4,5.44 L47.07,3.56 A0.54,0.54 0 0 1 48,4.13 L46.6,5.56 Z M46.45,5.39 L48.53,3.95 A0.54,0.54 0 0 1 48.99,4.94 L46.55,5.61 Z M46.51,5.38 L48.31,5.17 A0.54,0.54 0 0 1 48.18,6.25 L46.49,5.62 Z M46.58,5.41 L48.84,6.75 A0.54,0.54 0 0 1 48.14,7.58 L46.42,5.59 Z M46.61,5.47 L47.61,7.27 A0.54,0.54 0 0 1 46.57,7.59 L46.39,5.53 Z M46.62,5.53 L46.34,8.02 A0.54,0.54 0 0 1 45.3,7.72 L46.38,5.47 Z M46.58,5.59 L45.46,7.13 A0.54,0.54 0 0 1 44.74,6.31 L46.42,5.41 Z M46.52,5.62 L44.04,6.39 A0.54,0.54 0 0 1 43.89,5.32 L46.48,5.38 Z M46.45,5.61 L44.38,5.15 A0.54,0.54 0 0 1 44.82,4.16 L46.55,5.39 Z M46.4,5.57 L44.77,3.84 A0.54,0.54 0 0 1 45.68,3.24 L46.6,5.43 Z', fill: 'var(--d-sky)', 'fill-opacity': '0.88', stroke: 'none' },
-          { d: 'M5 15 C9 13.5 13 15.5 17 14 M47 15 C51 16.5 55 14 59 15', stroke: 'var(--d-sky)', 'stroke-width': '0.95', 'stroke-opacity': '0.52' },
+          { d: 'M14 19 A14 14 0 0 1 31 4', stroke: 'var(--d-sky)', 'stroke-width': '1.05', 'stroke-opacity': '0.68' },
+          { d: 'M24.2 16.4 C27.2 14.5 29.5 13 31.8 10.6 L35.6 6.8 L32.8 4 L29 7.8 C26.6 10.1 25.1 12.4 23.2 15.4 Z', fill: 'var(--d-accent)', 'fill-opacity': '0.25', stroke: 'var(--d-accent)', 'stroke-width': '1.15' },
+          { d: 'M23.7 15.9 L29.2 10.4', stroke: 'var(--d-accent)', 'stroke-width': '0.95' },
+          { tag: 'circle', cx: '30', cy: '9.6', r: '1.15', fill: 'var(--d-sky)', stroke: 'none' },
+          { d: 'M23.5 16.4 C31 18.8 39 14.2 48 16.4 C53 17.6 56.5 16.2 59 15.2', stroke: 'var(--d-sky)', 'stroke-width': '1.2', 'stroke-opacity': '0.88' },
+          { tag: 'circle', cx: '45.5', cy: '7.5', r: '1.35', fill: 'var(--d-accent)', 'fill-opacity': '0.78', stroke: 'none' },
         ]);
       }
       if (id === 'stellar-astrolabe') {
@@ -1790,7 +1792,7 @@ export function buildDrawerExpression({
     ]);
     const specialGalleryEl = el('div', { className: 'agy-special-list' });
     const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '特别限定 · 签名与星辰' }),
+      el('span', { className: 'agy-section-title', text: '特别限定 · 典藏双态' }),
       el('span', { className: 'agy-swatch-tag', text: '零深蓝 · 昼夜双态' }),
     ]);
     const presetButtons = new Map();
@@ -1849,9 +1851,11 @@ export function buildDrawerExpression({
     const makeSpecialCard = preset => {
       const sw = preset.swatches || {};
       const mini = makeMiniWin(sw, 'agy-featured-mini');
-      const starBadge = preset.glyph === 'spark'
+      const starBadge = preset.glyph === 'quill'
         ? svgEl('0 0 24 24', 15, [
-            { d: 'M11.68,12 L10.53,2.97 A1.47,1.47 0 0 1 13.47,2.97 L12.32,12 Z M11.73,11.83 L14.31,5.52 A1.47,1.47 0 0 1 16.81,7.08 L12.27,12.17 Z M11.86,11.71 L19.09,7.07 A1.47,1.47 0 0 1 20.33,9.74 L12.14,12.29 Z M12.04,11.68 L18.22,11.28 A1.47,1.47 0 0 1 17.87,14.2 L11.96,12.32 Z M12.21,11.75 L19.7,16.54 A1.47,1.47 0 0 1 17.81,18.8 L11.79,12.25 Z M12.31,11.91 L15.43,18.2 A1.47,1.47 0 0 1 12.62,19.06 L11.69,12.09 Z M12.31,12.09 L11.1,20.48 A1.47,1.47 0 0 1 8.27,19.67 L11.69,11.91 Z M12.21,12.24 L8.13,17.31 A1.47,1.47 0 0 1 6.2,15.09 L11.79,11.76 Z M12.05,12.32 L3.57,14.67 A1.47,1.47 0 0 1 3.17,11.76 L11.95,11.68 Z M11.87,12.3 L4.88,10.44 A1.47,1.47 0 0 1 6.08,7.75 L12.13,11.7 Z M11.73,12.18 L6.42,6.11 A1.47,1.47 0 0 1 8.89,4.51 L12.27,11.82 Z', fill: sw.accent || '#C0603C', stroke: 'none' },
+            { d: 'M5.5 18.5 C10 15.8 13.4 13.6 16.6 10.2 L19.8 6.8 L17.2 4.2 L13.8 7.4 C10.4 10.6 8.2 14 5.5 18.5 Z', fill: sw.accent || '#C0603C', 'fill-opacity': '0.26', stroke: sw.accent || '#C0603C', 'stroke-width': '1.6' },
+            { d: 'M5.8 18.2 L12.4 11.6', stroke: sw.accent || '#C0603C', 'stroke-width': '1.35' },
+            { tag: 'circle', cx: '13.4', cy: '10.6', r: '1.5', fill: sw.star || '#5AA9E0', stroke: 'none' },
           ])
         : svgEl('0 0 24 24', 14, [
             { d: 'M12 2 L14.2 8.8 L21 11 L14.2 13.2 L12 20 L9.8 13.2 L3 11 L9.8 8.8 Z', fill: sw.star || '#F4CB72', stroke: 'none' },
@@ -2411,7 +2415,7 @@ export function buildDrawerExpression({
         el('span', { className: 'agy-section-title', text: '装饰图案组件' }),
         decorOffBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季、签名星芒或星辰轻线稿点缀' }),
+      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季、墨羽书笺或星辰轻线稿点缀' }),
       decorGrid,
       decorWideList,
     ]);

@@ -47,7 +47,7 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Claude Manuscript & Stellar Cosmos solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
+test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
   assert.equal(DEFAULT_PRESET_ID, 'sky-breeze');
   assert.equal(PRESET_ORDER.length, 12);
   assert.deepEqual([...CANVAS_PATTERN_ORDER], [
@@ -94,34 +94,34 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Claude Manuscript & Stel
   assert.equal(stellarBundle.variants.dark.css.includes('backdrop-filter'), false);
   assert.equal(stellarBundle.variants.light.css.includes('backdrop-filter'), false);
 
-  // Verify Claude Manuscript signature theme (Warm Ivory Daylight + Candlelight Night, zero dark blue)
-  const claude = THEME_PRESETS['claude-manuscript'];
-  assert.equal(claude.group, 'special');
-  assert.equal(claude.themeMode, 'light');
-  assert.equal(claude.decorPack, 'claude-spark');
-  assert.ok(claude.darkTokens, 'Claude Manuscript must provide built-in darkTokens for candlelight mode');
-  assert.ok(contrastRatio(claude.darkTokens.foreground, claude.darkTokens.canvas) >= 7.0);
-  assert.ok(contrastRatio(claude.darkTokens.codeForeground, claude.darkTokens.canvas) >= 4.5);
-  for (const tk of [claude.tokens, claude.darkTokens]) {
+  // Verify Warm Manuscript dual-mode theme (Warm Ivory Daylight + Candlelight Night, zero dark blue)
+  const manuscript = THEME_PRESETS['warm-manuscript'];
+  assert.equal(manuscript.group, 'special');
+  assert.equal(manuscript.themeMode, 'light');
+  assert.equal(manuscript.decorPack, 'ink-quill');
+  assert.ok(manuscript.darkTokens, 'Warm Manuscript must provide built-in darkTokens for candlelight mode');
+  assert.ok(contrastRatio(manuscript.darkTokens.foreground, manuscript.darkTokens.canvas) >= 7.0);
+  assert.ok(contrastRatio(manuscript.darkTokens.codeForeground, manuscript.darkTokens.canvas) >= 4.5);
+  for (const tk of [manuscript.tokens, manuscript.darkTokens]) {
     const rgb = parseInt(tk.canvas.slice(1), 16);
     const r = (rgb >> 16) & 255;
     const b = rgb & 255;
-    assert.ok(r >= b, 'Claude Manuscript canvases must be warm-neutral, never blue-tinted');
+    assert.ok(r >= b, 'Warm Manuscript canvases must be warm-neutral, never blue-tinted');
   }
   for (const dark of [false, true]) {
-    assert.ok(buildCornerArtDataUri('claude-spark', { dark }).startsWith('data:image/svg+xml;utf8,'));
-    assert.ok(buildComposerBadgeDataUri('claude-spark', { dark }).startsWith('data:image/svg+xml;utf8,'));
-    assert.ok(buildSidebarDecorDataUri('claude-spark', { dark }).startsWith('data:image/svg+xml;utf8,'));
-    assert.ok(buildDividerOrnamentDataUri('claude-spark', { dark }).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildCornerArtDataUri('ink-quill', { dark }).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildComposerBadgeDataUri('ink-quill', { dark }).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildSidebarDecorDataUri('ink-quill', { dark }).startsWith('data:image/svg+xml;utf8,'));
+    assert.ok(buildDividerOrnamentDataUri('ink-quill', { dark }).startsWith('data:image/svg+xml;utf8,'));
   }
-  assert.ok(buildHeadingMarkDataUri('claude-spark').startsWith('data:image/svg+xml;utf8,'));
+  assert.ok(buildHeadingMarkDataUri('ink-quill').startsWith('data:image/svg+xml;utf8,'));
   assert.equal(buildHeadingMarkDataUri('botanical'), '');
-  const claudeBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'claude-manuscript' }));
-  assert.equal(claudeBundle.variants.light.presetId, 'claude-manuscript');
-  assert.equal(claudeBundle.variants.dark.presetId, 'claude-manuscript', 'Switching Claude Manuscript to dark mode must keep its built-in candlelight palette');
-  assert.equal(claudeBundle.variants.light.effectivePalette.canvas, '#FAF9F5');
-  assert.equal(claudeBundle.variants.dark.effectivePalette.canvas, '#1E1D1A');
-  for (const v of [claudeBundle.variants.light, claudeBundle.variants.dark]) {
+  const manuscriptBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'warm-manuscript' }));
+  assert.equal(manuscriptBundle.variants.light.presetId, 'warm-manuscript');
+  assert.equal(manuscriptBundle.variants.dark.presetId, 'warm-manuscript', 'Switching Warm Manuscript to dark mode must keep its built-in candlelight palette');
+  assert.equal(manuscriptBundle.variants.light.effectivePalette.canvas, '#FAF9F5');
+  assert.equal(manuscriptBundle.variants.dark.effectivePalette.canvas, '#1E1D1A');
+  for (const v of [manuscriptBundle.variants.light, manuscriptBundle.variants.dark]) {
     assert.equal(v.css.includes('backdrop-filter'), false);
     assert.ok(v.css.includes('li::marker'));
     assert.ok(v.css.includes('text-decoration-color'));

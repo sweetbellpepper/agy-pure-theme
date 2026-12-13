@@ -244,15 +244,15 @@ function buildSolidChromeAndCanvasCss(t, {
   const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.94) : t.bubbleBg;
   const cardBg = hasWallpaper ? rgba(t.cardBg, 0.95) : t.cardBg;
   const isStellarDecor = decorPack === 'stellar-astrolabe';
-  const isSparkDecor = decorPack === 'claude-spark';
-  const sparkSky = t.secondaryAccent || t.link;
-  const sidebarTopGrad = isSparkDecor
-    ? `linear-gradient(90deg, ${t.primary} 0%, ${sparkSky} 58%, transparent 100%)`
+  const isQuillDecor = decorPack === 'ink-quill';
+  const quillSky = t.secondaryAccent || t.link;
+  const sidebarTopGrad = isQuillDecor
+    ? `linear-gradient(90deg, ${t.primary} 0%, ${quillSky} 58%, transparent 100%)`
     : isStellarDecor
     ? `linear-gradient(90deg, ${t.primary} 0%, ${t.warning} 50%, ${t.codeForeground} 82%, transparent 100%)`
     : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
-  const composerTopGrad = isSparkDecor
-    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 30%, ${sparkSky} 70%, transparent 100%)`
+  const composerTopGrad = isQuillDecor
+    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 30%, ${quillSky} 70%, transparent 100%)`
     : isStellarDecor
     ? `linear-gradient(90deg, transparent 0%, ${t.primary} 28%, ${t.warning} 52%, ${t.codeForeground} 74%, transparent 100%)`
     : `linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%)`;
@@ -1006,6 +1006,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
   });
   const headingMarkUri = buildHeadingMarkDataUri(decorPack, {
     accentColor: t.primary,
+    secondaryColor: t.secondaryAccent || t.link,
     dark: activeDark,
   });
 
