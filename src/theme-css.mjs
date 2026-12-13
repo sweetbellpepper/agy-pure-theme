@@ -60,14 +60,156 @@ function resolveEffectiveWallpaperScrim(rawScrim, dark) {
   return dark ? s : Number(Math.pow(s, 1.55).toFixed(3));
 }
 
-function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha = 0.52) {
+function buildSoftGlassSystem(t, {
+  dark = false,
+  hasWallpaper = false,
+  sidebarAlpha = 0.52,
+  bubbleAlpha = 0.52,
+  composerAlpha = 0.52,
+  panelAlpha = 0.52,
+  glassBlurPx = 0,
+} = {}) {
+  const bubbleAccent = t.bubbleAccent || t.primary;
+  // Floating overlays/dialogs/drawer sit directly over prose, so give them a gentle
+  // readability lift + soft frosted diffusion so underlying text never clashes with popup labels.
+  const overlayAlpha = panelAlpha <= 0
+    ? 0
+    : Math.min(0.92, Number((panelAlpha + (1 - panelAlpha) * 0.48).toFixed(3)));
+
+  // Single canonical Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) standard across ALL panels —
+  // User Message Bubble is the reference standard (crisp translucent glass by default at 0px blur);
+  // every docked/inline panel shares the exact same backdrop-filter, 135deg 2.5D sheen, and uniform 1px specular rim.
+  // Floating popup overlays (menus, dialogs, Theme Studio drawer) use gentle optical frost diffusion
+  // so underlying page text dissolves cleanly instead of colliding with floating menu controls.
+  const softGlassBackdrop = glassBlurPx > 0
+    ? `blur(${glassBlurPx}px) saturate(1.25) brightness(${dark ? 1.04 : 1.03})`
+    : 'none';
+  const overlayGlassBackdrop = panelAlpha <= 0 && glassBlurPx === 0
+    ? 'none'
+    : `blur(${Math.max(18, glassBlurPx)}px) saturate(1.35) brightness(${dark ? 1.04 : 1.03})`;
+  const softGlassRim = dark
+    ? 'rgba(255, 255, 255, 0.18)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
+  const softGlassRimSubtle = dark
+    ? 'rgba(255, 255, 255, 0.16)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.78)' : rgba(t.borderSubtle, 0.88));
+  const softGlassRimHover = dark
+    ? 'rgba(255, 255, 255, 0.28)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.94)' : rgba(bubbleAccent, 0.48));
+  const softGlassCardShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 8px 24px -6px ${rgba(bubbleAccent, 0.16)}, 0 2px 6px rgba(15, 23, 42, 0.05)`;
+  const softGlassCardShadowHover = dark
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 12px 32px -6px rgba(0, 0, 0, 0.52), 0 0 0 1px ${rgba(bubbleAccent, 0.16)}`
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}, 0 2px 8px rgba(15, 23, 42, 0.06)`;
+  const softGlassSubtleCardShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 6px 20px -8px rgba(0, 0, 0, 0.40), 0 1px 4px rgba(0, 0, 0, 0.22)'
+    : 'inset 0 1px 0 rgba(255, 255, 255, 0.84), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 6px 18px -6px rgba(15, 23, 42, 0.09), 0 1px 4px rgba(15, 23, 42, 0.04)';
+  const softGlassOverlayShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 20px 52px -12px rgba(0, 0, 0, 0.64), 0 4px 14px rgba(0, 0, 0, 0.36)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 ${rgba(bubbleAccent, 0.12)}, 0 18px 46px -10px ${rgba(bubbleAccent, 0.20)}, 0 4px 14px rgba(15, 23, 42, 0.09)`;
+  const softGlassSidebarShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.22)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset -1px 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}`;
+  const softGlassRightPanelShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 1px 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.22)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 1px 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}`;
+  const softGlassTopBarShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.22)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}`;
+  const softGlassBottomPanelShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.24), 0 -6px 20px -8px rgba(0, 0, 0, 0.36)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 -4px 16px -6px ${rgba(bubbleAccent, 0.12)}`;
+
+  const makeSoftGlassFill = (alpha, baseHex = t.bubbleBg, { accentSheen = true } = {}) => {
+    const bg = alpha <= 0 ? 'transparent' : rgba(baseHex, alpha);
+    const scale = alpha <= 0 ? 0.25 : Math.min(1, 0.35 + alpha * 0.95);
+    const sheen = accentSheen
+      ? (dark
+          ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * scale).toFixed(3)}) 46%, ${rgba(bubbleAccent, Number((0.11 * scale).toFixed(3)))} 100%)`
+          : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.56 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.16 * scale).toFixed(3)}) 45%, ${rgba(bubbleAccent, Number((0.10 * scale).toFixed(3)))} 100%)`)
+      : (dark
+          ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.11 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.02 * scale).toFixed(3)}) 52%, rgba(255, 255, 255, ${(0.04 * scale).toFixed(3)}) 100%)`
+          : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.52 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.14 * scale).toFixed(3)}) 48%, rgba(255, 255, 255, ${(0.05 * scale).toFixed(3)}) 100%)`);
+    return { bg, sheen };
+  };
+
+  const sidebarGlass = makeSoftGlassFill(sidebarAlpha, t.bubbleBg, { accentSheen: true });
+  const bubbleGlass = makeSoftGlassFill(bubbleAlpha, t.bubbleBg, { accentSheen: true });
+  const composerGlass = makeSoftGlassFill(composerAlpha, t.bubbleBg, { accentSheen: true });
+  const panelGlass = makeSoftGlassFill(panelAlpha, t.bubbleBg, { accentSheen: true });
+  const cardGlass = makeSoftGlassFill(panelAlpha, t.cardBg, { accentSheen: false });
+  const codeGlass = makeSoftGlassFill(panelAlpha, t.codeBg, { accentSheen: false });
+  const tableGlass = makeSoftGlassFill(panelAlpha, t.tableBg, { accentSheen: false });
+  const overlayGlass = makeSoftGlassFill(overlayAlpha, t.bubbleBg, { accentSheen: true });
+
+  return {
+    bubbleAccent,
+    overlayAlpha,
+    softGlassBackdrop,
+    overlayGlassBackdrop,
+    softGlassRim,
+    softGlassRimSubtle,
+    softGlassRimHover,
+    softGlassCardShadow,
+    softGlassCardShadowHover,
+    softGlassSubtleCardShadow,
+    softGlassOverlayShadow,
+    softGlassSidebarShadow,
+    softGlassRightPanelShadow,
+    softGlassTopBarShadow,
+    softGlassBottomPanelShadow,
+    sidebarGlass,
+    bubbleGlass,
+    composerGlass,
+    panelGlass,
+    cardGlass,
+    codeGlass,
+    tableGlass,
+    overlayGlass,
+  };
+}
+
+export function resolveDrawerGlassVariants(config = {}, { hasWallpaper = false } = {}) {
+  const buildForMode = dark => {
+    const { dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, dark);
+    const panelAlpha = resolveGlassAlpha(config?.glassPanelOpacity, activeDark);
+    const glassBlurPx = Math.round(clamp(config?.glassBlur, 0, 20, 0));
+    const g = buildSoftGlassSystem(t, {
+      dark: activeDark,
+      hasWallpaper,
+      panelAlpha,
+      glassBlurPx,
+    });
+    return {
+      bg: g.overlayGlass.bg,
+      sheen: g.overlayGlass.sheen,
+      rim: g.softGlassRim,
+      shadow: g.softGlassOverlayShadow,
+      backdrop: g.overlayGlassBackdrop,
+      subBg: activeDark ? 'rgba(255, 255, 255, 0.055)' : 'rgba(255, 255, 255, 0.46)',
+      hoverBg: activeDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.72)',
+      trackBg: activeDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(15, 23, 42, 0.075)',
+      pillBg: activeDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.84)',
+      inputBg: activeDark ? 'rgba(0, 0, 0, 0.24)' : 'rgba(255, 255, 255, 0.68)',
+      border: activeDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(15, 23, 42, 0.13)',
+      divider: activeDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.085)',
+    };
+  };
+  return {
+    light: buildForMode(false),
+    dark: buildForMode(true),
+  };
+}
+
+function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper, glass) {
   const s = t.syntax;
   const e = t.editor;
   const c = t.charts;
   const sp = t.sidebarPalette;
   const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
   const shellToken = hasWallpaper ? 'transparent' : t.shell;
-  const sidebarToken = sidebarAlpha <= 0 ? 'transparent' : rgba(t.bubbleBg, sidebarAlpha);
+  const sidebarToken = glass.sidebarGlass.bg;
 
   return `
 :root,
@@ -105,35 +247,35 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --sidebar-secondary: ${t.sidebarSecondary} !important;
   --sidebar-muted: ${t.sidebarMuted} !important;
 
-  --card: ${hasWallpaper ? rgba(t.cardBg, 0.92) : t.cardBg} !important;
-  --card-border: ${t.borderSubtle} !important;
+  --card: ${glass.cardGlass.bg} !important;
+  --card-border: ${glass.softGlassRimSubtle} !important;
   --card-edge: ${t.borderStrong} !important;
   --border: ${t.borderHairline} !important;
-  --menu-border: ${t.borderSubtle} !important;
+  --menu-border: ${glass.softGlassRim} !important;
   --scrim: ${t.scrim} !important;
 
-  --glass: ${t.popoverBg} !important;
-  --glass-border: ${t.borderSubtle} !important;
-  --glass-highlight: transparent !important;
+  --glass: ${glass.overlayGlass.bg} !important;
+  --glass-border: ${glass.softGlassRim} !important;
+  --glass-highlight: ${dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.86)'} !important;
 
   --onyx-frame: ${t.onyxFrame} !important;
   --onyx-well: ${t.onyxWell} !important;
-  --onyx-raised: ${t.elevated} !important;
+  --onyx-raised: ${glass.cardGlass.bg} !important;
   --onyx-selected: ${t.onyxSelected} !important;
   --onyx-key: ${t.elevated} !important;
   --home-glow: ${t.homeGlow} !important;
 
   --vscode-editor-background: ${t.canvas} !important;
-  --vscode-sideBar-background: ${t.sidebar} !important;
-  --vscode-panel-background: ${t.cardBg} !important;
+  --vscode-sideBar-background: ${sidebarToken} !important;
+  --vscode-panel-background: ${glass.panelGlass.bg} !important;
   --vscode-foreground: ${t.foreground} !important;
   --vscode-descriptionForeground: ${t.mutedForeground} !important;
 
-  --sdk-color-surface: ${t.cardBg} !important;
+  --sdk-color-surface: ${glass.cardGlass.bg} !important;
   --sdk-color-canvas: ${t.canvas} !important;
-  --sdk-sidebar-bg: ${t.sidebar} !important;
+  --sdk-sidebar-bg: ${sidebarToken} !important;
   --sdk-primary: ${t.primary} !important;
-  --sdk-border: ${t.borderHairline} !important;
+  --sdk-border: ${glass.softGlassRimSubtle} !important;
 
   --editor-selection-background: ${e.selection} !important;
   --editor-comment-selection-background: ${e.commentSelection} !important;
@@ -180,7 +322,7 @@ html[data-agy-pure-theme] body {
 function buildWallpaperCanvasCss(hasWallpaper, borderHairline) {
   if (!hasWallpaper) return '';
   return `
-/* Custom Image Background Layering (crisp tinted panels, zero optical glass) */
+/* Custom Image Background Layering — clear layout wrappers so every glass panel floats cleanly over wallpaper */
 html, body {
   background-color: transparent !important;
 }
@@ -199,6 +341,12 @@ body[data-agy-theme] .agy-inset-shell,
 [data-main-content-body],
 [data-testid="main-content-body"],
 [data-testid="sidebar-split"],
+[data-testid="aux-pane-split"]:not([data-has-browser-hole="true"]),
+[data-split-panes]:not([data-has-browser-hole="true"]),
+[data-split-root]:not([data-has-browser-hole="true"]),
+[data-tiling-pane]:not([data-has-browser-hole="true"]),
+[data-pane-id]:not([data-has-browser-hole="true"]),
+[data-testid="overview-panel-host"]:not([data-has-browser-hole="true"]),
 [data-testid="conversation-list-sidebar"],
 [data-testid="conversation-list-sidebar"] .bg-sidebar,
 .browser-hole-opaque > .flex-1.min-h-0.flex.flex-col {
@@ -225,13 +373,11 @@ function buildSolidChromeAndCanvasCss(t, {
   decorPack,
   sidebarDecorUri,
   hasWallpaper,
-  sidebarAlpha = 0.52,
-  bubbleAlpha = 0.52,
-  composerAlpha = 0.52,
+  glass,
   glassBlurPx = 0,
 }) {
   const rCard = cornerRadius;
-  const rAssistantCard = Math.max(7, cornerRadius - 2);
+  const rAssistantCard = Math.max(8, cornerRadius);
   const rComposer = cornerRadius + 6;
   const rBubbleGlass = cornerRadius + 5;
   const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
@@ -258,50 +404,28 @@ function buildSolidChromeAndCanvasCss(t, {
     ? `background-image: ${convBgImages.join(', ')} !important; background-repeat: ${convBgRepeats.join(', ')} !important; background-position: ${convBgPositions.join(', ')} !important; background-size: ${convBgSizes.join(', ')} !important;`
     : 'background-image: none !important;';
 
-  const titleAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.95, Number((sidebarAlpha * 0.92).toFixed(3)));
-  const toolbarAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.80).toFixed(3)));
-  const auxAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.86).toFixed(3)));
-  const titleBg = hasWallpaper ? (titleAlpha <= 0 ? 'transparent' : rgba(t.titleBg, titleAlpha)) : t.titleBg;
-  const toolbarBg = hasWallpaper ? (toolbarAlpha <= 0 ? 'transparent' : rgba(t.canvas, toolbarAlpha)) : t.canvas;
-  const auxBg = hasWallpaper ? (auxAlpha <= 0 ? 'transparent' : rgba(t.auxBg, auxAlpha)) : t.auxBg;
-  const bubbleAccent = t.bubbleAccent || t.primary;
-
-  // Single canonical Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) standard —
-  // User Message Bubble is the reference standard (crisp translucent glass by default at 0px blur);
-  // Left Sidebar & Bottom Composer share the exact same base glass color, backdrop-filter,
-  // 135deg 2.5D sheen, and 1px specular rim. When glassBlurPx > 0, autoscroll-viewport's
-  // mask-image Backdrop Root is also cleared so all 3 zones blur identically.
-  const softGlassBackdrop = glassBlurPx > 0
-    ? `blur(${glassBlurPx}px) saturate(1.25) brightness(${dark ? 1.04 : 1.03})`
-    : 'none';
-  const softGlassRim = dark
-    ? 'rgba(255, 255, 255, 0.18)'
-    : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
-  const softGlassRimHover = dark
-    ? 'rgba(255, 255, 255, 0.28)'
-    : (hasWallpaper ? 'rgba(255, 255, 255, 0.94)' : rgba(bubbleAccent, 0.48));
-  const softGlassCardShadow = dark
-    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)'
-    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 8px 24px -6px ${rgba(bubbleAccent, 0.16)}, 0 2px 6px rgba(15, 23, 42, 0.05)`;
-  const softGlassCardShadowHover = dark
-    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 12px 32px -6px rgba(0, 0, 0, 0.52), 0 0 0 1px ${rgba(bubbleAccent, 0.16)}`
-    : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}, 0 2px 8px rgba(15, 23, 42, 0.06)`;
-  const softGlassSidebarShadow = dark
-    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.22)'
-    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset -1px 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}`;
-
-  const makeSoftGlassFill = alpha => {
-    const bg = alpha <= 0 ? 'transparent' : rgba(t.bubbleBg, alpha);
-    const scale = alpha <= 0 ? 0.25 : Math.min(1, 0.35 + alpha * 0.95);
-    const sheen = dark
-      ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * scale).toFixed(3)}) 46%, ${rgba(bubbleAccent, Number((0.11 * scale).toFixed(3)))} 100%)`
-      : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.56 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.16 * scale).toFixed(3)}) 45%, ${rgba(bubbleAccent, Number((0.10 * scale).toFixed(3)))} 100%)`;
-    return { bg, sheen };
-  };
-
-  const sidebarGlass = makeSoftGlassFill(sidebarAlpha);
-  const bubbleGlass = makeSoftGlassFill(bubbleAlpha);
-  const composerGlass = makeSoftGlassFill(composerAlpha);
+  const {
+    bubbleAccent,
+    softGlassBackdrop,
+    overlayGlassBackdrop,
+    softGlassRim,
+    softGlassRimSubtle,
+    softGlassRimHover,
+    softGlassCardShadow,
+    softGlassCardShadowHover,
+    softGlassSubtleCardShadow,
+    softGlassOverlayShadow,
+    softGlassSidebarShadow,
+    softGlassRightPanelShadow,
+    softGlassTopBarShadow,
+    softGlassBottomPanelShadow,
+    sidebarGlass,
+    bubbleGlass,
+    composerGlass,
+    panelGlass,
+    cardGlass,
+    overlayGlass,
+  } = glass;
 
   const sidebarGlassBg = sidebarGlass.bg;
   const sidebarGlassRim = softGlassRim;
@@ -326,10 +450,7 @@ function buildSolidChromeAndCanvasCss(t, {
     ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 0 0 3px ${rgba(bubbleAccent, 0.16)}, 0 12px 32px -6px ${rgba(bubbleAccent, 0.24)}`
     : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 0 0 3px ${rgba(bubbleAccent, 0.12)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}`;
 
-  const assistantCardShadow = dark
-    ? '0 1px 2px rgba(0, 0, 0, 0.26)'
-    : '0 1px 2px rgba(15, 23, 42, 0.035)';
-  const cardBg = hasWallpaper ? rgba(t.cardBg, 0.94) : t.cardBg;
+  const innerDialogCardBg = dark ? 'rgba(255, 255, 255, 0.055)' : 'rgba(255, 255, 255, 0.48)';
   const isStellarDecor = decorPack === 'stellar-astrolabe';
   const isQuillDecor = decorPack === 'ink-quill';
   const quillSky = t.secondaryAccent || t.link;
@@ -340,26 +461,38 @@ function buildSolidChromeAndCanvasCss(t, {
     : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
 
   return `
-/* Crisp solid top title bar (zero backdrop blur) */
-header[data-testid="title-menu-bar"],
-.shrink-0.flex.bg-sidebar {
+/* Top title menu bar — unified HyperOS 4 Soft-Light Glass ribbon */
+html[data-agy-pure-theme] header[data-testid="title-menu-bar"],
+html[data-agy-pure-theme] .shrink-0.flex.bg-sidebar {
   position: relative !important;
   z-index: 90 !important;
-  background-color: ${titleBg} !important;
-  background-image: none !important;
-  border-bottom: 1px solid ${t.borderHairline} !important;
+  background-color: ${panelGlass.bg} !important;
+  background-image: ${panelGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border-bottom: 1px solid ${softGlassRim} !important;
+  box-shadow: ${softGlassTopBarShadow} !important;
 }
-.shrink-0.flex.bg-sidebar [data-testid="title-menu-bar"] {
+html[data-agy-pure-theme] .shrink-0.flex.bg-sidebar [data-testid="title-menu-bar"] {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
-/* Workspace pane titlebar toolbar */
-[data-testid="pane-titlebar-toolbar"] {
-  background-color: ${toolbarBg} !important;
-  background-image: none !important;
-  border-bottom: 1px solid ${t.borderHairline} !important;
+/* Workspace pane titlebar toolbar, artifact editor header & PDF toolbar — Soft-Light Glass */
+html[data-agy-pure-theme] [data-testid="pane-titlebar-toolbar"],
+html[data-agy-pure-theme] [data-testid="artifact-editor-header"],
+html[data-agy-pure-theme] .pdf-toolbar {
+  background-color: ${panelGlass.bg} !important;
+  background-image: ${panelGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border-bottom: 1px solid ${softGlassRim} !important;
+  box-shadow: ${softGlassTopBarShadow} !important;
 }
 
 /* Main workspace canvas, reading-friendly pattern & top-left corner vector watermark */
@@ -373,7 +506,7 @@ main[data-testid="main-content-body"] {
   ${convBgCss}
 }
 ${glassBlurPx > 0 ? `
-/* Clear Chromium Backdrop Root trigger (mask-image) on autoscroll-viewport so user bubbles blur identically to sidebar & composer */
+/* Clear Chromium Backdrop Root trigger (mask-image) on autoscroll-viewport so in-chat glass blurs identically to outer panels */
 html[data-agy-pure-theme] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
   -webkit-mask-image: none !important;
   mask-image: none !important;
@@ -422,21 +555,72 @@ html[data-agy-pure-theme] .agy-shell aside .bg-sidebar {
   backdrop-filter: none !important;
 }
 
-/* Right overview & auxiliary side panel */
-[data-testid="overview-panel-host-sibling"],
-[data-side-panel-body]:not([data-testid="overview-panel-host-sibling"] *),
-[data-testid="overview-panel"]:not([data-testid="overview-panel-host-sibling"] *) {
-  background-color: ${auxBg} !important;
-  background-image: none !important;
-  border-left: 1px solid ${t.borderHairline} !important;
+/* Right overview panel, auxiliary side panel, floating overview & aux drawer — Soft-Light Glass */
+html[data-agy-pure-theme] [data-testid="overview-panel-host-sibling"]:not([data-has-browser-hole="true"]),
+html[data-agy-pure-theme] [data-side-panel-body]:not([data-has-browser-hole="true"]):not([data-testid="overview-panel-host-sibling"] *),
+html[data-agy-pure-theme] .agy-inset-shell [data-side-panel-body]:not([data-has-browser-hole="true"]),
+html[data-agy-pure-theme] [data-testid="overview-panel"]:not([data-testid="overview-panel-host-sibling"] *):not(.animate-overview-panel *),
+html[data-agy-pure-theme] .animate-overview-panel:not([data-has-browser-hole="true"]),
+html[data-agy-pure-theme] .aux-drawer-popup:not([data-has-browser-hole="true"]),
+html[data-agy-pure-theme] .pdf-sidebar {
+  background-color: ${panelGlass.bg} !important;
+  background-image: ${panelGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border-left: 1px solid ${softGlassRim} !important;
+  box-shadow: ${softGlassRightPanelShadow} !important;
 }
-[data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"],
-[data-testid="overview-panel-host-sibling"] [data-side-panel-body] {
+html[data-agy-pure-theme] .animate-overview-panel:not([data-has-browser-hole="true"]),
+html[data-agy-pure-theme] .aux-drawer-popup:not([data-has-browser-hole="true"]) {
+  border: 1px solid ${softGlassRim} !important;
+  border-radius: ${rCard + 2}px !important;
+  box-shadow: ${softGlassOverlayShadow} !important;
+}
+/* Clear nested wrappers inside Right Overview / Aux Side Panel so glass never double-stacks */
+html[data-agy-pure-theme] :is([data-testid="overview-panel-host-sibling"], [data-side-panel-body], .animate-overview-panel, .aux-drawer-popup) * {
+  --sidebar: transparent !important;
+  --shell: transparent !important;
+  --shell-canvas: transparent !important;
+}
+html[data-agy-pure-theme] [data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"],
+html[data-agy-pure-theme] [data-testid="overview-panel-host-sibling"] [data-side-panel-body],
+html[data-agy-pure-theme] [data-testid="overview-panel-host-sibling"] .bg-sidebar:not(button):not([role="button"]),
+html[data-agy-pure-theme] .animate-overview-panel [data-testid="overview-panel"],
+html[data-agy-pure-theme] [data-side-panel-body] > .bg-sidebar:not(button):not([role="button"]),
+html[data-agy-pure-theme] [data-side-panel-body] .monaco-editor,
+html[data-agy-pure-theme] [data-side-panel-body] .monaco-editor-background,
+html[data-agy-pure-theme] [data-side-panel-body] .monaco-editor .margin {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   border-left: 0 !important;
+  box-shadow: none !important;
 }
-[data-side-panel-strip] {
-  border-bottom: 1px solid ${t.borderHairline} !important;
+html[data-agy-pure-theme] [data-side-panel-strip] {
+  background: transparent !important;
+  border-bottom: 1px solid ${softGlassRim} !important;
+}
+
+/* Bottom terminal panel & running items panel — Soft-Light Glass */
+html[data-agy-pure-theme] [data-testid="bottom-terminal-panel"],
+html[data-agy-pure-theme] [data-testid="running-items-panel"] {
+  background-color: ${panelGlass.bg} !important;
+  background-image: ${panelGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border-top: 1px solid ${softGlassRim} !important;
+  box-shadow: ${softGlassBottomPanelShadow} !important;
+}
+html[data-agy-pure-theme] [data-testid="running-items-panel"] {
+  border: 1px solid ${softGlassRim} !important;
+  border-radius: ${rCard}px !important;
+}
+html[data-agy-pure-theme] [data-testid="bottom-terminal-panel"] :is(.xterm, .xterm-viewport, .bg-sidebar, .bg-background) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 /* HyperOS 4 Soft-Light Glass floating composer dock (1:1 unified with user bubble standard) */
@@ -506,7 +690,7 @@ html[data-agy-pure-theme] .surface-composer-card:focus-within {
   box-shadow: ${composerGlassFocusShadow} !important;
 }
 
-/* User message bubbles — HyperOS 4 Soft-Light Glass pebble with uniform 1px specular rim */
+/* User message bubbles — HyperOS 4 Soft-Light Glass pebble with accent tint & uniform 1px specular rim */
 html[data-agy-pure-theme] [data-testid="user-message-bubble"],
 html[data-agy-pure-theme] .agy-user-bubble,
 html[data-agy-pure-theme] [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])),
@@ -530,33 +714,95 @@ html[data-agy-pure-theme] [data-testid="user-message"]:not(:has([data-testid="us
   box-shadow: ${bubbleGlassShadowHover} !important;
 }
 
-/* Structured assistant artifact, step-plan, and changed-files cards — flat neutral architectural boxes */
-.artifact-card,
-[data-testid="artifact-card"],
-[data-testid="step-plan"],
-[data-testid="changed-files-card"] > div,
-[data-testid="changed-files-card-header"] {
-  background-color: ${cardBg} !important;
-  background-image: none !important;
-  border: 1px solid ${t.borderHairline} !important;
+/* Structured assistant cards & conversation panels — neutral crystal Soft-Light Glass (distinct tint from user bubble) */
+html[data-agy-pure-theme] .artifact-card,
+html[data-agy-pure-theme] [data-testid="artifact-card"],
+html[data-agy-pure-theme] [data-testid="bubble-artifact-card"],
+html[data-agy-pure-theme] [data-testid="step-plan"],
+html[data-agy-pure-theme] [data-testid="changed-files-card"] > div:not(:has([data-testid="changed-files-card-header"])),
+html[data-agy-pure-theme] [data-testid="changed-files-card-header"],
+html[data-agy-pure-theme] [data-testid="queued-messages-card"],
+html[data-agy-pure-theme] [data-testid="interaction-takeover-card"],
+html[data-agy-pure-theme] .agy-takeover-frame,
+html[data-agy-pure-theme] [data-testid="cleared-step-notice"],
+html[data-agy-pure-theme] [data-testid="system-message-row"],
+html[data-agy-pure-theme] .agy-card:not([role="dialog"] *),
+html[data-agy-pure-theme] .agy-callout,
+html[data-agy-pure-theme] .agy-tip-card,
+html[data-agy-pure-theme] .comment-card,
+html[data-agy-pure-theme] .agy-sidebar-raised,
+html[data-agy-pure-theme] [data-testid^="ask-"][data-testid$="-entry-readonly"],
+html[data-agy-pure-theme] .agy-sheet .rounded-xl.bg-card:not(.animate-overview-panel):not([role="dialog"] *) {
+  background-color: ${cardGlass.bg} !important;
+  background-image: ${cardGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
   border-radius: ${rAssistantCard}px !important;
-  box-shadow: ${assistantCardShadow} !important;
+  box-shadow: ${softGlassSubtleCardShadow} !important;
+}
+html[data-agy-pure-theme] .agy-takeover-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
-/* Floating dialogs, menus, popovers, and model selector */
-[data-testid="model-selector-panel"],
-[data-hover-card-popup],
-[data-radix-popper-content-wrapper] [role="menu"],
-[role="dialog"],
-[role="menu"],
-.agy-fastpick,
-.quick-input-widget,
-[data-testid="title-menu-bar"] .border-menu-border {
-  background-color: ${t.popoverBg} !important;
+/* Floating dialogs, settings modals, menus, popovers, model selector, fastpick & toasts — Soft-Light Glass */
+html[data-agy-pure-theme] .agy-overlay,
+html[data-agy-pure-theme] .surface-glass,
+html[data-agy-pure-theme] .surface-opaque,
+html[data-agy-pure-theme] [data-testid="model-selector-panel"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [data-testid="permissions-menu"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [data-testid="context-menu-popup"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [data-testid="context-menu-submenu-popup"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [data-testid="side-question-panel"],
+html[data-agy-pure-theme] [data-hover-card-popup],
+html[data-agy-pure-theme] [data-peek-surface],
+html[data-agy-pure-theme] [data-radix-popper-content-wrapper] [role="menu"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [role="dialog"]:not(.agy-overlay),
+html[data-agy-pure-theme] .agy-dialog,
+html[data-agy-pure-theme] [role="menu"]:not(.agy-overlay):not(.agy-overlay *),
+html[data-agy-pure-theme] .agy-fastpick,
+html[data-agy-pure-theme] [data-testid="fastpick"],
+html[data-agy-pure-theme] [data-testid="slash-command-menu"],
+html[data-agy-pure-theme] .quick-input-widget,
+html[data-agy-pure-theme] [data-testid="title-menu-bar"] .border-menu-border,
+html[data-agy-pure-theme] .agy-toast,
+html[data-agy-pure-theme] .toast-root,
+html[data-agy-pure-theme] .floating-comment-card,
+html[data-agy-pure-theme] [data-testid="conversation-navigator-group-card"] {
+  background-color: ${overlayGlass.bg} !important;
+  background-image: ${overlayGlass.sheen} !important;
+  -webkit-backdrop-filter: ${overlayGlassBackdrop} !important;
+  backdrop-filter: ${overlayGlassBackdrop} !important;
+  border: 1px solid ${softGlassRim} !important;
+  border-radius: ${rCard + 2}px !important;
+  box-shadow: ${softGlassOverlayShadow} !important;
+}
+/* Clear nested menu/model panels inside .agy-overlay & opaque inner slabs inside dialogs */
+html[data-agy-pure-theme] .agy-overlay [role="menu"]:not(.agy-overlay),
+html[data-agy-pure-theme] .agy-overlay [data-testid="model-selector-panel"],
+html[data-agy-pure-theme] .agy-overlay [data-testid="permissions-menu"] {
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
-  border: 1px solid ${t.borderSubtle} !important;
-  border-radius: ${rCard}px !important;
-  box-shadow: ${t.shadowPopover} !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-agy-pure-theme] :is([role="dialog"], .agy-dialog) :is(.bg-background, .bg-sidebar):not(button):not([role="button"]):not(input):not(select):not(textarea) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html[data-agy-pure-theme] :is([role="dialog"], .agy-dialog) :is(.agy-card, .rounded-xl.bg-card) {
+  background-color: ${innerDialogCardBg} !important;
+  background-image: none !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
+  box-shadow: none !important;
 }
 
 /* Conversation rows base geometry */
@@ -589,7 +835,7 @@ html[data-agy-pure-theme] [data-testid="user-message"]:not(:has([data-testid="us
 `;
 }
 
-function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }) {
+function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, glass }) {
   if (!sidebarAccents) return '';
   const sp = t.sidebarPalette;
   const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
@@ -790,15 +1036,19 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }
   opacity: 0.95 !important;
 }
 
-/* 7. Collapsible thinking / tool / worked-for pills with subtle color dots */
-[data-testid="thinking-collapsible-trigger"],
-[data-testid="tool-group-collapsible"],
-[data-testid="worked-for-collapsible"] {
+/* 7. Collapsible thinking / tool / worked-for pills with subtle color dots & Soft-Light Glass sheen */
+html[data-agy-pure-theme] [data-testid="thinking-collapsible-trigger"],
+html[data-agy-pure-theme] [data-testid="tool-group-collapsible"],
+html[data-agy-pure-theme] [data-testid="worked-for-collapsible"] {
   position: relative !important;
   padding: 3px 10px 3px 20px !important;
   border-radius: 999px !important;
-  background-color: ${t.muted} !important;
-  border: 1px solid ${t.borderHairline} !important;
+  background-color: ${glass.cardGlass.bg} !important;
+  background-image: ${glass.cardGlass.sheen} !important;
+  -webkit-backdrop-filter: ${glass.softGlassBackdrop} !important;
+  backdrop-filter: ${glass.softGlassBackdrop} !important;
+  border: 1px solid ${glass.softGlassRimSubtle} !important;
+  box-shadow: inset 0 1px 0 ${glass.softGlassRim} !important;
   color: var(--secondary-foreground) !important;
   font-weight: 500 !important;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
@@ -834,14 +1084,12 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }
 `;
 }
 
-function buildTypographyAndMarkdownCss(t, { dark = false, cornerRadius, proseLineHeight, dividerUri, headingMarkUri = '', sidebarAccents, hasWallpaper }) {
-  const rCode = Math.max(7, cornerRadius - 3);
-  const rTable = Math.max(7, cornerRadius - 3);
-  const codeBg = hasWallpaper ? rgba(t.codeBg, 0.94) : t.codeBg;
-  const tableBg = hasWallpaper ? rgba(t.tableBg, 0.94) : t.tableBg;
-  const codeInsetShadow = dark
-    ? 'inset 0 1px 3px rgba(0, 0, 0, 0.34)'
-    : 'inset 0 1px 2px rgba(15, 23, 42, 0.04)';
+function buildTypographyAndMarkdownCss(t, { dark = false, cornerRadius, proseLineHeight, dividerUri, headingMarkUri = '', sidebarAccents, panelAlpha = 0.52, glass }) {
+  const rCode = Math.max(8, cornerRadius - 1);
+  const rTable = Math.max(8, cornerRadius - 1);
+  const tableHeadAlpha = panelAlpha <= 0 ? 0 : Math.min(0.82, Number((panelAlpha + 0.14).toFixed(3)));
+  const tableHeaderBg = tableHeadAlpha <= 0 ? 'transparent' : rgba(t.tableHeaderBg, tableHeadAlpha);
+  const codeHeaderBg = dark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.03)';
 
   return `
 /* Reading rhythm, semantic green inline code, syntax blocks, & structured headings */
@@ -893,28 +1141,38 @@ ${t.secondaryAccent ? `
   color: var(--link);
   text-underline-offset: 3px !important;
 }
-[data-testid="planner-response-text"] blockquote,
-[data-testid="agent-response"] blockquote {
-  background: ${t.blockquoteBg} !important;
-  border: 0 !important;
+html[data-agy-pure-theme] [data-testid="planner-response-text"] blockquote,
+html[data-agy-pure-theme] [data-testid="agent-response"] blockquote,
+html[data-agy-pure-theme] [data-testid="artifact-view"] blockquote {
+  background-color: ${glass.cardGlass.bg} !important;
+  background-image: ${glass.cardGlass.sheen} !important;
+  -webkit-backdrop-filter: ${glass.softGlassBackdrop} !important;
+  backdrop-filter: ${glass.softGlassBackdrop} !important;
+  border: 1px solid ${glass.softGlassRimSubtle} !important;
   border-left: 3px solid ${t.blockquoteBorder} !important;
-  border-radius: 0 7px 7px 0 !important;
+  border-radius: ${rCode}px !important;
   padding: 8px 14px !important;
-  box-shadow: none !important;
+  box-shadow: ${glass.softGlassSubtleCardShadow} !important;
   color: var(--secondary-foreground);
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
-[data-testid="planner-response-text"] .markdown-alert,
-[data-testid="agent-response"] .markdown-alert {
-  border: 1px solid ${t.borderHairline} !important;
+html[data-agy-pure-theme] [data-testid="planner-response-text"] .markdown-alert,
+html[data-agy-pure-theme] [data-testid="agent-response"] .markdown-alert,
+html[data-agy-pure-theme] [data-testid="artifact-view"] .markdown-alert {
+  background-color: ${glass.cardGlass.bg} !important;
+  background-image: ${glass.cardGlass.sheen} !important;
+  -webkit-backdrop-filter: ${glass.softGlassBackdrop} !important;
+  backdrop-filter: ${glass.softGlassBackdrop} !important;
+  border: 1px solid ${glass.softGlassRimSubtle} !important;
   border-radius: ${rCode}px !important;
-  box-shadow: none !important;
+  box-shadow: ${glass.softGlassSubtleCardShadow} !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-tip,
-[data-testid="agent-response"] .markdown-alert-tip {
+html[data-agy-pure-theme] [data-testid="planner-response-text"] .markdown-alert-tip,
+html[data-agy-pure-theme] [data-testid="agent-response"] .markdown-alert-tip,
+html[data-agy-pure-theme] [data-testid="artifact-view"] .markdown-alert-tip {
   border-left: 3px solid var(--success) !important;
-  background: ${t.editor.diffInsertedLine} !important;
+  background-image: linear-gradient(135deg, ${t.editor.diffInsertedLine} 0%, transparent 56%), ${glass.cardGlass.sheen} !important;
 }
 [data-testid="planner-response-text"] .markdown-alert-tip .markdown-alert-title,
 [data-testid="agent-response"] .markdown-alert-tip .markdown-alert-title {
@@ -929,17 +1187,35 @@ ${t.secondaryAccent ? `
   border-left: 3px solid var(--error) !important;
 }
 
-/* Code blocks use recessed neutral well + --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
-[data-testid="planner-response-text"] pre,
-[data-testid="agent-response"] pre {
-  background: ${codeBg} !important;
-  border: 1px solid ${t.codeBorder} !important;
+/* Code blocks use neutral crystal Soft-Light Glass + --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
+html[data-agy-pure-theme] [data-testid="planner-response-text"] pre,
+html[data-agy-pure-theme] [data-testid="agent-response"] pre,
+html[data-agy-pure-theme] [data-testid="artifact-view"] pre {
+  background-color: ${glass.codeGlass.bg} !important;
+  background-image: ${glass.codeGlass.sheen} !important;
+  -webkit-backdrop-filter: ${glass.softGlassBackdrop} !important;
+  backdrop-filter: ${glass.softGlassBackdrop} !important;
+  border: 1px solid ${glass.softGlassRimSubtle} !important;
   border-radius: ${rCode}px !important;
-  box-shadow: ${codeInsetShadow} !important;
+  box-shadow: ${glass.softGlassSubtleCardShadow} !important;
   color: var(--syntax-default-fg);
   overflow-x: auto !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
+}
+/* Prevent rich Antigravity code-block inner wrappers from double-stacking opacity inside pre */
+html[data-agy-pure-theme] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) pre > div:is(.border, .bg-muted, .bg-card, .bg-background) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-agy-pure-theme] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) pre > div > div.border-b:first-child {
+  background: ${codeHeaderBg} !important;
+  border-bottom: 1px solid ${glass.softGlassRimSubtle} !important;
 }
 [data-testid="planner-response-text"] :not(pre) > code {
   background: ${t.codeInlineBg} !important;
@@ -984,19 +1260,25 @@ ${dividerUri ? `
   box-sizing: border-box !important;
   border-radius: ${rTable}px !important;
 }
-[data-testid="planner-response-text"] .agy-md-table,
-[data-testid="agent-response"] .agy-md-table {
-  background: ${tableBg} !important;
-  border: 1px solid ${t.tableBorder} !important;
+html[data-agy-pure-theme] [data-testid="planner-response-text"] .agy-md-table,
+html[data-agy-pure-theme] [data-testid="agent-response"] .agy-md-table,
+html[data-agy-pure-theme] [data-testid="artifact-view"] .agy-md-table,
+html[data-agy-pure-theme] [data-testid="planner-response-text"] .md-table-host > .md-table-scroll:not(:has(.agy-md-table)) {
+  background-color: ${glass.tableGlass.bg} !important;
+  background-image: ${glass.tableGlass.sheen} !important;
+  -webkit-backdrop-filter: ${glass.softGlassBackdrop} !important;
+  backdrop-filter: ${glass.softGlassBackdrop} !important;
+  border: 1px solid ${glass.softGlassRimSubtle} !important;
   border-radius: ${rTable}px !important;
-  box-shadow: none !important;
+  box-shadow: ${glass.softGlassSubtleCardShadow} !important;
   overflow: hidden !important;
 }
-[data-testid="planner-response-text"] table.md-table-el thead th,
-[data-testid="agent-response"] table.md-table-el thead th {
-  background: ${t.tableHeaderBg} !important;
+html[data-agy-pure-theme] [data-testid="planner-response-text"] table.md-table-el thead th,
+html[data-agy-pure-theme] [data-testid="agent-response"] table.md-table-el thead th,
+html[data-agy-pure-theme] [data-testid="artifact-view"] table.md-table-el thead th {
+  background: ${tableHeaderBg} !important;
   color: var(--foreground);
-  border-bottom: 1px solid ${t.tableBorder} !important;
+  border-bottom: 1px solid ${glass.softGlassRimSubtle} !important;
   font-weight: 600 !important;
 }
 [data-testid="planner-response-text"] table.md-table-el td {
@@ -1162,10 +1444,20 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
   const sidebarAlpha = resolveGlassAlpha(rawSidebarOp, activeDark);
   const bubbleAlpha = resolveGlassAlpha(config?.glassBubbleOpacity, activeDark);
   const composerAlpha = resolveGlassAlpha(config?.glassComposerOpacity, activeDark);
+  const panelAlpha = resolveGlassAlpha(config?.glassPanelOpacity, activeDark);
   const glassBlurPx = Math.round(clamp(config?.glassBlur, 0, 20, 0));
+  const glass = buildSoftGlassSystem(t, {
+    dark: activeDark,
+    hasWallpaper,
+    sidebarAlpha,
+    bubbleAlpha,
+    composerAlpha,
+    panelAlpha,
+    glassBlurPx,
+  });
 
   return [
-    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha),
+    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, glass),
     buildWallpaperCanvasCss(hasWallpaper, t.borderHairline),
     buildSolidChromeAndCanvasCss(t, {
       dark: activeDark,
@@ -1177,13 +1469,11 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       decorPack,
       sidebarDecorUri,
       hasWallpaper,
-      sidebarAlpha,
-      bubbleAlpha,
-      composerAlpha,
+      glass,
       glassBlurPx,
     }),
-    buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
-    buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
+    buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, glass }),
+    buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, panelAlpha, glass }),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
@@ -1225,6 +1515,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
   const glassSidebarOpacity = Number(clamp(rawSidebarOp, 0.0, 0.95, 0.52).toFixed(2));
   const glassBubbleOpacity = Number(clamp(config?.glassBubbleOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const glassComposerOpacity = Number(clamp(config?.glassComposerOpacity, 0.0, 0.95, 0.52).toFixed(2));
+  const glassPanelOpacity = Number(clamp(config?.glassPanelOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const glassBlur = Math.round(clamp(config?.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
 
@@ -1242,6 +1533,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
         sidebarOpacity: glassSidebarOpacity,
         bubbleOpacity: glassBubbleOpacity,
         composerOpacity: glassComposerOpacity,
+        panelOpacity: glassPanelOpacity,
         glassBlur,
         blur: wallpaperBlur,
         imageFilter: lightDehazeFilter,
@@ -1253,7 +1545,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
     : null;
 
   const titleBar = {
-    color: hasWallpaper ? '#00000000' : t.titleBarSolid,
+    color: '#00000000',
     symbolColor: t.titleBarSymbol,
   };
 

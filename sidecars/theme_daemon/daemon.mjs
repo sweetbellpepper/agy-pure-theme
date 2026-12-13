@@ -42,6 +42,7 @@ import {
   buildApplyExpression,
   buildThemeBundle,
   REMOVE_EXPRESSION,
+  resolveDrawerGlassVariants,
 } from '../../src/theme-css.mjs';
 import {
   buildDrawerExpression,
@@ -65,7 +66,7 @@ const ALLOWED_RPC_ACTIONS = Object.freeze(
   ]),
 );
 
-const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "3.6.3") }))()`;
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "3.7.0") }))()`;
 
 export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
   if (silent) {
@@ -179,6 +180,7 @@ export class ThemeDaemon {
   buildDrawerState(configOverride = null, customCssOverride = null) {
     const config = configOverride || loadThemeConfigWithStatus(this.paths).config;
     const customCss = typeof customCssOverride === 'string' ? customCssOverride : loadCustomCss(this.paths);
+    const hasWallpaper = !config.paused && config.wallpaper === 'custom' && Boolean(config.wallpaperPath);
     return {
       config,
       presets: getPresetCatalog(),
@@ -189,6 +191,8 @@ export class ThemeDaemon {
       customCss,
       uiFonts: CURATED_UI_FONTS,
       monoFonts: CURATED_MONO_FONTS,
+      hasWallpaper,
+      drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper }),
     };
   }
 
@@ -712,7 +716,7 @@ export class ThemeDaemon {
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon v3.4 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v3.7 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();

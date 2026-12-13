@@ -4,6 +4,7 @@ import {
   getPresetCatalog,
   QUICK_ACCENTS,
 } from './palettes.mjs';
+import { resolveDrawerGlassVariants } from './theme-css.mjs';
 
 export const DRAWER_HOST_ID = 'agy-pure-theme-drawer-host';
 export const TRIGGER_ATTR = 'data-agy-pure-theme-trigger';
@@ -87,28 +88,33 @@ const DRAWER_CSS = `
 
 .agy-root {
   --d-bg: #ffffff;
-  --d-bg-subtle: #f3f9fe;
-  --d-track: #e4f1fb;
-  --d-pill: #ffffff;
+  --d-bg-subtle: rgba(255, 255, 255, 0.46);
+  --d-track: rgba(15, 23, 42, 0.075);
+  --d-pill: rgba(255, 255, 255, 0.84);
   --d-pill-shadow: 0 1px 2px rgba(14, 70, 110, 0.08), 0 0 0 1px rgba(14, 70, 110, 0.06);
-  --d-border: #cfe4f5;
-  --d-divider: #e3f0fa;
+  --d-border: rgba(15, 23, 42, 0.13);
+  --d-divider: rgba(15, 23, 42, 0.085);
   --d-ink: #172530;
   --d-ink-2: #3d5668;
-  --d-ink-3: #637d8f;
-  --d-hover: #eaf4fc;
-  --d-input-bg: #ffffff;
+  --d-ink-3: #577184;
+  --d-hover: rgba(255, 255, 255, 0.72);
+  --d-input-bg: rgba(255, 255, 255, 0.68);
   --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
+  --d-glass-bg: rgba(203, 233, 252, 0.76);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(14, 165, 233, 0.10) 100%);
+  --d-glass-rim: rgba(255, 255, 255, 0.80);
+  --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(14, 165, 233, 0.12), 0 18px 46px -10px rgba(14, 165, 233, 0.20), 0 4px 14px rgba(15, 23, 42, 0.09);
+  --d-glass-backdrop: blur(18px) saturate(1.35) brightness(1.03);
   --d-accent: #0ea5e9;
-  --d-accent-soft: rgba(14, 165, 233, 0.11);
+  --d-accent-soft: rgba(14, 165, 233, 0.14);
   --d-accent-fg: #ffffff;
   --d-sky: #3b96d4;
   --d-warn: #d97706;
-  --d-warn-soft: rgba(217, 119, 6, 0.12);
+  --d-warn-soft: rgba(217, 119, 6, 0.14);
   --d-danger: #dc2626;
   --d-thumb: #ffffff;
   --d-thumb-ring: rgba(15, 23, 42, 0.20);
-  --d-scroll: rgba(14, 90, 140, 0.18);
+  --d-scroll: rgba(14, 90, 140, 0.22);
   color: var(--d-ink);
   font-size: 12px;
   line-height: 1.45;
@@ -117,35 +123,40 @@ const DRAWER_CSS = `
 /* Pure neutral graphite dark chrome — ZERO dark blue */
 .agy-root[data-tone="dark"] {
   --d-bg: #18181b;
-  --d-bg-subtle: #202024;
-  --d-track: #29292f;
-  --d-pill: #34343c;
+  --d-bg-subtle: rgba(255, 255, 255, 0.055);
+  --d-track: rgba(255, 255, 255, 0.09);
+  --d-pill: rgba(255, 255, 255, 0.14);
   --d-pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
-  --d-border: #36363e;
-  --d-divider: #28282e;
-  --d-ink: #f2f2f4;
-  --d-ink-2: #c8c8cf;
-  --d-ink-3: #8e8e97;
-  --d-hover: #2a2a31;
-  --d-input-bg: #131316;
+  --d-border: rgba(255, 255, 255, 0.15);
+  --d-divider: rgba(255, 255, 255, 0.10);
+  --d-ink: #f4f4f6;
+  --d-ink-2: #d2d2d9;
+  --d-ink-3: #a0a0aa;
+  --d-hover: rgba(255, 255, 255, 0.11);
+  --d-input-bg: rgba(0, 0, 0, 0.24);
   --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 52px rgba(0, 0, 0, 0.62);
+  --d-glass-bg: rgba(46, 49, 53, 0.76);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, rgba(56, 189, 248, 0.11) 100%);
+  --d-glass-rim: rgba(255, 255, 255, 0.18);
+  --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 20px 52px -12px rgba(0, 0, 0, 0.64), 0 4px 14px rgba(0, 0, 0, 0.36);
+  --d-glass-backdrop: blur(18px) saturate(1.35) brightness(1.04);
   --d-accent: #38bdf8;
-  --d-accent-soft: rgba(56, 189, 248, 0.16);
+  --d-accent-soft: rgba(56, 189, 248, 0.18);
   --d-accent-fg: #081a24;
   --d-sky: #8ccbf2;
   --d-warn: #fbbf24;
-  --d-warn-soft: rgba(251, 191, 36, 0.16);
+  --d-warn-soft: rgba(251, 191, 36, 0.18);
   --d-danger: #fb7185;
   --d-thumb: #f4f4f6;
   --d-thumb-ring: rgba(0, 0, 0, 0.44);
-  --d-scroll: rgba(255, 255, 255, 0.18);
+  --d-scroll: rgba(255, 255, 255, 0.22);
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* Last-resort bottom-right fallback button */
+/* Last-resort bottom-right fallback button — Soft-Light Glass */
 .agy-fallback-trigger {
   position: fixed;
   bottom: 16px;
@@ -153,10 +164,13 @@ const DRAWER_CSS = `
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid var(--d-border);
+  border: 1px solid var(--d-glass-rim);
   border-radius: 10px;
-  background: var(--d-bg);
-  box-shadow: var(--d-shadow);
+  background-color: var(--d-glass-bg);
+  background-image: var(--d-glass-sheen);
+  -webkit-backdrop-filter: var(--d-glass-backdrop);
+  backdrop-filter: var(--d-glass-backdrop);
+  box-shadow: var(--d-glass-shadow);
   color: var(--d-ink-2);
   display: inline-flex;
   align-items: center;
@@ -189,7 +203,7 @@ const DRAWER_CSS = `
   display: block;
 }
 
-/* Crisp Solid Theme Studio Drawer */
+/* HyperOS 4 Soft-Light Glass Theme Studio Drawer */
 .agy-panel {
   position: fixed;
   top: 74px;
@@ -198,10 +212,13 @@ const DRAWER_CSS = `
   max-height: calc(100vh - 88px);
   display: flex;
   flex-direction: column;
-  border-radius: 13px;
-  background: var(--d-bg);
-  border: 1px solid var(--d-border);
-  box-shadow: var(--d-shadow);
+  border-radius: 14px;
+  background-color: var(--d-glass-bg);
+  background-image: var(--d-glass-sheen);
+  -webkit-backdrop-filter: var(--d-glass-backdrop);
+  backdrop-filter: var(--d-glass-backdrop);
+  border: 1px solid var(--d-glass-rim);
+  box-shadow: var(--d-glass-shadow);
   color: var(--d-ink);
   pointer-events: none;
   -webkit-app-region: no-drag;
@@ -1213,6 +1230,13 @@ export function buildDrawerExpression({
   bindingName = '__agyPureThemeCall',
   initialState = {},
 } = {}) {
+  const hasWallpaper = Boolean(
+    initialState?.hasWallpaper
+    ?? (initialState?.config?.wallpaper === 'custom' && initialState?.config?.wallpaperPath),
+  );
+  const drawerGlass = initialState?.drawerGlass
+    || resolveDrawerGlassVariants(initialState?.config || {}, { hasWallpaper });
+
   const payload = {
     bindingName,
     hostId: DRAWER_HOST_ID,
@@ -1224,14 +1248,18 @@ export function buildDrawerExpression({
     patterns: initialState.patterns || getPatternCatalog(),
     decorPacks: initialState.decorPacks || getDecorCatalog(),
     quickAccents: initialState.quickAccents || QUICK_ACCENTS,
-    initialState,
+    drawerGlass,
+    initialState: {
+      ...initialState,
+      drawerGlass,
+    },
   };
 
   return `(() => {
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.6.3';
+  const DRAWER_VER = '3.7.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1263,6 +1291,7 @@ export function buildDrawerExpression({
       customCss: typeof CFG.initialState?.customCss === 'string' ? CFG.initialState.customCss : '',
       uiFonts: Array.isArray(CFG.initialState?.uiFonts) ? CFG.initialState.uiFonts : [{ label: 'System Default', value: '' }],
       monoFonts: Array.isArray(CFG.initialState?.monoFonts) ? CFG.initialState.monoFonts : [{ label: 'System Default', value: '' }],
+      drawerGlass: CFG.initialState?.drawerGlass || CFG.drawerGlass || null,
       open: false,
       activeTab: 'colors',
       advancedOpen: false,
@@ -1515,14 +1544,14 @@ export function buildDrawerExpression({
     shadow.appendChild(rootWrap);
 
     let statusTimer = null;
-    const statusEl = el('span', { className: 'agy-status', text: '纯色主题 · 实时生效' });
+    const statusEl = el('span', { className: 'agy-status', text: '全界面柔光玻璃 · 实时生效' });
     const setStatus = (msg, kind = 'idle') => {
       clearTimeout(statusTimer);
       statusEl.textContent = msg;
       statusEl.setAttribute('data-kind', kind);
       if (kind !== 'idle') {
         statusTimer = setTimeout(() => {
-          statusEl.textContent = '纯色主题 · 实时生效';
+          statusEl.textContent = '全界面柔光玻璃 · 实时生效';
           statusEl.setAttribute('data-kind', 'idle');
         }, 2800);
       }
@@ -2325,7 +2354,7 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 1.5 HyperOS 4 Soft-Light Glass — 3 Independent Controls (Left Sidebar, User Bubble, Bottom Composer)
+    // 1.5 HyperOS 4 Soft-Light Glass — All Panels Unified Controls
     const glassSidebarSlider = makeSlider({
       label: '左侧边栏玻璃浓度（越低越透）',
       min: 0,
@@ -2350,8 +2379,16 @@ export function buildDrawerExpression({
       format: v => Math.round(v * 100) + '%',
       onInput: (v, imm) => sendPatch({ glassComposerOpacity: Number(v.toFixed(2)) }, imm),
     });
+    const glassPanelSlider = makeSlider({
+      label: '其余面板与卡片玻璃浓度',
+      min: 0,
+      max: 0.95,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ glassPanelOpacity: Number(v.toFixed(2)) }, imm),
+    });
     const glassBlurSlider = makeSlider({
-      label: '柔光模糊强度（0 px 保持清透）',
+      label: '全局柔光模糊强度（0 px 保持清透）',
       min: 0,
       max: 20,
       step: 1,
@@ -2361,19 +2398,21 @@ export function buildDrawerExpression({
     const glassSyncBtn = el('button', {
       type: 'button',
       className: 'agy-pill-toggle',
-      text: '同步同浓度',
-      attrs: { title: '将左侧栏与底部输入栏同步为当前消息框浓度（已一致时恢复默认 52% / 0 px）' },
+      text: '全部同步',
+      attrs: { title: '将所有面板与卡片同步为当前消息框浓度（已全部一致时恢复默认 52% / 0 px）' },
       onClick: () => {
         const c = state.config || {};
         const bb = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
         const sb = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
         const cp = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
-        const alreadySynced = sb === bb && cp === bb;
+        const pn = Number.isFinite(Number(c.glassPanelOpacity)) ? Number(c.glassPanelOpacity) : 0.52;
+        const alreadySynced = sb === bb && cp === bb && pn === bb;
         const target = alreadySynced ? 0.52 : bb;
         const patch = {
           glassSidebarOpacity: target,
           glassBubbleOpacity: target,
           glassComposerOpacity: target,
+          glassPanelOpacity: target,
         };
         if (alreadySynced) patch.glassBlur = 0;
         sendPatch(patch, true);
@@ -2381,14 +2420,15 @@ export function buildDrawerExpression({
     });
     const softGlassSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '柔光玻璃材质' }),
+        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃材质' }),
         glassSyncBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '以聊天消息框清透柔光为标准，三处默认同浓度且 0 px 模糊，可分别微调' }),
+      el('div', { className: 'agy-section-desc', text: '顶栏、左右侧栏、输入栏、消息卡片、弹窗与本工坊抽屉全部采用统一柔光玻璃，默认 52% / 0 px 清透' }),
       el('div', { className: 'agy-slider-group', style: { marginTop: '6px' } }, [
         glassSidebarSlider.row,
         glassBubbleSlider.row,
         glassComposerSlider.row,
+        glassPanelSlider.row,
         glassBlurSlider.row,
       ]),
     ]);
@@ -2653,10 +2693,28 @@ export function buildDrawerExpression({
     rootWrap.appendChild(panel);
     document.body.appendChild(host);
 
+    const syncDrawerGlassVars = isDark => {
+      const dg = state.drawerGlass?.[isDark ? 'dark' : 'light'];
+      if (!dg) return;
+      rootWrap.style.setProperty('--d-glass-bg', dg.bg);
+      rootWrap.style.setProperty('--d-glass-sheen', dg.sheen);
+      rootWrap.style.setProperty('--d-glass-rim', dg.rim);
+      rootWrap.style.setProperty('--d-glass-shadow', dg.shadow);
+      rootWrap.style.setProperty('--d-glass-backdrop', dg.backdrop);
+      rootWrap.style.setProperty('--d-bg-subtle', dg.subBg);
+      rootWrap.style.setProperty('--d-hover', dg.hoverBg);
+      rootWrap.style.setProperty('--d-track', dg.trackBg);
+      rootWrap.style.setProperty('--d-pill', dg.pillBg);
+      rootWrap.style.setProperty('--d-input-bg', dg.inputBg);
+      rootWrap.style.setProperty('--d-border', dg.border);
+      rootWrap.style.setProperty('--d-divider', dg.divider);
+    };
+
     const syncUi = () => {
       const c = state.config || {};
       const isDark = detectDarkTone();
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
+      syncDrawerGlassVars(isDark);
 
       const paused = Boolean(c.paused);
       compareBtn.setAttribute('aria-pressed', String(paused));
@@ -2715,12 +2773,16 @@ export function buildDrawerExpression({
       glassComposerSlider.input.value = String(glassCpVal);
       glassComposerSlider.valEl.textContent = glassComposerSlider.format(glassCpVal);
 
+      const glassPnVal = Number.isFinite(Number(c.glassPanelOpacity)) ? Number(c.glassPanelOpacity) : 0.52;
+      glassPanelSlider.input.value = String(glassPnVal);
+      glassPanelSlider.valEl.textContent = glassPanelSlider.format(glassPnVal);
+
       const glassBlurVal = Number.isFinite(Number(c.glassBlur)) ? Number(c.glassBlur) : 0;
       glassBlurSlider.input.value = String(glassBlurVal);
       glassBlurSlider.valEl.textContent = glassBlurSlider.format(glassBlurVal);
 
-      const allGlassMatched = glassSbVal === glassBbVal && glassCpVal === glassBbVal;
-      glassSyncBtn.textContent = allGlassMatched ? '恢复默认' : '同步同浓度';
+      const allGlassMatched = glassSbVal === glassBbVal && glassCpVal === glassBbVal && glassPnVal === glassBbVal;
+      glassSyncBtn.textContent = allGlassMatched ? '恢复默认' : '全部同步';
 
       const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
       wpOpacitySlider.input.value = String(opVal);
@@ -2782,6 +2844,7 @@ export function buildDrawerExpression({
       if (Array.isArray(next.wallpapers)) state.wallpapers = next.wallpapers;
       if (Array.isArray(next.uiFonts) && next.uiFonts.length) state.uiFonts = next.uiFonts;
       if (Array.isArray(next.monoFonts) && next.monoFonts.length) state.monoFonts = next.monoFonts;
+      if (next.drawerGlass && typeof next.drawerGlass === 'object') state.drawerGlass = next.drawerGlass;
       if (typeof next.customCss === 'string' && !state.cssDirty) state.customCss = next.customCss;
       syncUi();
     };
@@ -2836,6 +2899,7 @@ export function buildDrawerExpression({
     window.__agyPureThemeUpdateDrawer = nextState => applyIncomingState(nextState);
     window.__agyPureThemeOnToneChange = (isDark, isPaused) => {
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
+      syncDrawerGlassVars(Boolean(isDark));
       if (typeof isPaused === 'boolean') state.config.paused = isPaused;
       syncTriggerStates();
     };

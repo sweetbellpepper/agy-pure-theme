@@ -26,7 +26,7 @@ import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero backdrop-filter, custom wallpaper upload & friendly errors', () => {
+test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with unified soft-light glass, custom wallpaper upload & friendly errors', () => {
   const initialState = {
     config: normalizeThemeConfig({}),
     presets: getPresetCatalog(),
@@ -41,7 +41,10 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero bac
   const expr = buildDrawerExpression({ bindingName: BINDING_NAME, initialState });
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
-  assert.equal(expr.includes('backdrop-filter'), false, 'v3.1 Drawer must not use backdrop-filter glass');
+  assert.ok(expr.includes('--d-glass-bg'), 'v3.7 Drawer must render with soft-light glass tokens');
+  assert.ok(expr.includes('--d-glass-sheen'), 'v3.7 Drawer must apply 135deg soft-light sheen');
+  assert.ok(expr.includes('--d-glass-backdrop: blur(18px)'), 'v3.7 Drawer must apply soft optical frost diffusion to prevent underlying text ghosting');
+  assert.ok(expr.includes('glassPanelOpacity'), 'v3.7 Drawer must expose global panels & cards glass opacity slider');
   assert.ok(expr.includes(DRAWER_HOST_ID));
   assert.ok(expr.includes(TRIGGER_ATTR));
   assert.ok(expr.includes('pane-titlebar-toolbar'));

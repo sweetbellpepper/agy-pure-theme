@@ -48,7 +48,7 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-function assertSoftLightGlassScoped(css, label = 'theme', { expectBlur = false } = {}) {
+function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = false } = {}) {
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
   const activeBlurSelectors = [];
   for (const match of css.matchAll(ruleRegex)) {
@@ -56,21 +56,15 @@ function assertSoftLightGlassScoped(css, label = 'theme', { expectBlur = false }
     const body = match[2];
     if (!/backdrop-filter\s*:\s*blur\(/i.test(body)) continue;
     activeBlurSelectors.push(selector);
-    const allowed =
-      selector.includes('[data-testid="sidebar-split"] > aside')
-      || selector.includes('.surface-composer-card')
-      || selector.includes('[data-testid="user-message-bubble"]');
-    assert.ok(allowed, `${label}: unexpected backdrop-filter blur outside sidebar/bubble/composer on selector: ${selector}`);
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
-  assert.equal(
-    activeBlurSelectors.length,
-    expectBlur ? 3 : 0,
-    `${label}: expected ${expectBlur ? '3 active blur rules' : '0 active blur rules at default glassBlur=0'}`,
-  );
+  if (!expectBlur) {
+    assert.equal(activeBlurSelectors.length, 1, `${label}: at default glassBlur=0 only floating overlays should carry anti-ghosting frost blur`);
+    assert.ok(activeBlurSelectors[0].includes('.agy-overlay'), `${label}: unexpected default blur selector ${activeBlurSelectors[0]}`);
+  } else {
+    assert.ok(activeBlurSelectors.length >= 10, `${label}: expected all panel glass rules to carry synchronized blur when glassBlur>0, got ${activeBlurSelectors.length}`);
+  }
 
-  // Verify default unified standard: left sidebar, composer, and user message bubble share
-  // the exact same background-color and backdrop-filter as the bubble.
   const extractGlassBody = needle => {
     for (const m of css.matchAll(ruleRegex)) {
       if (m[1].includes(needle) && m[2].includes('backdrop-filter:') && m[2].includes('background-color:')) {
@@ -79,17 +73,65 @@ function assertSoftLightGlassScoped(css, label = 'theme', { expectBlur = false }
     }
     return '';
   };
+  const pickProp = (body, prop) => body.match(new RegExp(`(?:^|\\n)\\s*${prop}:\\s*([^\\n]+);`, 'm'))?.[1]?.trim() || '';
+
+  const bbBody = extractGlassBody('[data-testid="user-message-bubble"]');
   const sbBody = extractGlassBody('[data-testid="sidebar-split"] > aside');
   const cpBody = extractGlassBody('.surface-composer-card');
-  const bbBody = extractGlassBody('[data-testid="user-message-bubble"]');
-  const pickProp = (body, prop) => body.match(new RegExp(`${prop}:\\s*([^;]+);`))?.[1]?.trim() || '';
+  const titleBody = extractGlassBody('header[data-testid="title-menu-bar"]');
+  const toolbarBody = extractGlassBody('[data-testid="pane-titlebar-toolbar"]');
+  const rightBody = extractGlassBody('[data-testid="overview-panel-host-sibling"]');
+  const termBody = extractGlassBody('[data-testid="bottom-terminal-panel"]');
+  const cardBody = extractGlassBody('[data-testid="artifact-card"]');
+  const overlayBody = extractGlassBody('html[data-agy-pure-theme] .agy-overlay');
+  const codeBody = extractGlassBody('[data-testid="planner-response-text"] pre');
+  const tableBody = extractGlassBody('[data-testid="planner-response-text"] .agy-md-table');
+  const quoteBody = extractGlassBody('[data-testid="planner-response-text"] blockquote');
+  const alertBody = extractGlassBody('[data-testid="planner-response-text"] .markdown-alert');
+
+  const expectedBackdrop = pickProp(bbBody, 'backdrop-filter');
+  const expectedShellBg = pickProp(bbBody, 'background-color');
   assert.ok(bbBody, `${label}: missing user message bubble glass rule`);
-  assert.equal(pickProp(sbBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: sidebar backdrop-filter must match bubble`);
-  assert.equal(pickProp(cpBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: composer backdrop-filter must match bubble`);
-  assert.equal(pickProp(sbBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: sidebar glass bg must match bubble`);
-  assert.equal(pickProp(cpBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: composer glass bg must match bubble`);
+
+  // Every shell panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal)
+  // must match the user message bubble's exact backdrop-filter & default glass background-color
+  for (const [name, body] of [
+    ['sidebar', sbBody],
+    ['composer', cpBody],
+    ['titlebar', titleBody],
+    ['toolbar', toolbarBody],
+    ['right-overview-panel', rightBody],
+    ['bottom-terminal-panel', termBody],
+  ]) {
+    assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
+    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble`);
+    assert.equal(pickProp(body, 'background-color'), expectedShellBg, `${label}: ${name} default glass bg must match bubble`);
+    assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg 2.5D soft-light sheen`);
+  }
+
+  // Assistant cards, code blocks, tables, blockquotes & alerts must also be
+  // soft-light glass with synchronized backdrop-filter & 135deg sheen, while keeping tonal separation from user bubble
+  for (const [name, body] of [
+    ['assistant-cards', cardBody],
+    ['code-blocks', codeBody],
+    ['markdown-tables', tableBody],
+    ['blockquotes', quoteBody],
+    ['alerts', alertBody],
+  ]) {
+    assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
+    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble`);
+    assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg soft-light sheen`);
+    assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
+  }
+  assert.ok(overlayBody, `${label}: missing floating-overlays soft-light glass rule`);
+  assert.ok(pickProp(overlayBody, 'background-image').includes('linear-gradient(135deg,'), `${label}: floating-overlays must carry 135deg soft-light sheen`);
+  assert.ok(pickProp(overlayBody, 'backdrop-filter').includes('blur('), `${label}: floating-overlays must carry anti-ghosting soft frost blur`);
+  assert.equal(overlayBody.includes('1.5px'), false, `${label}: floating-overlays must never use uneven 1.5px border`);
+  assert.notEqual(pickProp(cardBody, 'background-color'), expectedShellBg, `${label}: assistant cards must retain distinct glass tint from user bubble`);
+  assert.notEqual(pickProp(codeBody, 'background-color'), expectedShellBg, `${label}: code blocks must retain distinct glass tint from user bubble`);
+
   if (!expectBlur) {
-    assert.equal(pickProp(bbBody, 'backdrop-filter'), 'none !important', `${label}: default glassBlur=0 must explicitly set backdrop-filter: none !important`);
+    assert.equal(expectedBackdrop, 'none !important', `${label}: default glassBlur=0 must explicitly set backdrop-filter: none !important`);
   } else {
     assert.ok(css.includes('[data-testid="autoscroll-viewport"]'), `${label}: glassBlur>0 must clear autoscroll-viewport mask-image Backdrop Root`);
   }
@@ -99,6 +141,8 @@ function assertSoftLightGlassScoped(css, label = 'theme', { expectBlur = false }
   assert.ok(css.includes('#antigravity\\.agentSidePanelInputBox'));
   assert.ok(css.includes('.surface-composer-card div.relative.w-full:not([data-testid])'));
   assert.ok(css.includes('.absolute.bottom-0.z-10.pointer-events-none'));
+  assert.ok(css.includes('.agy-overlay [data-testid="model-selector-panel"]'));
+  assert.ok(css.includes('[data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"]'));
 }
 
 test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {
@@ -169,8 +213,8 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   assert.equal(stellarBundle.variants.light.presetId, 'stellar-cosmos', 'Switching Stellar Cosmos to light mode must keep its built-in daylight stellar palette');
   assert.equal(stellarBundle.variants.dark.effectivePalette.canvas, '#131316');
   assert.equal(stellarBundle.variants.light.effectivePalette.canvas, '#FAFBFD');
-  assertSoftLightGlassScoped(stellarBundle.variants.dark.css, 'stellar-cosmos:dark');
-  assertSoftLightGlassScoped(stellarBundle.variants.light.css, 'stellar-cosmos:light');
+  assertAllPanelsSoftLightGlass(stellarBundle.variants.dark.css, 'stellar-cosmos:dark');
+  assertAllPanelsSoftLightGlass(stellarBundle.variants.light.css, 'stellar-cosmos:light');
 
   // Verify Warm Manuscript dual-mode theme (Warm Ivory Daylight + Candlelight Night, zero dark blue)
   const manuscript = THEME_PRESETS['warm-manuscript'];
@@ -200,7 +244,7 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   assert.equal(manuscriptBundle.variants.light.effectivePalette.canvas, '#FAF9F5');
   assert.equal(manuscriptBundle.variants.dark.effectivePalette.canvas, '#1E1D1A');
   for (const v of [manuscriptBundle.variants.light, manuscriptBundle.variants.dark]) {
-    assertSoftLightGlassScoped(v.css, `warm-manuscript:${v.dark ? 'dark' : 'light'}`);
+    assertAllPanelsSoftLightGlass(v.css, `warm-manuscript:${v.dark ? 'dark' : 'light'}`);
     assert.ok(v.css.includes('li::marker'));
     assert.ok(v.css.includes('text-decoration-color'));
     assert.ok(v.css.includes('.surface-composer-card::after'));
@@ -218,7 +262,7 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
     assert.ok(buildSidebarDecorDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
     assert.ok(buildDividerOrnamentDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
     const bundle = buildThemeBundle(normalizeThemeConfig({ preset: id }));
-    assertSoftLightGlassScoped(bundle.variants.light.css, id);
+    assertAllPanelsSoftLightGlass(bundle.variants.light.css, id);
     assert.ok(bundle.variants.light.css.includes('.surface-composer-card::after'));
   }
 
@@ -253,12 +297,14 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     glassSidebarOpacity: 0.24,
     glassBubbleOpacity: 0.44,
     glassComposerOpacity: 0.60,
+    glassPanelOpacity: 0.36,
   });
   assert.equal(raw.customColors.accent, '#7DD3FC');
   assert.equal(raw.wallpaper, 'custom');
   assert.equal(raw.glassSidebarOpacity, 0.24);
   assert.equal(raw.glassBubbleOpacity, 0.44);
   assert.equal(raw.glassComposerOpacity, 0.60);
+  assert.equal(raw.glassPanelOpacity, 0.36);
 
   const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
   assert.equal(saved.name, '浅蓝炭黑');
@@ -274,12 +320,13 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.equal(switched.glassSidebarOpacity, 0.24);
   assert.equal(switched.glassBubbleOpacity, 0.44);
   assert.equal(switched.glassComposerOpacity, 0.60);
+  assert.equal(switched.glassPanelOpacity, 0.36);
   assert.equal(switched.savedThemes.length, 1);
 
   // Legacy wallpaperSidebarOpacity migrates smoothly into glassSidebarOpacity
   assert.equal(normalizeThemeConfig({ wallpaperSidebarOpacity: 0.34 }).glassSidebarOpacity, 0.34);
 
-  // Verify light-mode de-haze perceptual scrim calibration + 3 independent soft-light glass opacities
+  // Verify light-mode de-haze perceptual scrim calibration + 4 independent soft-light glass opacities
   const wpBundle = buildThemeBundle(
     normalizeThemeConfig({
       preset: 'warm-manuscript',
@@ -289,6 +336,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
       glassSidebarOpacity: 0.28,
       glassBubbleOpacity: 0.46,
       glassComposerOpacity: 0.62,
+      glassPanelOpacity: 0.38,
     }),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
@@ -296,6 +344,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.equal(wpBundle.variants.dark.wallpaper.sidebarOpacity, 0.28);
   assert.equal(wpBundle.variants.dark.wallpaper.bubbleOpacity, 0.46);
   assert.equal(wpBundle.variants.dark.wallpaper.composerOpacity, 0.62);
+  assert.equal(wpBundle.variants.dark.wallpaper.panelOpacity, 0.38);
   assert.ok(
     wpBundle.variants.light.wallpaper.effectiveScrim < wpBundle.variants.dark.wallpaper.effectiveScrim,
     'Light mode must apply perceptual de-haze scrim calibration lower than dark mode',
@@ -306,6 +355,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.ok(wpBundle.variants.dark.css.includes(', 0.28)'));
   assert.ok(wpBundle.variants.dark.css.includes(', 0.46)'));
   assert.ok(wpBundle.variants.dark.css.includes(', 0.62)'));
+  assert.ok(wpBundle.variants.dark.css.includes(', 0.38)'));
 
   const zeroGlassBundle = buildThemeBundle(
     normalizeThemeConfig({
@@ -316,11 +366,14 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
       glassSidebarOpacity: 0,
       glassBubbleOpacity: 0,
       glassComposerOpacity: 0,
+      glassPanelOpacity: 0,
     }),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
   assert.ok(zeroGlassBundle.variants.light.css.includes('--sidebar: transparent !important;'));
+  assert.ok(zeroGlassBundle.variants.dark.css.includes('--card: transparent !important;'));
+  assert.ok(zeroGlassBundle.variants.dark.css.includes('--glass: transparent !important;'));
 
   const blurredGlassBundle = buildThemeBundle(
     normalizeThemeConfig({
@@ -332,7 +385,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     }),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
-  assertSoftLightGlassScoped(blurredGlassBundle.variants.dark.css, 'summer-breeze:blur10', { expectBlur: true });
+  assertAllPanelsSoftLightGlass(blurredGlassBundle.variants.dark.css, 'summer-breeze:blur10', { expectBlur: true });
   assert.equal(blurredGlassBundle.variants.dark.wallpaper.glassBlur, 10);
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
@@ -468,7 +521,7 @@ test('isPluginEnabledInHostConfig returns false on disable, key deletion, or rem
   }
 });
 
-test('buildThemeBundle scopes soft-light glass strictly to user bubble & composer (even with custom wallpaper), preserves green inline code, left corner art & sidebar accents', () => {
+test('buildThemeBundle applies unified HyperOS 4 soft-light glass across all panels (even with custom wallpaper), preserves green inline code, left corner art & sidebar accents', () => {
   const cfg = normalizeThemeConfig({
     preset: 'sky-breeze',
     canvasPattern: 'margin-folio',
@@ -480,7 +533,7 @@ test('buildThemeBundle scopes soft-light glass strictly to user bubble & compose
   const bundle = buildThemeBundle(cfg);
   const css = bundle.variants.light.css;
 
-  assertSoftLightGlassScoped(css, 'sky-breeze');
+  assertAllPanelsSoftLightGlass(css, 'sky-breeze');
   assert.ok(css.includes('--code-foreground: #15803D !important;'));
   assert.ok(css.includes('color: var(--syntax-default-fg);'));
   assert.ok(css.includes('color: var(--code-foreground);'));
@@ -496,7 +549,7 @@ test('buildThemeBundle scopes soft-light glass strictly to user bubble & compose
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
   assert.equal(wpBundle.hasWallpaper, true);
-  assertSoftLightGlassScoped(wpBundle.variants.light.css, 'sky-breeze:wallpaper');
+  assertAllPanelsSoftLightGlass(wpBundle.variants.light.css, 'sky-breeze:wallpaper');
   assert.ok(wpBundle.variants.light.wallpaper?.dataUri === VALID_PNG_1X1_DATA_URI);
   assert.ok(wpBundle.variants.light.css.includes('#root {\n  position: relative !important;'));
 });

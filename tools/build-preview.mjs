@@ -16,6 +16,7 @@ import {
 import {
   buildApplyExpression,
   buildThemeBundle,
+  resolveDrawerGlassVariants,
 } from '../src/theme-css.mjs';
 import { buildDrawerExpression } from '../src/drawer-ui.mjs';
 
@@ -63,6 +64,8 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
     customCss: '',
     uiFonts: CURATED_UI_FONTS,
     monoFonts: CURATED_MONO_FONTS,
+    hasWallpaper: wallpaperDemo,
+    drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper: wallpaperDemo }),
   };
 
   const drawerExpr = buildDrawerExpression({
@@ -657,6 +660,7 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.glassSidebarOpacity = Number(argv[++i]);
     else if (a === '--bubble-opacity' && argv[i + 1]) out.config.glassBubbleOpacity = Number(argv[++i]);
     else if (a === '--composer-opacity' && argv[i + 1]) out.config.glassComposerOpacity = Number(argv[++i]);
+    else if (a === '--panel-opacity' && argv[i + 1]) out.config.glassPanelOpacity = Number(argv[++i]);
     else if (a === '--glass-blur' && argv[i + 1]) out.config.glassBlur = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
       out.config.customColors = { ...(out.config.customColors || {}), canvas: argv[++i] };
