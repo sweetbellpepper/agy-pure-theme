@@ -45,7 +45,7 @@ async function main() {
   console.log(
     JSON.stringify(
       {
-        version: pkg?.version || '3.6.0',
+        version: pkg?.version || '3.6.1',
         nodeVersion: process.version,
         status,
         cdp: {

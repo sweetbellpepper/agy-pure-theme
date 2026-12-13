@@ -68,8 +68,7 @@ function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallp
   const sp = t.sidebarPalette;
   const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
   const shellToken = hasWallpaper ? 'transparent' : t.shell;
-  const sidebarBaseHex = dark ? mixHex(t.sidebar, t.surface, 0.45) : t.sidebar;
-  const sidebarToken = sidebarAlpha <= 0 ? 'transparent' : rgba(sidebarBaseHex, sidebarAlpha);
+  const sidebarToken = sidebarAlpha <= 0 ? 'transparent' : rgba(t.bubbleBg, sidebarAlpha);
 
   return `
 :root,
@@ -266,69 +265,63 @@ function buildSolidChromeAndCanvasCss(t, {
   const auxBg = hasWallpaper ? (auxAlpha <= 0 ? 'transparent' : rgba(t.auxBg, auxAlpha)) : t.auxBg;
   const bubbleAccent = t.bubbleAccent || t.primary;
 
-  // Unified Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) recipe across 3 focal zones:
-  // 1) Left Primary Sidebar  2) User Message Bubble  3) Bottom Composer Dock
+  // Single canonical Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) standard —
+  // User Message Bubble is the reference standard; Left Sidebar & Bottom Composer share the
+  // exact same base glass color, backdrop blur, 135deg 2.5D sheen, and 1px specular rim.
   const softGlassBackdrop = dark
     ? 'blur(22px) saturate(1.52) brightness(1.10)'
     : 'blur(20px) saturate(1.55) brightness(1.06)';
-
-  const sheenScale = a => (a <= 0 ? 0.25 : Math.min(1, 0.35 + a * 0.95));
-
-  // 1) Left Sidebar Soft-Light Glass
-  const sidebarGlassBase = dark ? mixHex(t.sidebar, t.surface, 0.45) : t.sidebar;
-  const sidebarGlassBg = sidebarAlpha <= 0 ? 'transparent' : rgba(sidebarGlassBase, sidebarAlpha);
-  const sbSheen = sheenScale(sidebarAlpha);
-  const sidebarGlassSheen = dark
-    ? `linear-gradient(155deg, rgba(255, 255, 255, ${(0.12 * sbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.022 * sbSheen).toFixed(3)}) 48%, ${rgba(t.primary, Number((0.07 * sbSheen).toFixed(3)))} 100%)`
-    : `linear-gradient(155deg, rgba(255, 255, 255, ${(0.52 * sbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.14 * sbSheen).toFixed(3)}) 48%, ${rgba(t.primary, Number((0.06 * sbSheen).toFixed(3)))} 100%)`;
-  const sidebarGlassRim = dark
-    ? 'rgba(255, 255, 255, 0.14)'
-    : (hasWallpaper ? 'rgba(255, 255, 255, 0.72)' : t.borderHairline);
-  const sidebarGlassShadow = dark
-    ? 'inset -1px 0 0 rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)'
-    : 'inset -1px 0 0 rgba(255, 255, 255, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.76)';
-  const sidebarBgCss = hasDecor && sidebarDecorUri
-    ? `background-image: url("${sidebarDecorUri}"), ${sidebarGlassSheen} !important; background-repeat: no-repeat, no-repeat !important; background-position: center bottom 46px, 0 0 !important; background-size: 210px 34px, 100% 100% !important;`
-    : `background-image: ${sidebarGlassSheen} !important; background-repeat: no-repeat !important; background-position: 0 0 !important; background-size: 100% 100% !important;`;
-
-  // 2) User Message Bubble Soft-Light Glass
-  const bubbleGlassBg = bubbleAlpha <= 0 ? 'transparent' : rgba(t.bubbleBg, bubbleAlpha);
-  const bbSheen = sheenScale(bubbleAlpha);
-  const bubbleGlassSheen = dark
-    ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * bbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * bbSheen).toFixed(3)}) 46%, ${rgba(bubbleAccent, Number((0.11 * bbSheen).toFixed(3)))} 100%)`
-    : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.56 * bbSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.16 * bbSheen).toFixed(3)}) 45%, ${rgba(bubbleAccent, Number((0.10 * bbSheen).toFixed(3)))} 100%)`;
-  const bubbleGlassRim = dark
+  const softGlassRim = dark
     ? 'rgba(255, 255, 255, 0.18)'
     : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
-  const bubbleGlassRimHover = dark
+  const softGlassRimHover = dark
     ? 'rgba(255, 255, 255, 0.28)'
     : (hasWallpaper ? 'rgba(255, 255, 255, 0.94)' : rgba(bubbleAccent, 0.48));
-  const bubbleGlassShadow = dark
+  const softGlassCardShadow = dark
     ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)'
     : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 8px 24px -6px ${rgba(bubbleAccent, 0.16)}, 0 2px 6px rgba(15, 23, 42, 0.05)`;
-  const bubbleGlassShadowHover = dark
+  const softGlassCardShadowHover = dark
     ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 12px 32px -6px rgba(0, 0, 0, 0.52), 0 0 0 1px ${rgba(bubbleAccent, 0.16)}`
     : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}, 0 2px 8px rgba(15, 23, 42, 0.06)`;
+  const softGlassSidebarShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.22)'
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset -1px 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}`;
 
-  // 3) Bottom Composer Dock Soft-Light Glass (luminance-matched to User Bubble)
-  const composerGlassBase = dark
-    ? mixHex(t.composerBg, t.elevated, 0.45)
-    : mixHex('#FFFFFF', t.bubbleBg, 0.78);
-  const composerGlassBg = composerAlpha <= 0 ? 'transparent' : rgba(composerGlassBase, composerAlpha);
-  const cpSheen = sheenScale(composerAlpha);
-  const composerGlassSheen = dark
-    ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * cpSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * cpSheen).toFixed(3)}) 46%, ${rgba(t.primary, Number((0.08 * cpSheen).toFixed(3)))} 100%)`
-    : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.58 * cpSheen).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.17 * cpSheen).toFixed(3)}) 46%, ${rgba(t.primary, Number((0.07 * cpSheen).toFixed(3)))} 100%)`;
-  const composerGlassRim = dark
-    ? 'rgba(255, 255, 255, 0.18)'
-    : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.borderSubtle, 0.82));
-  const composerGlassFocusRim = rgba(t.primary, dark ? 0.50 : 0.44);
-  const composerGlassShadow = dark
-    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 14px 38px -8px rgba(0, 0, 0, 0.54), 0 4px 12px rgba(0, 0, 0, 0.28)'
-    : 'inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 12px 34px -8px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05)';
+  const makeSoftGlassFill = alpha => {
+    const bg = alpha <= 0 ? 'transparent' : rgba(t.bubbleBg, alpha);
+    const scale = alpha <= 0 ? 0.25 : Math.min(1, 0.35 + alpha * 0.95);
+    const sheen = dark
+      ? `linear-gradient(135deg, rgba(255, 255, 255, ${(0.14 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.025 * scale).toFixed(3)}) 46%, ${rgba(bubbleAccent, Number((0.11 * scale).toFixed(3)))} 100%)`
+      : `linear-gradient(135deg, rgba(255, 255, 255, ${(0.56 * scale).toFixed(3)}) 0%, rgba(255, 255, 255, ${(0.16 * scale).toFixed(3)}) 45%, ${rgba(bubbleAccent, Number((0.10 * scale).toFixed(3)))} 100%)`;
+    return { bg, sheen };
+  };
+
+  const sidebarGlass = makeSoftGlassFill(sidebarAlpha);
+  const bubbleGlass = makeSoftGlassFill(bubbleAlpha);
+  const composerGlass = makeSoftGlassFill(composerAlpha);
+
+  const sidebarGlassBg = sidebarGlass.bg;
+  const sidebarGlassRim = softGlassRim;
+  const sidebarGlassShadow = softGlassSidebarShadow;
+  const sidebarBgCss = hasDecor && sidebarDecorUri
+    ? `background-image: url("${sidebarDecorUri}"), ${sidebarGlass.sheen} !important; background-repeat: no-repeat, no-repeat !important; background-position: center bottom 46px, 0 0 !important; background-size: 210px 34px, 100% 100% !important;`
+    : `background-image: ${sidebarGlass.sheen} !important; background-repeat: no-repeat !important; background-position: 0 0 !important; background-size: 100% 100% !important;`;
+
+  const bubbleGlassBg = bubbleGlass.bg;
+  const bubbleGlassSheen = bubbleGlass.sheen;
+  const bubbleGlassRim = softGlassRim;
+  const bubbleGlassRimHover = softGlassRimHover;
+  const bubbleGlassShadow = softGlassCardShadow;
+  const bubbleGlassShadowHover = softGlassCardShadowHover;
+
+  const composerGlassBg = composerGlass.bg;
+  const composerGlassSheen = composerGlass.sheen;
+  const composerGlassRim = softGlassRim;
+  const composerGlassFocusRim = rgba(bubbleAccent, dark ? 0.50 : 0.48);
+  const composerGlassShadow = softGlassCardShadow;
   const composerGlassFocusShadow = dark
-    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 0 0 3px ${rgba(t.primary, 0.16)}, 0 16px 42px -8px ${rgba(t.primary, 0.24)}`
-    : `inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 ${rgba(t.primary, 0.10)}, 0 0 0 3px ${rgba(t.primary, 0.12)}, 0 14px 38px -8px ${rgba(t.primary, 0.18)}`;
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 0 0 3px ${rgba(bubbleAccent, 0.16)}, 0 12px 32px -6px ${rgba(bubbleAccent, 0.24)}`
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 0 0 3px ${rgba(bubbleAccent, 0.12)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}`;
 
   const assistantCardShadow = dark
     ? '0 1px 2px rgba(0, 0, 0, 0.26)'
@@ -429,12 +422,14 @@ ${hasDecor ? `
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* HyperOS 4 Soft-Light Glass floating composer dock */
+/* HyperOS 4 Soft-Light Glass floating composer dock (1:1 unified with user bubble standard) */
 [data-testid="agent-input-box"] {
   background: transparent !important;
+  background-image: none !important;
 }
 .surface-composer {
   background: transparent !important;
+  background-image: none !important;
   padding: 0 !important;
   border-radius: ${rComposer}px !important;
 }
@@ -448,6 +443,10 @@ ${hasDecor ? `
   border-radius: ${rComposer}px !important;
   box-shadow: ${composerGlassShadow} !important;
   transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.surface-composer-card > :is(.bg-card, .bg-background, .bg-sidebar, .bg-onyx-well) {
+  background: transparent !important;
+  background-image: none !important;
 }
 ${hasDecor && composerBadgeUri ? `
 .surface-composer-card::after {

@@ -66,6 +66,23 @@ function assertSoftLightGlassScoped(css, label = 'theme') {
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
   assert.equal(glassSelectors.length, 3, `${label}: expected soft-light glass strictly on left sidebar + composer + user bubble`);
+
+  // Verify default unified standard: when all 3 glass sliders are equal, left sidebar, composer,
+  // and user message bubble share the exact same background-color and backdrop-filter as the bubble.
+  const extractBody = needle => {
+    for (const m of css.matchAll(ruleRegex)) {
+      if (m[1].includes(needle) && m[2].includes('backdrop-filter')) return m[2];
+    }
+    return '';
+  };
+  const sbBody = extractBody('[data-testid="sidebar-split"] > aside');
+  const cpBody = extractBody('.surface-composer-card');
+  const bbBody = extractBody('[data-testid="user-message-bubble"]');
+  const pickProp = (body, prop) => body.match(new RegExp(`${prop}:\\s*([^;]+);`))?.[1]?.trim() || '';
+  assert.equal(pickProp(sbBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: sidebar backdrop-filter must match bubble`);
+  assert.equal(pickProp(cpBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: composer backdrop-filter must match bubble`);
+  assert.equal(pickProp(sbBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: sidebar glass bg must match bubble`);
+  assert.equal(pickProp(cpBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: composer glass bg must match bubble`);
 }
 
 test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {
