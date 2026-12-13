@@ -49,20 +49,20 @@ const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 function assertSoftLightGlassScoped(css, label = 'theme') {
-  // Parse all CSS rule blocks containing backdrop-filter and verify ONLY
+  // Parse all CSS rule blocks applying active backdrop-filter blur and verify ONLY
   // left sidebar, user message bubbles, and bottom composer card use soft-light glass.
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
   const glassSelectors = [];
   for (const match of css.matchAll(ruleRegex)) {
     const selector = match[1].trim();
     const body = match[2];
-    if (!body.includes('backdrop-filter')) continue;
+    if (!/backdrop-filter\s*:\s*blur\(/i.test(body)) continue;
     glassSelectors.push(selector);
     const allowed =
       selector.includes('[data-testid="sidebar-split"] > aside')
       || selector.includes('.surface-composer-card')
       || selector.includes('[data-testid="user-message-bubble"]');
-    assert.ok(allowed, `${label}: unexpected backdrop-filter outside sidebar/bubble/composer on selector: ${selector}`);
+    assert.ok(allowed, `${label}: unexpected backdrop-filter blur outside sidebar/bubble/composer on selector: ${selector}`);
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
   assert.equal(glassSelectors.length, 3, `${label}: expected soft-light glass strictly on left sidebar + composer + user bubble`);
@@ -71,7 +71,7 @@ function assertSoftLightGlassScoped(css, label = 'theme') {
   // and user message bubble share the exact same background-color and backdrop-filter as the bubble.
   const extractBody = needle => {
     for (const m of css.matchAll(ruleRegex)) {
-      if (m[1].includes(needle) && m[2].includes('backdrop-filter')) return m[2];
+      if (m[1].includes(needle) && /backdrop-filter\s*:\s*blur\(/i.test(m[2])) return m[2];
     }
     return '';
   };
@@ -83,6 +83,12 @@ function assertSoftLightGlassScoped(css, label = 'theme') {
   assert.equal(pickProp(cpBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: composer backdrop-filter must match bubble`);
   assert.equal(pickProp(sbBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: sidebar glass bg must match bubble`);
   assert.equal(pickProp(cpBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: composer glass bg must match bubble`);
+
+  // Verify real Antigravity nested wrappers & bottom scroll-fade band are explicitly cleared
+  assert.ok(css.includes('[data-testid="sidebar-split"] > :is(aside, div:first-child) *'));
+  assert.ok(css.includes('#antigravity\\.agentSidePanelInputBox'));
+  assert.ok(css.includes('.surface-composer-card div.relative.w-full:not([data-testid])'));
+  assert.ok(css.includes('.absolute.bottom-0.z-10.pointer-events-none'));
 }
 
 test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {

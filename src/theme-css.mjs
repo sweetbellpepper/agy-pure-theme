@@ -10,7 +10,6 @@ import {
   CANVAS_PATTERNS,
   DEFAULT_PRESET_ID,
   hasCustomColors,
-  mixHex,
   resolveCounterpartPresetId,
   resolveEffectiveTokens,
   rgba,
@@ -370,10 +369,9 @@ main[data-testid="main-content-body"] {
   ${convBgCss}
 }
 
-/* Left primary sidebar shell — HyperOS 4 Soft-Light Glass */
-[data-testid="sidebar-split"] > aside,
-[data-testid="sidebar-split"] > div:first-child > .bg-sidebar,
-[data-testid="sidebar-split"] > div:first-child:not(:has(> .bg-sidebar)) {
+/* Left primary sidebar shell — single-layer HyperOS 4 Soft-Light Glass matching user bubble standard */
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > aside,
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > div:first-child {
   position: relative !important;
   background-color: ${sidebarGlassBg} !important;
   ${sidebarBgCss}
@@ -383,8 +381,8 @@ main[data-testid="main-content-body"] {
   box-shadow: ${sidebarGlassShadow} !important;
 }
 ${hasDecor ? `
-[data-testid="sidebar-split"] > aside::before,
-[data-testid="sidebar-split"] > div:first-child > .bg-sidebar::before {
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > aside::before,
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > div:first-child::before {
   content: "" !important;
   position: absolute !important;
   top: 0 !important;
@@ -397,12 +395,20 @@ ${hasDecor ? `
   z-index: 3 !important;
 }
 ` : ''}
-[data-testid="sidebar-split"] > aside .bg-sidebar,
-.agy-shell aside .bg-sidebar,
-[data-testid="conversation-list-sidebar"],
-[data-testid="conversation-list-sidebar"] .bg-sidebar {
+/* Prevent nested Antigravity .bg-sidebar.h-full / var(--sidebar) wrappers from double-stacking opacity */
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > :is(aside, div:first-child) * {
+  --sidebar: transparent !important;
+  --shell: transparent !important;
+  --shell-canvas: transparent !important;
+}
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > :is(aside, div:first-child) :is(.bg-sidebar, .bg-shell, [data-testid="conversation-list-sidebar"], [data-testid="conversation-list-sidebar"] .bg-sidebar):not(button):not([role="button"]),
+html[data-agy-pure-theme] [data-testid="sidebar-split"] > :is(aside, div:first-child) > div:not([data-testid]),
+html[data-agy-pure-theme] .agy-shell aside .bg-sidebar {
   background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* Right overview & auxiliary side panel */
@@ -423,17 +429,30 @@ ${hasDecor ? `
 }
 
 /* HyperOS 4 Soft-Light Glass floating composer dock (1:1 unified with user bubble standard) */
-[data-testid="agent-input-box"] {
+html[data-agy-pure-theme] [data-testid="agent-input-box"],
+html[data-agy-pure-theme] #antigravity\\.agentSidePanelInputBox,
+html[data-agy-pure-theme] .surface-composer,
+html[data-agy-pure-theme] .agy-floating-composer-pill {
   background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
-.surface-composer {
-  background: transparent !important;
-  background-image: none !important;
+html[data-agy-pure-theme] .surface-composer {
   padding: 0 !important;
   border-radius: ${rComposer}px !important;
 }
-.surface-composer-card {
+/* Remove Antigravity's opaque bottom scroll-fade band directly behind the floating composer */
+html[data-agy-pure-theme] [data-testid="conversation-view"] div.pointer-events-none.bottom-0:not([data-testid="conversation-navigator"]):not(.inset-y-0):not(.top-0),
+html[data-agy-pure-theme] .absolute.bottom-0.z-10.pointer-events-none {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-agy-pure-theme] .surface-composer-card {
   position: relative !important;
   background-color: ${composerGlassBg} !important;
   background-image: ${composerGlassSheen} !important;
@@ -444,12 +463,22 @@ ${hasDecor ? `
   box-shadow: ${composerGlassShadow} !important;
   transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.surface-composer-card > :is(.bg-card, .bg-background, .bg-sidebar, .bg-onyx-well) {
+/* Clear inner Lexical editor & footer wrappers so ONLY .surface-composer-card paints the glass layer */
+html[data-agy-pure-theme] .surface-composer-card > :is(div, form):not([data-testid]),
+html[data-agy-pure-theme] .surface-composer-card div.relative.w-full:not([data-testid]),
+html[data-agy-pure-theme] .surface-composer-card > .agy-composer-footer,
+html[data-agy-pure-theme] .surface-composer-card > :is(.bg-card, .bg-background, .bg-sidebar, .bg-onyx-well),
+html[data-agy-pure-theme] .surface-composer-card [data-lexical-editor="true"] {
   background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 ${hasDecor && composerBadgeUri ? `
-.surface-composer-card::after {
+html[data-agy-pure-theme] .surface-composer-card::after {
   content: "" !important;
   position: absolute !important;
   top: 8px !important;
@@ -461,16 +490,16 @@ ${hasDecor && composerBadgeUri ? `
   pointer-events: none !important;
 }
 ` : ''}
-.surface-composer-card:focus-within {
+html[data-agy-pure-theme] .surface-composer-card:focus-within {
   border-color: ${composerGlassFocusRim} !important;
   box-shadow: ${composerGlassFocusShadow} !important;
 }
 
 /* User message bubbles — HyperOS 4 Soft-Light Glass pebble with uniform 1px specular rim */
-[data-testid="user-message-bubble"],
-.agy-user-bubble,
-[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])),
-[data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])) {
+html[data-agy-pure-theme] [data-testid="user-message-bubble"],
+html[data-agy-pure-theme] .agy-user-bubble,
+html[data-agy-pure-theme] [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])),
+html[data-agy-pure-theme] [data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])) {
   position: relative !important;
   background-color: ${bubbleGlassBg} !important;
   background-image: ${bubbleGlassSheen} !important;
@@ -482,10 +511,10 @@ ${hasDecor && composerBadgeUri ? `
   color: var(--foreground) !important;
   transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-[data-testid="user-message-bubble"]:hover,
-.agy-user-bubble:hover,
-[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])):hover,
-[data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])):hover {
+html[data-agy-pure-theme] [data-testid="user-message-bubble"]:hover,
+html[data-agy-pure-theme] .agy-user-bubble:hover,
+html[data-agy-pure-theme] [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])):hover,
+html[data-agy-pure-theme] [data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])):hover {
   border-color: ${bubbleGlassRimHover} !important;
   box-shadow: ${bubbleGlassShadowHover} !important;
 }
