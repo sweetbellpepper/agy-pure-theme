@@ -230,8 +230,8 @@ function buildSolidChromeAndCanvasCss(t, {
 }) {
   const rCard = cornerRadius;
   const rAssistantCard = Math.max(7, cornerRadius - 2);
-  const rComposer = cornerRadius + 3;
-  const rBubble = cornerRadius + 2;
+  const rComposer = cornerRadius + 6;
+  const rBubbleGlass = cornerRadius + 5;
   const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
   const hasDecor = decorPack && decorPack !== 'none';
 
@@ -262,15 +262,52 @@ function buildSolidChromeAndCanvasCss(t, {
   const toolbarBg = hasWallpaper ? (toolbarAlpha <= 0 ? 'transparent' : rgba(t.canvas, toolbarAlpha)) : t.canvas;
   const sidebarBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.sidebar, sidebarAlpha)) : t.sidebar;
   const auxBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.auxBg, sidebarAlpha)) : t.auxBg;
-  const composerBg = t.composerBg;
-  const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.97) : t.bubbleBg;
-  const bubbleTopRaw = t.bubbleBgTop || t.bubbleBg;
-  const bubbleTop = hasWallpaper ? rgba(bubbleTopRaw, 0.97) : bubbleTopRaw;
   const bubbleAccent = t.bubbleAccent || t.primary;
-  const bubbleTopHighlight = dark ? rgba(bubbleAccent, 0.56) : rgba(bubbleAccent, 0.42);
-  const bubbleShadow = dark
-    ? `0 2px 6px rgba(0, 0, 0, 0.42), 0 8px 22px rgba(0, 0, 0, 0.34), 0 0 0 1px ${rgba(bubbleAccent, 0.14)}`
-    : `0 2px 6px ${rgba(bubbleAccent, 0.13)}, 0 8px 20px ${rgba(bubbleAccent, 0.08)}`;
+
+  // Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) tokens — scoped strictly to user bubbles & bottom composer
+  const bubbleBackdrop = dark
+    ? 'blur(22px) saturate(1.50) brightness(1.12)'
+    : 'blur(20px) saturate(1.55) brightness(1.06)';
+  const composerBackdrop = dark
+    ? 'blur(24px) saturate(1.50) brightness(1.10)'
+    : 'blur(22px) saturate(1.55) brightness(1.05)';
+
+  const bubbleGlassBg = dark
+    ? rgba(t.bubbleBg, hasWallpaper ? 0.52 : 0.72)
+    : rgba(t.bubbleBg, hasWallpaper ? 0.56 : 0.78);
+  const bubbleGlassSheen = dark
+    ? `linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, ${rgba(bubbleAccent, 0.11)} 100%)`
+    : `linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 45%, ${rgba(bubbleAccent, 0.10)} 100%)`;
+  const bubbleGlassRim = dark
+    ? 'rgba(255, 255, 255, 0.18)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
+  const bubbleGlassRimHover = dark
+    ? 'rgba(255, 255, 255, 0.28)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.94)' : rgba(bubbleAccent, 0.48));
+  const bubbleGlassShadow = dark
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 10px 28px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26)`
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 ${rgba(bubbleAccent, 0.10)}, 0 8px 24px -6px ${rgba(bubbleAccent, 0.16)}, 0 2px 6px rgba(15, 23, 42, 0.05)`;
+  const bubbleGlassShadowHover = dark
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 12px 32px -6px rgba(0, 0, 0, 0.52), 0 0 0 1px ${rgba(bubbleAccent, 0.16)}`
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 ${rgba(bubbleAccent, 0.14)}, 0 10px 28px -6px ${rgba(bubbleAccent, 0.22)}, 0 2px 8px rgba(15, 23, 42, 0.06)`;
+
+  const composerGlassBg = dark
+    ? rgba(t.composerBg, hasWallpaper ? 0.52 : 0.68)
+    : rgba('#FFFFFF', hasWallpaper ? 0.58 : 0.74);
+  const composerGlassSheen = dark
+    ? `linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.025) 48%, ${rgba(t.primary, 0.07)} 100%)`
+    : `linear-gradient(135deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.20) 48%, ${rgba(t.primary, 0.06)} 100%)`;
+  const composerGlassRim = dark
+    ? 'rgba(255, 255, 255, 0.16)'
+    : (hasWallpaper ? 'rgba(255, 255, 255, 0.78)' : rgba(t.borderSubtle, 0.85));
+  const composerGlassFocusRim = rgba(t.primary, dark ? 0.50 : 0.44);
+  const composerGlassShadow = dark
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 14px 38px -8px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.30)'
+    : 'inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 12px 34px -8px rgba(15, 23, 42, 0.12), 0 3px 10px rgba(15, 23, 42, 0.05)';
+  const composerGlassFocusShadow = dark
+    ? `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 0 0 3px ${rgba(t.primary, 0.16)}, 0 16px 42px -8px ${rgba(t.primary, 0.24)}`
+    : `inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 ${rgba(t.primary, 0.10)}, 0 0 0 3px ${rgba(t.primary, 0.12)}, 0 14px 38px -8px ${rgba(t.primary, 0.18)}`;
+
   const assistantCardShadow = dark
     ? '0 1px 2px rgba(0, 0, 0, 0.26)'
     : '0 1px 2px rgba(15, 23, 42, 0.035)';
@@ -283,11 +320,6 @@ function buildSolidChromeAndCanvasCss(t, {
     : isStellarDecor
     ? `linear-gradient(90deg, ${t.primary} 0%, ${t.warning} 50%, ${t.codeForeground} 82%, transparent 100%)`
     : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
-  const composerTopGrad = isQuillDecor
-    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 30%, ${quillSky} 70%, transparent 100%)`
-    : isStellarDecor
-    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 28%, ${t.warning} 52%, ${t.codeForeground} 74%, transparent 100%)`
-    : `linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%)`;
 
   return `
 /* Crisp solid top title bar (zero backdrop blur) */
@@ -370,7 +402,7 @@ ${hasDecor ? `
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 
-/* Crisp elevated composer card with optional ornamental top rule & badge */
+/* HyperOS 4 Soft-Light Glass floating composer dock */
 [data-testid="agent-input-box"] {
   background: transparent !important;
 }
@@ -381,63 +413,55 @@ ${hasDecor ? `
 }
 .surface-composer-card {
   position: relative !important;
-  background-color: ${composerBg} !important;
-  background-image: none !important;
-  border: 1px solid ${t.borderSubtle} !important;
+  background-color: ${composerGlassBg} !important;
+  background-image: ${composerGlassSheen} !important;
+  -webkit-backdrop-filter: ${composerBackdrop} !important;
+  backdrop-filter: ${composerBackdrop} !important;
+  border: 1px solid ${composerGlassRim} !important;
   border-radius: ${rComposer}px !important;
-  box-shadow: ${t.shadowComposer} !important;
-  transition: border-color 160ms ease, box-shadow 160ms ease !important;
+  box-shadow: ${composerGlassShadow} !important;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-${hasDecor ? `
-.surface-composer-card::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 24px !important;
-  right: 24px !important;
-  height: 2px !important;
-  border-radius: 999px !important;
-  background: ${composerTopGrad} !important;
-  opacity: 0.48 !important;
-  pointer-events: none !important;
-  transition: opacity 160ms ease, left 180ms ease, right 180ms ease !important;
-}
-.surface-composer-card:focus-within::before {
-  opacity: 0.92 !important;
-  left: 14px !important;
-  right: 14px !important;
-}
-${composerBadgeUri ? `
+${hasDecor && composerBadgeUri ? `
 .surface-composer-card::after {
   content: "" !important;
   position: absolute !important;
-  top: 7px !important;
-  right: 10px !important;
-  width: 18px !important;
-  height: 18px !important;
+  top: 8px !important;
+  right: 11px !important;
+  width: 17px !important;
+  height: 17px !important;
   background: url("${composerBadgeUri}") center / contain no-repeat !important;
-  opacity: 0.85 !important;
+  opacity: 0.72 !important;
   pointer-events: none !important;
 }
 ` : ''}
-` : ''}
 .surface-composer-card:focus-within {
-  border-color: ${t.primary} !important;
-  box-shadow: ${t.shadowComposerFocus} !important;
+  border-color: ${composerGlassFocusRim} !important;
+  box-shadow: ${composerGlassFocusShadow} !important;
 }
 
-/* User message bubbles — unmistakable tinted conversational pill-card vs neutral AI boxes */
+/* User message bubbles — HyperOS 4 Soft-Light Glass pebble with uniform 1px specular rim */
 [data-testid="user-message-bubble"],
 .agy-user-bubble,
 [data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])),
 [data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])) {
   position: relative !important;
-  background-color: ${bubbleBg} !important;
-  background-image: linear-gradient(180deg, ${bubbleTop} 0%, ${bubbleBg} 100%) !important;
-  border: 1.5px solid ${t.bubbleBorder} !important;
-  border-radius: ${rBubble + 3}px ${rBubble + 3}px 5px ${rBubble + 3}px !important;
-  box-shadow: inset 0 2px 0 ${bubbleTopHighlight}, ${bubbleShadow} !important;
+  background-color: ${bubbleGlassBg} !important;
+  background-image: ${bubbleGlassSheen} !important;
+  -webkit-backdrop-filter: ${bubbleBackdrop} !important;
+  backdrop-filter: ${bubbleBackdrop} !important;
+  border: 1px solid ${bubbleGlassRim} !important;
+  border-radius: ${rBubbleGlass}px !important;
+  box-shadow: ${bubbleGlassShadow} !important;
   color: var(--foreground) !important;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+[data-testid="user-message-bubble"]:hover,
+.agy-user-bubble:hover,
+[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])):hover,
+[data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])):hover {
+  border-color: ${bubbleGlassRimHover} !important;
+  box-shadow: ${bubbleGlassShadowHover} !important;
 }
 
 /* Structured assistant artifact, step-plan, and changed-files cards — flat neutral architectural boxes */

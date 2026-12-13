@@ -48,7 +48,26 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
+function assertSoftLightGlassScoped(css, label = 'theme') {
+  // Parse all CSS rule blocks containing backdrop-filter and verify ONLY
+  // user message bubbles and the bottom composer card use soft-light glass.
+  const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
+  const glassSelectors = [];
+  for (const match of css.matchAll(ruleRegex)) {
+    const selector = match[1].trim();
+    const body = match[2];
+    if (!body.includes('backdrop-filter')) continue;
+    glassSelectors.push(selector);
+    const allowed =
+      selector.includes('.surface-composer-card')
+      || selector.includes('[data-testid="user-message-bubble"]');
+    assert.ok(allowed, `${label}: unexpected backdrop-filter outside bubble/composer on selector: ${selector}`);
+    assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
+  }
+  assert.equal(glassSelectors.length, 2, `${label}: expected soft-light glass strictly on composer + user bubble`);
+}
+
+test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {
   assert.equal(DEFAULT_PRESET_ID, 'sky-breeze');
   assert.equal(PRESET_ORDER.length, 12);
   assert.deepEqual([...CANVAS_PATTERN_ORDER], [
@@ -116,8 +135,8 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   assert.equal(stellarBundle.variants.light.presetId, 'stellar-cosmos', 'Switching Stellar Cosmos to light mode must keep its built-in daylight stellar palette');
   assert.equal(stellarBundle.variants.dark.effectivePalette.canvas, '#131316');
   assert.equal(stellarBundle.variants.light.effectivePalette.canvas, '#FAFBFD');
-  assert.equal(stellarBundle.variants.dark.css.includes('backdrop-filter'), false);
-  assert.equal(stellarBundle.variants.light.css.includes('backdrop-filter'), false);
+  assertSoftLightGlassScoped(stellarBundle.variants.dark.css, 'stellar-cosmos:dark');
+  assertSoftLightGlassScoped(stellarBundle.variants.light.css, 'stellar-cosmos:light');
 
   // Verify Warm Manuscript dual-mode theme (Warm Ivory Daylight + Candlelight Night, zero dark blue)
   const manuscript = THEME_PRESETS['warm-manuscript'];
@@ -147,12 +166,12 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   assert.equal(manuscriptBundle.variants.light.effectivePalette.canvas, '#FAF9F5');
   assert.equal(manuscriptBundle.variants.dark.effectivePalette.canvas, '#1E1D1A');
   for (const v of [manuscriptBundle.variants.light, manuscriptBundle.variants.dark]) {
-    assert.equal(v.css.includes('backdrop-filter'), false);
+    assertSoftLightGlassScoped(v.css, `warm-manuscript:${v.dark ? 'dark' : 'light'}`);
     assert.ok(v.css.includes('li::marker'));
     assert.ok(v.css.includes('text-decoration-color'));
     assert.ok(v.css.includes('.surface-composer-card::after'));
-    assert.ok(v.css.includes('border: 1.5px solid'));
-    assert.ok(v.css.includes('inset 0 2px 0'));
+    assert.equal(v.css.includes('border: 1.5px solid'), false);
+    assert.equal(v.css.includes('inset 0 2px 0'), false);
   }
 
   for (const id of seasonalIds) {
@@ -165,7 +184,7 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
     assert.ok(buildSidebarDecorDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
     assert.ok(buildDividerOrnamentDataUri(p.decorPack).startsWith('data:image/svg+xml;utf8,'));
     const bundle = buildThemeBundle(normalizeThemeConfig({ preset: id }));
-    assert.equal(bundle.variants.light.css.includes('backdrop-filter'), false);
+    assertSoftLightGlassScoped(bundle.variants.light.css, id);
     assert.ok(bundle.variants.light.css.includes('.surface-composer-card::after'));
   }
 
@@ -385,7 +404,7 @@ test('isPluginEnabledInHostConfig returns false on disable, key deletion, or rem
   }
 });
 
-test('buildThemeBundle emits zero backdrop-filter (even with custom wallpaper), preserves green inline code, left corner art & sidebar accents', () => {
+test('buildThemeBundle scopes soft-light glass strictly to user bubble & composer (even with custom wallpaper), preserves green inline code, left corner art & sidebar accents', () => {
   const cfg = normalizeThemeConfig({
     preset: 'sky-breeze',
     canvasPattern: 'margin-folio',
@@ -397,7 +416,7 @@ test('buildThemeBundle emits zero backdrop-filter (even with custom wallpaper), 
   const bundle = buildThemeBundle(cfg);
   const css = bundle.variants.light.css;
 
-  assert.equal(css.includes('backdrop-filter'), false, 'v3.1 must contain zero backdrop-filter blur');
+  assertSoftLightGlassScoped(css, 'sky-breeze');
   assert.ok(css.includes('--code-foreground: #15803D !important;'));
   assert.ok(css.includes('color: var(--syntax-default-fg);'));
   assert.ok(css.includes('color: var(--code-foreground);'));
@@ -413,7 +432,7 @@ test('buildThemeBundle emits zero backdrop-filter (even with custom wallpaper), 
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
   assert.equal(wpBundle.hasWallpaper, true);
-  assert.equal(wpBundle.variants.light.css.includes('backdrop-filter'), false);
+  assertSoftLightGlassScoped(wpBundle.variants.light.css, 'sky-breeze:wallpaper');
   assert.ok(wpBundle.variants.light.wallpaper?.dataUri === VALID_PNG_1X1_DATA_URI);
   assert.ok(wpBundle.variants.light.css.includes('#root {\n  position: relative !important;'));
 });

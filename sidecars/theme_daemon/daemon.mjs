@@ -65,7 +65,7 @@ const ALLOWED_RPC_ACTIONS = Object.freeze(
   ]),
 );
 
-const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "3.4.3") }))()`;
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "3.5.0") }))()`;
 
 export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
   if (silent) {
