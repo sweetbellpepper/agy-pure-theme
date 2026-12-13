@@ -46,13 +46,30 @@ function resolveEffectivePresetAndTokens(config, dark) {
   };
 }
 
-function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper) {
+function resolveEffectiveSidebarAlpha(rawSidebarOpacity, dark) {
+  const op = clamp(rawSidebarOpacity, 0.0, 0.95, 0.30);
+  if (op <= 0) return 0;
+  return dark ? op : Number(Math.pow(op, 1.18).toFixed(3));
+}
+
+function resolveEffectiveWallpaperScrim(rawScrim, dark) {
+  const s = clamp(rawScrim, 0.0, 0.92, 0.62);
+  if (s <= 0) return 0;
+  // Light-mode white veils compress shadow contrast far more than dark veils;
+  // perceptual gamma calibration keeps light & dark wallpaper clarity aligned.
+  return dark ? s : Number(Math.pow(s, 1.55).toFixed(3));
+}
+
+function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha = 0.30) {
   const s = t.syntax;
   const e = t.editor;
   const c = t.charts;
   const sp = t.sidebarPalette;
   const canvasToken = hasWallpaper ? 'transparent' : t.canvas;
   const shellToken = hasWallpaper ? 'transparent' : t.shell;
+  const sidebarToken = hasWallpaper
+    ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.sidebar, sidebarAlpha))
+    : t.sidebar;
 
   return `
 :root,
@@ -86,7 +103,7 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --hover-wash: ${t.hoverWash} !important;
   --bg-selection: ${e.selection} !important;
 
-  --sidebar: ${hasWallpaper ? rgba(t.sidebar, 0.88) : t.sidebar} !important;
+  --sidebar: ${sidebarToken} !important;
   --sidebar-secondary: ${t.sidebarSecondary} !important;
   --sidebar-muted: ${t.sidebarMuted} !important;
 
@@ -209,6 +226,7 @@ function buildSolidChromeAndCanvasCss(t, {
   decorPack,
   sidebarDecorUri,
   hasWallpaper,
+  sidebarAlpha = 0.30,
 }) {
   const rCard = cornerRadius;
   const rAssistantCard = Math.max(7, cornerRadius - 2);
@@ -238,10 +256,12 @@ function buildSolidChromeAndCanvasCss(t, {
     ? `background-image: ${convBgImages.join(', ')} !important; background-repeat: ${convBgRepeats.join(', ')} !important; background-position: ${convBgPositions.join(', ')} !important; background-size: ${convBgSizes.join(', ')} !important;`
     : 'background-image: none !important;';
 
-  const titleBg = hasWallpaper ? rgba(t.titleBg, 0.90) : t.titleBg;
-  const toolbarBg = hasWallpaper ? rgba(t.canvas, 0.86) : t.canvas;
-  const sidebarBg = hasWallpaper ? rgba(t.sidebar, 0.88) : t.sidebar;
-  const auxBg = hasWallpaper ? rgba(t.auxBg, 0.90) : t.auxBg;
+  const titleAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.95, Number((sidebarAlpha * 1.1).toFixed(3)));
+  const toolbarAlpha = sidebarAlpha <= 0 ? 0 : Math.min(0.92, Number((sidebarAlpha * 0.95).toFixed(3)));
+  const titleBg = hasWallpaper ? (titleAlpha <= 0 ? 'transparent' : rgba(t.titleBg, titleAlpha)) : t.titleBg;
+  const toolbarBg = hasWallpaper ? (toolbarAlpha <= 0 ? 'transparent' : rgba(t.canvas, toolbarAlpha)) : t.canvas;
+  const sidebarBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.sidebar, sidebarAlpha)) : t.sidebar;
+  const auxBg = hasWallpaper ? (sidebarAlpha <= 0 ? 'transparent' : rgba(t.auxBg, sidebarAlpha)) : t.auxBg;
   const composerBg = t.composerBg;
   const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.97) : t.bubbleBg;
   const bubbleTopRaw = t.bubbleBgTop || t.bubbleBg;
@@ -1046,8 +1066,10 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     dark: activeDark,
   });
 
+  const sidebarAlpha = resolveEffectiveSidebarAlpha(config?.wallpaperSidebarOpacity, activeDark);
+
   return [
-    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper),
+    buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha),
     buildWallpaperCanvasCss(hasWallpaper, t.borderHairline),
     buildSolidChromeAndCanvasCss(t, {
       dark: activeDark,
@@ -1059,6 +1081,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       decorPack,
       sidebarDecorUri,
       hasWallpaper,
+      sidebarAlpha,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
     buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
@@ -1096,16 +1119,28 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
 
   const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
   const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const effectiveScrim = resolveEffectiveWallpaperScrim(wallpaperScrim, activeDark);
+  const wallpaperSidebarOpacity = Number(clamp(config?.wallpaperSidebarOpacity, 0.0, 0.95, 0.30).toFixed(2));
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
+
+  // Subtle contrast & saturation pre-compensation in light mode counters white-veil haze
+  const lightDehazeFilter = !activeDark && effectiveScrim > 0.05
+    ? `contrast(${(1 + effectiveScrim * 0.16).toFixed(2)}) saturate(${(1 + effectiveScrim * 0.24).toFixed(2)})`
+    : '';
 
   const wallpaper = hasWallpaper
     ? {
         dataUri: resolvedWpUri,
         opacity: wallpaperOpacity,
         scrim: wallpaperScrim,
+        effectiveScrim,
+        sidebarOpacity: wallpaperSidebarOpacity,
         blur: wallpaperBlur,
+        imageFilter: lightDehazeFilter,
         baseColor: t.canvas,
-        veil: `linear-gradient(180deg, ${rgba(t.canvas, Math.max(0, wallpaperScrim * 0.92))} 0%, ${rgba(t.canvas, wallpaperScrim)} 60%, ${rgba(t.canvas, Math.min(0.96, wallpaperScrim + 0.06))} 100%)`,
+        veil: effectiveScrim <= 0
+          ? 'transparent'
+          : `linear-gradient(180deg, ${rgba(t.canvas, Math.max(0, Number((effectiveScrim * 0.95).toFixed(3))))} 0%, ${rgba(t.canvas, effectiveScrim)} 100%)`,
       }
     : null;
 
@@ -1325,7 +1360,10 @@ export function buildApplyExpression(bundle) {
       const img = document.createElement('div');
       const blur = Number(variant.wallpaper.blur || 0);
       const scale = blur > 0 ? ' scale(1.05)' : '';
-      const filterStr = blur > 0 ? 'filter:blur(' + blur + 'px);' : '';
+      const filterParts = [];
+      if (blur > 0) filterParts.push('blur(' + blur + 'px)');
+      if (variant.wallpaper.imageFilter) filterParts.push(variant.wallpaper.imageFilter);
+      const filterStr = filterParts.length ? 'filter:' + filterParts.join(' ') + ';' : '';
       img.style.cssText = 'position:absolute;inset:0;background-image:url("' + variant.wallpaper.dataUri + '");background-size:cover;background-position:center;opacity:' + variant.wallpaper.opacity + ';transform:translateZ(0)' + scale + ';' + filterStr;
 
       const veil = document.createElement('div');

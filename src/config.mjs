@@ -401,6 +401,7 @@ export function normalizeThemeConfig(raw = {}) {
     typeof merged.wallpaperPath === 'string' ? merged.wallpaperPath.trim().slice(0, 512) : '';
   const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
   const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const wallpaperSidebarOpacity = Number(clampNumber(merged.wallpaperSidebarOpacity, 0.0, 0.95, 0.30).toFixed(2));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 
   const customColors = sanitizeCustomColors(merged.customColors);
@@ -425,6 +426,7 @@ export function normalizeThemeConfig(raw = {}) {
     wallpaperPath,
     wallpaperOpacity,
     wallpaperScrim,
+    wallpaperSidebarOpacity,
     wallpaperBlur,
     customColors,
     savedThemes,
@@ -455,6 +457,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         wallpaperPath: curNorm.wallpaperPath,
         wallpaperOpacity: curNorm.wallpaperOpacity,
         wallpaperScrim: curNorm.wallpaperScrim,
+        wallpaperSidebarOpacity: curNorm.wallpaperSidebarOpacity,
         wallpaperBlur: curNorm.wallpaperBlur,
         paused: curNorm.paused,
         customColors: {},
@@ -504,6 +507,9 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   if (nextNorm.wallpaperPath) minimized.wallpaperPath = nextNorm.wallpaperPath;
   if (nextNorm.wallpaperOpacity !== 0.88) minimized.wallpaperOpacity = nextNorm.wallpaperOpacity;
   if (nextNorm.wallpaperScrim !== 0.62) minimized.wallpaperScrim = nextNorm.wallpaperScrim;
+  if (nextNorm.wallpaperSidebarOpacity !== 0.3) {
+    minimized.wallpaperSidebarOpacity = nextNorm.wallpaperSidebarOpacity;
+  }
   if (nextNorm.wallpaperBlur !== 0) minimized.wallpaperBlur = nextNorm.wallpaperBlur;
   if (Object.keys(nextNorm.customColors).length > 0) {
     minimized.customColors = nextNorm.customColors;

@@ -197,9 +197,11 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     decorPack: 'constellation',
     wallpaper: 'custom',
     wallpaperPath: 'sky.png',
+    wallpaperSidebarOpacity: 0.24,
   });
   assert.equal(raw.customColors.accent, '#7DD3FC');
   assert.equal(raw.wallpaper, 'custom');
+  assert.equal(raw.wallpaperSidebarOpacity, 0.24);
 
   const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
   assert.equal(saved.name, '浅蓝炭黑');
@@ -212,7 +214,43 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.equal(switched.uiFont, 'Inter');
   assert.equal(switched.wallpaper, 'custom');
   assert.equal(switched.wallpaperPath, 'sky.png');
+  assert.equal(switched.wallpaperSidebarOpacity, 0.24);
   assert.equal(switched.savedThemes.length, 1);
+
+  // Verify light-mode de-haze perceptual scrim calibration + independent sidebar opacity control
+  const wpBundle = buildThemeBundle(
+    normalizeThemeConfig({
+      preset: 'warm-manuscript',
+      wallpaper: 'custom',
+      wallpaperPath: 'sky.png',
+      wallpaperScrim: 0.70,
+      wallpaperSidebarOpacity: 0.28,
+    }),
+    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
+  );
+  assert.equal(wpBundle.variants.dark.wallpaper.effectiveScrim, 0.70);
+  assert.ok(
+    wpBundle.variants.light.wallpaper.effectiveScrim < wpBundle.variants.dark.wallpaper.effectiveScrim,
+    'Light mode must apply perceptual de-haze scrim calibration lower than dark mode',
+  );
+  assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('contrast('));
+  assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('saturate('));
+  assert.equal(wpBundle.variants.dark.wallpaper.imageFilter, '');
+  assert.ok(wpBundle.variants.dark.css.includes('rgba(24, 23, 21, 0.28)'));
+  assert.equal(wpBundle.variants.dark.css.includes('rgba(24, 23, 21, 0.88)'), false);
+
+  const zeroSidebarBundle = buildThemeBundle(
+    normalizeThemeConfig({
+      preset: 'warm-manuscript',
+      wallpaper: 'custom',
+      wallpaperPath: 'sky.png',
+      wallpaperScrim: 0.65,
+      wallpaperSidebarOpacity: 0,
+    }),
+    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
+  );
+  assert.ok(zeroSidebarBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
+  assert.ok(zeroSidebarBundle.variants.light.css.includes('--sidebar: transparent !important;'));
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
   assert.equal(deleted, true);

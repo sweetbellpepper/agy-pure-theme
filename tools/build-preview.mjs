@@ -29,16 +29,17 @@ function escapeScriptSafe(jsText) {
 function buildDemoWallpaperUri() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
     <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#CBEBFF"/>
-        <stop offset="52%" stop-color="#E6F6FF"/>
-        <stop offset="100%" stop-color="#D8F3EC"/>
+      <linearGradient id="sky" x1="0" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#4A9AD4"/>
+        <stop offset="45%" stop-color="#9CD4F2"/>
+        <stop offset="100%" stop-color="#F6DFB8"/>
       </linearGradient>
     </defs>
     <rect width="1600" height="900" fill="url(#sky)"/>
-    <circle cx="1280" cy="210" r="170" fill="#FFFFFF" fill-opacity="0.62"/>
-    <path d="M0 640 Q280 540 560 610 T1120 590 T1600 630 V900 H0 Z" fill="#9BD4F5" fill-opacity="0.45"/>
-    <path d="M0 730 Q360 650 740 720 T1600 700 V900 H0 Z" fill="#7CC2EE" fill-opacity="0.38"/>
+    <circle cx="1220" cy="210" r="140" fill="#FFF7DF" fill-opacity="0.88"/>
+    <path d="M0 520 Q260 390 540 490 T1120 460 T1600 500 V900 H0 Z" fill="#3B7FA8" fill-opacity="0.62"/>
+    <path d="M0 640 Q320 530 680 620 T1320 590 T1600 630 V900 H0 Z" fill="#2A627A" fill-opacity="0.68"/>
+    <path d="M0 760 Q400 690 820 755 T1600 730 V900 H0 Z" fill="#1F4A5C" fill-opacity="0.72"/>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
 }
@@ -653,6 +654,7 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--decor' && argv[i + 1]) out.config.decorPack = argv[++i];
     else if (a === '--wallpaper-demo') out.wallpaperDemo = true;
     else if (a === '--scrim' && argv[i + 1]) out.config.wallpaperScrim = Number(argv[++i]);
+    else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.wallpaperSidebarOpacity = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
       out.config.customColors = { ...(out.config.customColors || {}), canvas: argv[++i] };
     } else if (a === '--sidebar' && argv[i + 1]) {

@@ -1231,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.4.2';
+  const DRAWER_VER = '3.4.3';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -2286,12 +2286,20 @@ export function buildDrawerExpression({
     };
 
     const wpScrimSlider = makeSlider({
-      label: '护眼遮罩浓度（越高文字越清晰）',
+      label: '护眼遮罩浓度（浅色已自动去雾校准）',
       min: 0,
       max: 0.92,
       step: 0.02,
       format: v => Math.round(v * 100) + '%',
       onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
+    });
+    const wpSidebarSlider = makeSlider({
+      label: '侧栏与顶栏遮罩（越低越透）',
+      min: 0,
+      max: 0.95,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      onInput: (v, imm) => sendPatch({ wallpaperSidebarOpacity: Number(v.toFixed(2)) }, imm),
     });
     const wpOpacitySlider = makeSlider({
       label: '背景图片可见度',
@@ -2320,6 +2328,7 @@ export function buildDrawerExpression({
       wpListEl,
       el('div', { className: 'agy-slider-group', style: { marginTop: '9px' } }, [
         wpScrimSlider.row,
+        wpSidebarSlider.row,
         wpOpacitySlider.row,
         wpBlurSlider.row,
       ]),
@@ -2633,6 +2642,12 @@ export function buildDrawerExpression({
       wpScrimSlider.valEl.textContent = wpScrimSlider.format(scrimVal);
       wpScrimSlider.input.disabled = !wpActive;
       wpScrimSlider.row.setAttribute('data-muted', String(!wpActive));
+
+      const sbOpVal = Number.isFinite(Number(c.wallpaperSidebarOpacity)) ? Number(c.wallpaperSidebarOpacity) : 0.30;
+      wpSidebarSlider.input.value = String(sbOpVal);
+      wpSidebarSlider.valEl.textContent = wpSidebarSlider.format(sbOpVal);
+      wpSidebarSlider.input.disabled = !wpActive;
+      wpSidebarSlider.row.setAttribute('data-muted', String(!wpActive));
 
       const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
       wpOpacitySlider.input.value = String(opVal);
