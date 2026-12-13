@@ -46,7 +46,7 @@ async function main() {
 
   console.log(
     [
-      'AGY Pure Theme v4.0.0 Installer',
+      'AGY Pure Theme v4.0.1 Installer',
       'Usage:',
       '  node tools/install.mjs --install [--reset-config]  Deploy plugin, enable Sidecar, backup & patch shortcuts',
       '  node tools/install.mjs --uninstall [--purge]       Disable, stop daemon, clean DOM, restore shortcuts, remove plugin',

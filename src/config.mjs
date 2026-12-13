@@ -48,8 +48,8 @@ export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 export const MAX_SAVED_THEMES = 12;
 
 export const DEFAULT_GLASS_OPACITY = 0.52;
-export const DEFAULT_OVERLAY_GLASS_OPACITY = 0.88;
-export const DEFAULT_DRAWER_GLASS_OPACITY = 0.88;
+export const DEFAULT_OVERLAY_GLASS_OPACITY = 1.0;
+export const DEFAULT_DRAWER_GLASS_OPACITY = 1.0;
 export const DEFAULT_WALLPAPER_OPACITY = 1.0;
 
 export const GLASS_PANEL_OPACITY_KEYS = Object.freeze([

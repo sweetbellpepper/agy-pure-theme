@@ -23,7 +23,7 @@
 | Module | Responsibility |
 | --- | --- |
 | `src/palettes.mjs` | 12 curated presets (dead tokens pruned), WCAG contrast & 6-channel custom color engine (with `customSidebarTint`), 6 reading-friendly SVG patterns, 10 SVG decor packs |
-| `src/config.mjs` | Minimal-override `config.json`, per-panel default opacities (`52%` workspace / `88%` overlays & drawer), full-snapshot `savedThemes`, confined wallpaper upload/delete, UTF-8-safe `custom.css` sanitizer |
+| `src/config.mjs` | Minimal-override `config.json`, per-panel default opacities (`52%` workspace / `100%` overlays & drawer), full-snapshot `savedThemes`, confined wallpaper upload/delete, UTF-8-safe `custom.css` sanitizer |
 | `src/theme-css.mjs` | Unified 11-panel soft-light glass CSS, slash-popup theme sync, Hover Panel Highlight CSS, single-copy wallpaper bundle & in-place cached `buildApplyExpression` |
 | `src/drawer-ui.mjs` | In-toolbar trigger + 4-tab `388px` Shadow DOM Studio (`主题` / `材质` / `配色` / `外观`) via `Runtime.addBinding` |
 | `sidecars/theme_daemon/daemon.mjs` | Event-driven CDP daemon with main-frame trust check, decoupled wallpaper sync, debounced new-doc refresh, PID lock, and lightweight 8s probe |

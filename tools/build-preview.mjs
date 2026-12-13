@@ -81,7 +81,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v4.0.0 — Antigravity Offline Preview Workbench</title>
+<title>AGY Pure Theme v4.0.1 — Antigravity Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -429,7 +429,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v4.0.0</div>
+    <div class="title-center">explore — AGY Pure Theme v4.0.1</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -785,5 +785,5 @@ if (isMainEntry()) {
     highlightPanel: opts.highlightPanel,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v4.0.0 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v4.0.1 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }

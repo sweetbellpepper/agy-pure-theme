@@ -112,7 +112,7 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
   }
 
-  // Floating overlays share exact backdrop-filter & sheen (zero hidden blur), with readable 88% default opacity
+  // Floating overlays share exact backdrop-filter & sheen (zero hidden blur), with opaque 100% default opacity
   assert.ok(overlayBody, `${label}: missing floating-overlays soft-light glass rule`);
   assert.equal(pickProp(overlayBody, 'backdrop-filter'), expectedBackdrop, `${label}: floating-overlays backdrop-filter must match bubble 1:1`);
   assert.ok(pickProp(overlayBody, 'background-image').includes('linear-gradient(135deg,'), `${label}: floating-overlays must carry 135deg soft-light sheen`);
@@ -409,11 +409,11 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.ok(customDrawerGlass.dark.bg.includes(', 0.74)'), 'Drawer must obey dedicated glassDrawerOpacity without silent inflation');
   assert.equal(customDrawerGlass.dark.backdrop, 'none', 'Drawer must have zero hidden blur when glassBlur=0');
   const defaultNorm = normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' });
-  assert.equal(defaultNorm.glassOverlayOpacity, 0.88, 'Overlays default to crisp readable 88%');
-  assert.equal(defaultNorm.glassDrawerOpacity, 0.88, 'Drawer defaults to crisp readable 88%');
+  assert.equal(defaultNorm.glassOverlayOpacity, 1, 'Overlays default to 100% completely opaque');
+  assert.equal(defaultNorm.glassDrawerOpacity, 1, 'Drawer defaults to 100% completely opaque');
   assert.equal(defaultNorm.glassBubbleOpacity, 0.52, 'Workspace panels default to 52%');
   const defaultDrawerGlass = resolveDrawerGlassVariants(defaultNorm, { hasWallpaper: true });
-  assert.ok(defaultDrawerGlass.dark.bg.includes(', 0.88)'), 'Default Drawer glass alpha must match readable 0.88 default');
+  assert.ok(defaultDrawerGlass.dark.bg.includes(', 1)'), 'Default Drawer glass alpha must match 100% opaque default');
   assert.equal(defaultDrawerGlass.dark.backdrop, 'none', 'Default Drawer glass backdrop must be none at 0px blur');
 
   const zeroAllPatch = {

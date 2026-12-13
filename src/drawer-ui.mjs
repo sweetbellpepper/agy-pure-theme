@@ -103,7 +103,7 @@ const DRAWER_CSS = `
   --d-hover: rgba(255, 255, 255, 0.62);
   --d-input-bg: rgba(255, 255, 255, 0.56);
   --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
-  --d-glass-bg: rgba(203, 233, 252, 0.871);
+  --d-glass-bg: rgba(203, 233, 252, 1);
   --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(14, 165, 233, 0.10) 100%);
   --d-glass-rim: rgba(255, 255, 255, 0.82);
   --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(14, 165, 233, 0.12), 0 18px 46px -10px rgba(14, 165, 233, 0.20), 0 4px 14px rgba(15, 23, 42, 0.09);
@@ -139,7 +139,7 @@ const DRAWER_CSS = `
   --d-hover: rgba(255, 255, 255, 0.11);
   --d-input-bg: rgba(0, 0, 0, 0.24);
   --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 52px rgba(0, 0, 0, 0.62);
-  --d-glass-bg: rgba(46, 49, 53, 0.88);
+  --d-glass-bg: rgba(46, 49, 53, 1);
   --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, rgba(56, 189, 248, 0.11) 100%);
   --d-glass-rim: rgba(255, 255, 255, 0.18);
   --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 20px 52px -12px rgba(0, 0, 0, 0.60), 0 4px 14px rgba(0, 0, 0, 0.34);
@@ -1513,7 +1513,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '4.0.0';
+  const DRAWER_VER = '4.0.1';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -2841,7 +2841,7 @@ export function buildDrawerExpression({
       type: 'button',
       className: 'agy-pill-toggle',
       text: '恢复默认',
-      attrs: { title: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 88% / 0 px）' },
+      attrs: { title: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 100% / 0 px）' },
       onClick: () => {
         const patch = { glassBlur: 0 };
         for (const def of ALL_GLASS_ITEMS) patch[def.key] = getDefaultGlassVal(def.key);
