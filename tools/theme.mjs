@@ -183,7 +183,7 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v3.3 CLI',
+      'AGY Pure Theme v3.4 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',

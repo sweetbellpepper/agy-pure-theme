@@ -102,6 +102,7 @@ const DRAWER_CSS = `
   --d-accent: #0ea5e9;
   --d-accent-soft: rgba(14, 165, 233, 0.11);
   --d-accent-fg: #ffffff;
+  --d-sky: #3b96d4;
   --d-warn: #d97706;
   --d-warn-soft: rgba(217, 119, 6, 0.12);
   --d-danger: #dc2626;
@@ -131,6 +132,7 @@ const DRAWER_CSS = `
   --d-accent: #38bdf8;
   --d-accent-soft: rgba(56, 189, 248, 0.16);
   --d-accent-fg: #081a24;
+  --d-sky: #8ccbf2;
   --d-warn: #fbbf24;
   --d-warn-soft: rgba(251, 191, 36, 0.16);
   --d-danger: #fb7185;
@@ -549,11 +551,22 @@ const DRAWER_CSS = `
   flex-shrink: 0;
   position: relative;
 }
+.agy-featured-mini .agy-mini-top-lines {
+  padding-right: 15px;
+}
 .agy-featured-star-mark {
   position: absolute;
   top: 4px;
-  right: 5px;
+  right: 4px;
   pointer-events: none;
+}
+.agy-featured-pill {
+  color: var(--pill-light, var(--d-accent));
+  background: color-mix(in srgb, var(--pill-light, var(--d-accent)) 14%, transparent);
+}
+.agy-root[data-tone="dark"] .agy-featured-pill {
+  color: var(--pill-dark, var(--pill-light, var(--d-accent)));
+  background: color-mix(in srgb, var(--pill-dark, var(--pill-light, var(--d-accent))) 18%, transparent);
 }
 .agy-featured-info {
   flex: 1;
@@ -1218,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.3.0';
+  const DRAWER_VER = '3.4.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1262,7 +1275,13 @@ export function buildDrawerExpression({
         if (v === undefined || v === null) continue;
         if (k === 'className') node.className = v;
         else if (k === 'text') node.textContent = String(v);
-        else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+        else if (k === 'style' && typeof v === 'object') {
+          for (const [sk, sv] of Object.entries(v)) {
+            if (sv === undefined || sv === null) continue;
+            if (sk.startsWith('--')) node.style.setProperty(sk, String(sv));
+            else node.style[sk] = sv;
+          }
+        }
         else if (k === 'attrs' && typeof v === 'object') {
           for (const [ak, av] of Object.entries(v)) {
             if (av !== undefined && av !== null) node.setAttribute(ak, String(av));
@@ -1403,6 +1422,14 @@ export function buildDrawerExpression({
         return svgEl('0 0 48 24', 44, [
           { d: 'M24 4 V20 M17.1 8 L30.9 16 M17.1 16 L30.9 8', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
           { tag: 'circle', cx: '24', cy: '12', r: '2.2', fill: 'var(--d-accent)', stroke: 'none' },
+        ]);
+      }
+      if (id === 'claude-spark') {
+        return svgEl('0 0 64 24', 58, [
+          { d: 'M42.15,8.81 A10.8,10.8 0 1 1 33.88,1.86', stroke: 'var(--d-sky)', 'stroke-width': '1.2', 'stroke-opacity': '0.78' },
+          { d: 'M31.72,12.5 L30.71,4.59 A1.29,1.29 0 0 1 33.29,4.59 L32.28,12.5 Z M31.76,12.35 L34.03,6.82 A1.29,1.29 0 0 1 36.21,8.19 L32.24,12.65 Z M31.88,12.24 L38.21,8.18 A1.29,1.29 0 0 1 39.3,10.52 L32.12,12.76 Z M32.03,12.22 L37.45,11.87 A1.29,1.29 0 0 1 37.14,14.43 L31.97,12.78 Z M32.18,12.28 L38.75,16.48 A1.29,1.29 0 0 1 37.09,18.45 L31.82,12.72 Z M32.27,12.42 L35.01,17.93 A1.29,1.29 0 0 1 32.54,18.68 L31.73,12.58 Z M32.27,12.58 L31.21,19.93 A1.29,1.29 0 0 1 28.73,19.22 L31.73,12.42 Z M32.19,12.71 L28.61,17.15 A1.29,1.29 0 0 1 26.92,15.21 L31.81,12.29 Z M32.04,12.78 L24.62,14.84 A1.29,1.29 0 0 1 24.26,12.29 L31.96,12.22 Z M31.88,12.76 L25.76,11.13 A1.29,1.29 0 0 1 26.81,8.78 L32.12,12.24 Z M31.76,12.65 L27.11,7.34 A1.29,1.29 0 0 1 29.27,5.93 L32.24,12.35 Z', fill: 'var(--d-accent)', stroke: 'none' },
+          { d: 'M46.38,5.5 L45.96,2.84 A0.54,0.54 0 0 1 47.04,2.84 L46.62,5.5 Z M46.4,5.44 L47.07,3.56 A0.54,0.54 0 0 1 48,4.13 L46.6,5.56 Z M46.45,5.39 L48.53,3.95 A0.54,0.54 0 0 1 48.99,4.94 L46.55,5.61 Z M46.51,5.38 L48.31,5.17 A0.54,0.54 0 0 1 48.18,6.25 L46.49,5.62 Z M46.58,5.41 L48.84,6.75 A0.54,0.54 0 0 1 48.14,7.58 L46.42,5.59 Z M46.61,5.47 L47.61,7.27 A0.54,0.54 0 0 1 46.57,7.59 L46.39,5.53 Z M46.62,5.53 L46.34,8.02 A0.54,0.54 0 0 1 45.3,7.72 L46.38,5.47 Z M46.58,5.59 L45.46,7.13 A0.54,0.54 0 0 1 44.74,6.31 L46.42,5.41 Z M46.52,5.62 L44.04,6.39 A0.54,0.54 0 0 1 43.89,5.32 L46.48,5.38 Z M46.45,5.61 L44.38,5.15 A0.54,0.54 0 0 1 44.82,4.16 L46.55,5.39 Z M46.4,5.57 L44.77,3.84 A0.54,0.54 0 0 1 45.68,3.24 L46.6,5.43 Z', fill: 'var(--d-sky)', 'fill-opacity': '0.88', stroke: 'none' },
+          { d: 'M5 15 C9 13.5 13 15.5 17 14 M47 15 C51 16.5 55 14 59 15', stroke: 'var(--d-sky)', 'stroke-width': '0.95', 'stroke-opacity': '0.52' },
         ]);
       }
       if (id === 'stellar-astrolabe') {
@@ -1562,7 +1589,11 @@ export function buildDrawerExpression({
     const getEffectiveDefaults = () => {
       const p = state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
       const isDark = detectDarkTone();
-      const sw = (!isDark && p.lightSwatches) ? p.lightSwatches : (p.swatches || {});
+      const sw = (!isDark && p.lightSwatches)
+        ? p.lightSwatches
+        : (isDark && p.darkSwatches)
+          ? p.darkSwatches
+          : (p.swatches || {});
       return {
         canvas: sw.canvas || '#F8FCFF',
         sidebar: sw.sidebar || '#E4F2FE',
@@ -1759,7 +1790,7 @@ export function buildDrawerExpression({
     ]);
     const specialGalleryEl = el('div', { className: 'agy-special-list' });
     const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '特别限定 · 星辰主题' }),
+      el('span', { className: 'agy-section-title', text: '特别限定 · 签名与星辰' }),
       el('span', { className: 'agy-swatch-tag', text: '零深蓝 · 昼夜双态' }),
     ]);
     const presetButtons = new Map();
@@ -1818,18 +1849,24 @@ export function buildDrawerExpression({
     const makeSpecialCard = preset => {
       const sw = preset.swatches || {};
       const mini = makeMiniWin(sw, 'agy-featured-mini');
-      const starBadge = svgEl('0 0 24 24', 14, [
-        { d: 'M12 2 L14.2 8.8 L21 11 L14.2 13.2 L12 20 L9.8 13.2 L3 11 L9.8 8.8 Z', fill: sw.star || '#F4CB72', stroke: 'none' },
-      ]);
+      const starBadge = preset.glyph === 'spark'
+        ? svgEl('0 0 24 24', 15, [
+            { d: 'M11.68,12 L10.53,2.97 A1.47,1.47 0 0 1 13.47,2.97 L12.32,12 Z M11.73,11.83 L14.31,5.52 A1.47,1.47 0 0 1 16.81,7.08 L12.27,12.17 Z M11.86,11.71 L19.09,7.07 A1.47,1.47 0 0 1 20.33,9.74 L12.14,12.29 Z M12.04,11.68 L18.22,11.28 A1.47,1.47 0 0 1 17.87,14.2 L11.96,12.32 Z M12.21,11.75 L19.7,16.54 A1.47,1.47 0 0 1 17.81,18.8 L11.79,12.25 Z M12.31,11.91 L15.43,18.2 A1.47,1.47 0 0 1 12.62,19.06 L11.69,12.09 Z M12.31,12.09 L11.1,20.48 A1.47,1.47 0 0 1 8.27,19.67 L11.69,11.91 Z M12.21,12.24 L8.13,17.31 A1.47,1.47 0 0 1 6.2,15.09 L11.79,11.76 Z M12.05,12.32 L3.57,14.67 A1.47,1.47 0 0 1 3.17,11.76 L11.95,11.68 Z M11.87,12.3 L4.88,10.44 A1.47,1.47 0 0 1 6.08,7.75 L12.13,11.7 Z M11.73,12.18 L6.42,6.11 A1.47,1.47 0 0 1 8.89,4.51 L12.27,11.82 Z', fill: sw.accent || '#C0603C', stroke: 'none' },
+          ])
+        : svgEl('0 0 24 24', 14, [
+            { d: 'M12 2 L14.2 8.8 L21 11 L14.2 13.2 L12 20 L9.8 13.2 L3 11 L9.8 8.8 Z', fill: sw.star || '#F4CB72', stroke: 'none' },
+          ]);
       starBadge.setAttribute('class', 'agy-featured-star-mark');
       mini.appendChild(starBadge);
 
+      const lightPillAccent = preset.lightSwatches?.accent || sw.accent || '#0EA5E9';
+      const darkPillAccent = preset.darkSwatches?.accent || sw.accent || '#68C8FF';
       const pill = el('span', {
-        className: 'agy-season-pill',
+        className: 'agy-season-pill agy-featured-pill',
         text: preset.badgeTag || '限定',
         style: {
-          color: sw.accent || 'var(--d-accent)',
-          background: 'color-mix(in srgb, ' + (sw.accent || '#68C8FF') + ' 16%, transparent)',
+          '--pill-light': lightPillAccent,
+          '--pill-dark': darkPillAccent,
         },
       });
 
@@ -2374,7 +2411,7 @@ export function buildDrawerExpression({
         el('span', { className: 'agy-section-title', text: '装饰图案组件' }),
         decorOffBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季或星辰轻线稿点缀' }),
+      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季、签名星芒或星辰轻线稿点缀' }),
       decorGrid,
       decorWideList,
     ]);

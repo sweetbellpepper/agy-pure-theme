@@ -11,6 +11,7 @@ export const PRESET_ORDER = Object.freeze([
   'summer-breeze',
   'autumn-maple',
   'winter-frost',
+  'claude-manuscript',
   'stellar-cosmos',
 ]);
 
@@ -33,6 +34,7 @@ export const DECOR_PACK_ORDER = Object.freeze([
   'summer-ripple',
   'autumn-leaf',
   'winter-frost',
+  'claude-spark',
   'stellar-astrolabe',
 ]);
 
@@ -109,6 +111,7 @@ export const DECOR_PACKS = Object.freeze({
   'summer-ripple': Object.freeze({ id: 'summer-ripple', group: 'season', label: '夏荷清波', desc: '夏季轻柔水波荷叶线稿 + 晨露角标，清爽透气' }),
   'autumn-leaf': Object.freeze({ id: 'autumn-leaf', group: 'season', label: '秋枫银杏', desc: '秋季银杏扇叶与霜枫线稿 + 双叶分隔饰，雅致沉静' }),
   'winter-frost': Object.freeze({ id: 'winter-frost', group: 'season', label: '冬雪霜晶', desc: '冬季极简六角霜花晶格线稿 + 冰晶微徽，清冽通透' }),
+  'claude-spark': Object.freeze({ id: 'claude-spark', group: 'special', label: '灵感星芒', desc: '陶土星芒、天青圆环与手稿笔触，点缀标题与分隔线' }),
   'stellar-astrolabe': Object.freeze({ id: 'stellar-astrolabe', group: 'special', label: '星辰星轨', desc: '弯月、北极星芒与倾斜椭圆星轨线稿 + 浅蓝星金双色点缀' }),
 });
 
@@ -1405,6 +1408,260 @@ export const THEME_PRESETS = deepFreeze({
   },
 
   /* ============================================================================
+     Signature Edition — Claude Manuscript (Warm Ivory Daylight + Candlelight Night)
+     Warm hand-made paper, clay-terracotta signature spark, light sky-blue accents,
+     generous reading rhythm. ZERO dark blue in both modes.
+     ============================================================================ */
+
+  'claude-manuscript': {
+    id: 'claude-manuscript',
+    group: 'special',
+    badgeTag: 'Claude 签名 · 昼夜双态',
+    glyph: 'spark',
+    name: 'Claude Manuscript',
+    label: '暖光手稿',
+    tagline: '暖象牙手稿纸配陶土星芒与天青浅蓝点睛，宽行距耐读；切深色自动转为烛光夜读',
+    themeMode: 'light',
+    cornerRadius: 12,
+    proseLineHeight: 1.72,
+    sidebarAccents: true,
+    canvasPattern: 'paper-grain',
+    patternOpacity: 0.07,
+    decorPack: 'claude-spark',
+    counterpart: 'claude-manuscript',
+    swatches: {
+      canvas: '#FAF9F5',
+      sidebar: '#F3F0E8',
+      surface: '#FFFFFF',
+      accent: '#C0603C',
+      star: '#5AA9E0',
+      ink: '#2A2722',
+      code: '#1F7A47',
+    },
+    darkSwatches: {
+      canvas: '#1E1D1A',
+      sidebar: '#181715',
+      surface: '#24221F',
+      accent: '#E38B67',
+      star: '#8CCBF2',
+      ink: '#EEEAE1',
+      code: '#8BD5A8',
+    },
+    tokens: {
+      shell: '#EEEBE3',
+      sidebar: '#F3F0E8',
+      canvas: '#FAF9F5',
+      surface: '#F4F2EB',
+      elevated: '#FFFFFF',
+
+      foreground: '#2A2722',
+      secondaryForeground: '#4F4A42',
+      mutedForeground: '#746D63',
+      placeholder: '#A39C91',
+
+      codeForeground: '#1F7A47',
+      codeInlineBg: 'rgba(31, 122, 71, 0.075)',
+      codeInlineBorder: 'rgba(31, 122, 71, 0.19)',
+
+      primary: '#C0603C',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(192, 96, 60, 0.10)',
+      primaryRing: 'rgba(192, 96, 60, 0.26)',
+      secondaryAccent: '#5AA9E0',
+      listMarker: '#C0603C',
+      link: '#B5532F',
+      success: '#1F7A47',
+      warning: '#A86C14',
+      error: '#C93A3A',
+
+      secondary: '#F0EDE5',
+      muted: '#F5F3ED',
+      sidebarSecondary: 'rgba(90, 169, 224, 0.17)',
+      sidebarMuted: 'rgba(42, 39, 34, 0.05)',
+      hoverWash: 'rgba(42, 39, 34, 0.045)',
+      onyxFrame: '#E6E1D6',
+      onyxWell: '#F1EEE6',
+      onyxSelected: 'rgba(90, 169, 224, 0.16)',
+      homeGlow: 'rgba(192, 96, 60, 0.05)',
+
+      borderHairline: '#E8E3D8',
+      borderSubtle: '#DCD5C7',
+      borderStrong: '#C2B8A6',
+      scrim: 'rgba(30, 26, 20, 0.24)',
+
+      titleBg: '#F0EDE4',
+      auxBg: '#F6F4EE',
+      bubbleBg: '#EEF5FB',
+      bubbleBorder: '#CBE2F4',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#F5F2EB',
+      codeBorder: '#E6E0D3',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#F3EFE6',
+      tableRowHover: 'rgba(90, 169, 224, 0.06)',
+      tableBorder: '#E8E3D8',
+      blockquoteBg: 'rgba(90, 169, 224, 0.08)',
+      blockquoteBorder: '#7DBBE6',
+
+      shadowResting: '0 1px 2px rgba(60, 45, 30, 0.05), 0 3px 10px rgba(60, 45, 30, 0.035)',
+      shadowComposer: '0 2px 6px rgba(60, 45, 30, 0.055), 0 12px 30px rgba(60, 45, 30, 0.075)',
+      shadowComposerFocus: '0 0 0 3px rgba(192, 96, 60, 0.13), 0 12px 30px rgba(60, 45, 30, 0.09)',
+      shadowPopover: '0 4px 12px rgba(60, 45, 30, 0.08), 0 18px 40px rgba(60, 45, 30, 0.12)',
+
+      sidebarPalette: {
+        navNew: '#C0603C',
+        navNewBg: 'rgba(192, 96, 60, 0.10)',
+        navNewBorder: 'rgba(192, 96, 60, 0.26)',
+        navAuto: '#3589C4',
+        navAutoBg: 'rgba(90, 169, 224, 0.13)',
+        navCustom: '#8B6BB8',
+        navCustomBg: 'rgba(139, 107, 184, 0.10)',
+        navSearch: '#3589C4',
+        navSettings: '#1F7A47',
+        pinned: '#A86C14',
+        pinnedBg: 'rgba(168, 108, 20, 0.10)',
+        running: '#1F7A47',
+        runningBg: 'rgba(31, 122, 71, 0.10)',
+        projects: ['#C0603C', '#3589C4', '#1F7A47', '#A86C14', '#8B6BB8'],
+      },
+
+      syntax: {
+        comment: '#8F877B',
+        punctuation: '#6B6459',
+        property: '#7A5BA8',
+        string: '#1F7A47',
+        keyword: '#B4532F',
+        function: '#2F80BD',
+        variable: '#A86C14',
+        defaultFg: '#2E2A24',
+      },
+      editor: {
+        selection: 'rgba(90, 169, 224, 0.24)',
+        commentSelection: 'rgba(192, 96, 60, 0.12)',
+        diffInsertedLine: 'rgba(31, 122, 71, 0.10)',
+        diffRemovedLine: 'rgba(201, 58, 58, 0.09)',
+        diffInsertedText: 'rgba(31, 122, 71, 0.21)',
+        diffRemovedText: 'rgba(201, 58, 58, 0.19)',
+      },
+      charts: ['#C0603C', '#5AA9E0', '#1F7A47', '#A86C14', '#8B6BB8', '#D97A9A'],
+
+      titleBarSymbol: '#3A352D',
+      titleBarSolid: '#F0EDE4',
+      scrollbarThumb: 'rgba(60, 45, 30, 0.16)',
+      scrollbarThumbHover: 'rgba(60, 45, 30, 0.30)',
+    },
+    darkTokens: {
+      shell: '#131210',
+      sidebar: '#181715',
+      canvas: '#1E1D1A',
+      surface: '#262420',
+      elevated: '#2D2B26',
+
+      foreground: '#EEEAE1',
+      secondaryForeground: '#CBC5B9',
+      mutedForeground: '#9C968A',
+      placeholder: '#6F695F',
+
+      codeForeground: '#8BD5A8',
+      codeInlineBg: 'rgba(139, 213, 168, 0.105)',
+      codeInlineBorder: 'rgba(139, 213, 168, 0.23)',
+
+      primary: '#E38B67',
+      primaryForeground: '#22140D',
+      primarySoft: 'rgba(227, 139, 103, 0.15)',
+      primaryRing: 'rgba(227, 139, 103, 0.34)',
+      secondaryAccent: '#8CCBF2',
+      listMarker: '#E38B67',
+      link: '#F0A88A',
+      success: '#7FD19B',
+      warning: '#E9BC62',
+      error: '#F28B82',
+
+      secondary: '#262420',
+      muted: '#22211D',
+      sidebarSecondary: 'rgba(140, 203, 242, 0.15)',
+      sidebarMuted: 'rgba(255, 250, 240, 0.05)',
+      hoverWash: 'rgba(255, 250, 240, 0.06)',
+      onyxFrame: '#2E2C27',
+      onyxWell: '#1B1A17',
+      onyxSelected: 'rgba(140, 203, 242, 0.15)',
+      homeGlow: 'rgba(227, 139, 103, 0.05)',
+
+      borderHairline: '#2B2925',
+      borderSubtle: '#37342E',
+      borderStrong: '#4E4A42',
+      scrim: 'rgba(0, 0, 0, 0.62)',
+
+      titleBg: '#181715',
+      auxBg: '#1B1A17',
+      bubbleBg: '#282622',
+      bubbleBorder: 'rgba(140, 203, 242, 0.30)',
+      cardBg: '#24221F',
+      composerBg: '#24221F',
+      popoverBg: '#2A2824',
+
+      codeBg: '#171614',
+      codeBorder: '#2B2925',
+      tableBg: '#211F1C',
+      tableHeaderBg: '#292723',
+      tableRowHover: 'rgba(140, 203, 242, 0.06)',
+      tableBorder: '#2B2925',
+      blockquoteBg: 'rgba(140, 203, 242, 0.07)',
+      blockquoteBorder: '#8CCBF2',
+
+      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.40), 0 4px 12px rgba(0, 0, 0, 0.28)',
+      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.44), 0 14px 34px rgba(0, 0, 0, 0.46)',
+      shadowComposerFocus: '0 0 0 3px rgba(227, 139, 103, 0.22), 0 14px 36px rgba(0, 0, 0, 0.54)',
+      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.50), 0 22px 48px rgba(0, 0, 0, 0.62)',
+
+      sidebarPalette: {
+        navNew: '#E38B67',
+        navNewBg: 'rgba(227, 139, 103, 0.14)',
+        navNewBorder: 'rgba(227, 139, 103, 0.30)',
+        navAuto: '#8CCBF2',
+        navAutoBg: 'rgba(140, 203, 242, 0.13)',
+        navCustom: '#C9B3EC',
+        navCustomBg: 'rgba(201, 179, 236, 0.12)',
+        navSearch: '#8CCBF2',
+        navSettings: '#8BD5A8',
+        pinned: '#E9BC62',
+        pinnedBg: 'rgba(233, 188, 98, 0.12)',
+        running: '#7FD19B',
+        runningBg: 'rgba(127, 209, 155, 0.13)',
+        projects: ['#E38B67', '#8CCBF2', '#8BD5A8', '#E9BC62', '#C9B3EC'],
+      },
+
+      syntax: {
+        comment: '#857E72',
+        punctuation: '#ABA498',
+        property: '#C9B3EC',
+        string: '#8BD5A8',
+        keyword: '#F0A88A',
+        function: '#8CCBF2',
+        variable: '#E9BC62',
+        defaultFg: '#E8E3D9',
+      },
+      editor: {
+        selection: 'rgba(140, 203, 242, 0.22)',
+        commentSelection: 'rgba(227, 139, 103, 0.15)',
+        diffInsertedLine: 'rgba(127, 209, 155, 0.12)',
+        diffRemovedLine: 'rgba(242, 139, 130, 0.13)',
+        diffInsertedText: 'rgba(127, 209, 155, 0.24)',
+        diffRemovedText: 'rgba(242, 139, 130, 0.24)',
+      },
+      charts: ['#E38B67', '#8CCBF2', '#8BD5A8', '#E9BC62', '#C9B3EC', '#F2A7C0'],
+
+      titleBarSymbol: '#E8E3D9',
+      titleBarSolid: '#181715',
+      scrollbarThumb: 'rgba(255, 250, 240, 0.16)',
+      scrollbarThumbHover: 'rgba(255, 250, 240, 0.32)',
+    },
+  },
+
+  /* ============================================================================
      Special Edition — Stellar Cosmos (Pure Obsidian Night + Starlight Daylight,
      Luminous Light Ice-Blue & Champagne Star-Gold, ZERO dark blue)
      ============================================================================ */
@@ -1927,6 +2184,41 @@ function encodeSvgUri(svgMarkup) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup.replace(/\s+/g, ' ').trim())}`;
 }
 
+/* Hand-drawn radiant spark: 11 slender rays with rounded tips and an organic angle/length rhythm */
+const SPARK_RAYS = Object.freeze([
+  [0, 1.0], [32, 0.78], [65, 0.95], [97, 0.72], [130, 0.98], [163, 0.8],
+  [196, 0.94], [229, 0.75], [262, 0.97], [294, 0.82], [327, 0.9],
+]);
+
+const fmt2 = v => Number(v.toFixed(2));
+
+export function buildSparkPath(cx, cy, radius, widthRatio = 0.12) {
+  return SPARK_RAYS.map(([deg, k]) => {
+    const len = radius * k;
+    const w = radius * widthRatio;
+    const a = (deg * Math.PI) / 180;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const pt = (x, y) => `${fmt2(cx + x * cos - y * sin)},${fmt2(cy + x * sin + y * cos)}`;
+    const capY = -(len - w);
+    return `M${pt(-w * 0.22, 0)} L${pt(-w, capY)} A${fmt2(w)},${fmt2(w)} 0 0 1 ${pt(w, capY)} L${pt(w * 0.22, 0)} Z`;
+  }).join(' ');
+}
+
+function resolveSky(secondaryColor, dark) {
+  return sanitizeHexColor(secondaryColor) || (dark ? '#8CCBF2' : '#5AA9E0');
+}
+
+export function buildHeadingMarkDataUri(packId, { accentColor = '#C0603C', dark = false } = {}) {
+  if (packId !== 'claude-spark') return '';
+  const acc = sanitizeHexColor(accentColor) || (dark ? '#E38B67' : '#C0603C');
+  return encodeSvgUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">
+      <path d="${buildSparkPath(7, 7, 6.6, 0.15)}" fill="${acc}" fill-opacity="0.92"/>
+    </svg>
+  `);
+}
+
 export function buildCanvasPatternDataUri(patternId, { inkColor = '#172530', accentColor = '#0EA5E9', opacity = 0.08, dark = false } = {}) {
   const id = CANVAS_PATTERNS[patternId] ? patternId : 'none';
   if (id === 'none') return '';
@@ -2000,7 +2292,7 @@ export function buildCanvasPatternDataUri(patternId, { inkColor = '#172530', acc
 }
 
 /* Top-left corner watermark art — ALWAYS visible even when right-hand Theme Studio drawer is open */
-export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', inkColor = '#172530', highlightColor = '', dark = false } = {}) {
+export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', inkColor = '#172530', highlightColor = '', secondaryColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
@@ -2159,6 +2451,27 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
     `);
   }
 
+  /* Signature Claude Spark — hand-drawn clay spark inside an open sky-blue ensō ring + manuscript pen flourish */
+  if (id === 'claude-spark') {
+    const sky = resolveSky(secondaryColor, dark);
+    const sparkFill = dark ? 0.6 : 0.5;
+    const ringOp = dark ? 0.56 : 0.5;
+    const ringSoftOp = Number((ringOp * 0.5).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <path d="M95.71,45 A38,38 0 1 1 66.6,20.58" fill="none" stroke="${sky}" stroke-opacity="${ringOp}" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M94.96,64.16 A35.5,35.5 0 1 1 47.86,24.64" fill="none" stroke="${sky}" stroke-opacity="${ringSoftOp}" stroke-width="0.75" stroke-linecap="round"/>
+        <path d="${buildSparkPath(60, 58, 25, 0.12)}" fill="${acc}" fill-opacity="${sparkFill}"/>
+        <path d="${buildSparkPath(88, 26, 7.5, 0.15)}" fill="${sky}" fill-opacity="${ringOp}"/>
+        <path d="M16 118 C40 105 70 113 96 101 S128 91 142 97" fill="none" stroke="${ink}" stroke-opacity="${lineOp}" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="149" cy="99.5" r="1.8" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="114" cy="60" r="1.6" fill="${sky}" fill-opacity="${ringOp}"/>
+        <circle cx="22" cy="92" r="1.8" fill="${grn}" fill-opacity="${grnOp}"/>
+        <circle cx="28" cy="20" r="1.3" fill="${ink}" fill-opacity="${lineOp}"/>
+      </svg>
+    `);
+  }
+
   /* Bespoke Stellar Astrolabe — crescent moon, Polaris 4-point star & tilted celestial orbit */
   if (id === 'stellar-astrolabe') {
     const softGold = Number((goldOp * 0.36).toFixed(3));
@@ -2183,7 +2496,7 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
   return '';
 }
 
-export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
+export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', secondaryColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
@@ -2262,6 +2575,15 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
       </svg>
     `);
   }
+  if (id === 'claude-spark') {
+    const sky = resolveSky(secondaryColor, dark);
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="${buildSparkPath(10.5, 11.5, 8.4, 0.14)}" fill="${acc}" fill-opacity="${dark ? 0.86 : 0.8}"/>
+        <circle cx="19" cy="4" r="1.4" fill="${sky}" fill-opacity="${op}"/>
+      </svg>
+    `);
+  }
   if (id === 'stellar-astrolabe') {
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
@@ -2279,7 +2601,7 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
   `);
 }
 
-export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
+export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', secondaryColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
@@ -2392,6 +2714,19 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
     `);
   }
 
+  if (id === 'claude-spark') {
+    const sky = resolveSky(secondaryColor, dark);
+    const sparkOp = dark ? 0.62 : 0.52;
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M22 20 Q62 14 92 18 M128 18 Q158 14 198 20" fill="none" stroke="${sky}" stroke-opacity="${op1}" stroke-width="1" stroke-linecap="round"/>
+        <path d="${buildSparkPath(110, 18, 10.5, 0.13)}" fill="${acc}" fill-opacity="${sparkOp}"/>
+        <circle cx="84" cy="18.6" r="1.6" fill="${sky}" fill-opacity="${op1}"/>
+        <circle cx="136" cy="18.6" r="1.6" fill="${sky}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
   if (id === 'stellar-astrolabe') {
     const goldOp = dark ? 0.56 : 0.46;
     return encodeSvgUri(`
@@ -2410,7 +2745,7 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
   return '';
 }
 
-export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
+export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', secondaryColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
   const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
@@ -2477,6 +2812,17 @@ export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', c
     `);
   }
 
+  if (id === 'claude-spark') {
+    const sky = resolveSky(secondaryColor, dark);
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <circle cx="9" cy="7" r="1.5" fill="${sky}" fill-opacity="0.75"/>
+        <path d="${buildSparkPath(22, 7, 6.4, 0.15)}" fill="${acc}" fill-opacity="0.84"/>
+        <circle cx="35" cy="7" r="1.5" fill="${sky}" fill-opacity="0.75"/>
+      </svg>
+    `);
+  }
+
   if (id === 'stellar-astrolabe') {
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
@@ -2505,6 +2851,7 @@ export function getPresetCatalog() {
       group: p.group || 'classic',
       seasonTag: p.seasonTag || '',
       badgeTag: p.badgeTag || '',
+      glyph: p.glyph || '',
       name: p.name,
       label: p.label,
       tagline: p.tagline,
@@ -2517,6 +2864,7 @@ export function getPresetCatalog() {
       decorPack: p.decorPack,
       swatches: p.swatches,
       lightSwatches: p.lightSwatches || null,
+      darkSwatches: p.darkSwatches || null,
     };
   });
 }

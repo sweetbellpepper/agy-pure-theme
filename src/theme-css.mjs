@@ -5,6 +5,7 @@ import {
   buildComposerBadgeDataUri,
   buildCornerArtDataUri,
   buildDividerOrnamentDataUri,
+  buildHeadingMarkDataUri,
   buildSidebarDecorDataUri,
   CANVAS_PATTERNS,
   DEFAULT_PRESET_ID,
@@ -243,10 +244,16 @@ function buildSolidChromeAndCanvasCss(t, {
   const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.94) : t.bubbleBg;
   const cardBg = hasWallpaper ? rgba(t.cardBg, 0.95) : t.cardBg;
   const isStellarDecor = decorPack === 'stellar-astrolabe';
-  const sidebarTopGrad = isStellarDecor
+  const isSparkDecor = decorPack === 'claude-spark';
+  const sparkSky = t.secondaryAccent || t.link;
+  const sidebarTopGrad = isSparkDecor
+    ? `linear-gradient(90deg, ${t.primary} 0%, ${sparkSky} 58%, transparent 100%)`
+    : isStellarDecor
     ? `linear-gradient(90deg, ${t.primary} 0%, ${t.warning} 50%, ${t.codeForeground} 82%, transparent 100%)`
     : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
-  const composerTopGrad = isStellarDecor
+  const composerTopGrad = isSparkDecor
+    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 30%, ${sparkSky} 70%, transparent 100%)`
+    : isStellarDecor
     ? `linear-gradient(90deg, transparent 0%, ${t.primary} 28%, ${t.warning} 52%, ${t.codeForeground} 74%, transparent 100%)`
     : `linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%)`;
 
@@ -702,7 +709,7 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }
 `;
 }
 
-function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents, hasWallpaper }) {
+function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, headingMarkUri = '', sidebarAccents, hasWallpaper }) {
   const rCode = Math.max(7, cornerRadius - 2);
   const rTable = Math.max(7, cornerRadius - 2);
   const codeBg = hasWallpaper ? rgba(t.codeBg, 0.94) : t.codeBg;
@@ -723,14 +730,35 @@ function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, divid
   line-height: ${proseLineHeight} !important;
 }
 ${sidebarAccents ? `
+${headingMarkUri ? `
+[data-testid="planner-response-text"] h2 {
+  border-left: 0 !important;
+  padding-left: 22px !important;
+  padding-bottom: 5px !important;
+  border-bottom: 1px solid ${t.borderHairline} !important;
+  background: url("${headingMarkUri}") left 1px top 0.36em / 14px 14px no-repeat !important;
+}
+` : `
 [data-testid="planner-response-text"] h2 {
   border-left: 3px solid var(--primary) !important;
   padding-left: 10px !important;
   padding-bottom: 4px !important;
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
+`}
 [data-testid="planner-response-text"] h3 {
   color: color-mix(in srgb, var(--primary) 72%, var(--foreground)) !important;
+}
+` : ''}
+${t.listMarker ? `
+[data-testid="planner-response-text"] li::marker {
+  color: var(--primary);
+}
+` : ''}
+${t.secondaryAccent ? `
+[data-testid="planner-response-text"] a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
+  text-decoration-color: ${rgba(t.secondaryAccent, 0.8)} !important;
+  text-decoration-thickness: 1.5px !important;
 }
 ` : ''}
 [data-testid="planner-response-text"] a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
@@ -952,24 +980,32 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     codeColor: t.codeForeground,
     inkColor: t.foreground,
     highlightColor: t.warning,
+    secondaryColor: t.secondaryAccent || t.link,
     dark: activeDark,
   });
   const composerBadgeUri = buildComposerBadgeDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
     highlightColor: t.warning,
+    secondaryColor: t.secondaryAccent || t.link,
     dark: activeDark,
   });
   const sidebarDecorUri = buildSidebarDecorDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
     highlightColor: t.warning,
+    secondaryColor: t.secondaryAccent || t.link,
     dark: activeDark,
   });
   const dividerUri = buildDividerOrnamentDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
     highlightColor: t.warning,
+    secondaryColor: t.secondaryAccent || t.link,
+    dark: activeDark,
+  });
+  const headingMarkUri = buildHeadingMarkDataUri(decorPack, {
+    accentColor: t.primary,
     dark: activeDark,
   });
 
@@ -987,7 +1023,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       hasWallpaper,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
-    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, sidebarAccents, hasWallpaper }),
+    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
@@ -1007,6 +1043,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
     codeColor: t.codeForeground,
     inkColor: t.foreground,
     highlightColor: t.warning,
+    secondaryColor: t.secondaryAccent || t.link,
     dark: activeDark,
   });
 
