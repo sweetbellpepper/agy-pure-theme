@@ -416,6 +416,39 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--glass: transparent !important;'));
   assert.equal(resolveDrawerGlassVariants(normalizeThemeConfig(zeroAllPatch), { hasWallpaper: true }).dark.bg, 'transparent');
 
+  const opaqueAllPatch = {
+    preset: 'summer-breeze',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
+    wallpaperScrim: 1.0,
+  };
+  for (const key of GLASS_PANEL_OPACITY_KEYS) opaqueAllPatch[key] = 1.0;
+  const opaqueNorm = normalizeThemeConfig(opaqueAllPatch);
+  assert.equal(opaqueNorm.wallpaperScrim, 1, 'wallpaperScrim must allow 1.0 (100% completely opaque)');
+  for (const key of GLASS_PANEL_OPACITY_KEYS) {
+    assert.equal(opaqueNorm[key], 1, `${key} must allow 1.0 (100% completely opaque)`);
+  }
+  const opaqueBundle = buildThemeBundle(opaqueNorm, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
+  for (const modeKey of ['dark', 'light']) {
+    const v = opaqueBundle.variants[modeKey];
+    assert.equal(v.wallpaper.scrim, 1);
+    assert.equal(v.wallpaper.effectiveScrim, 1, `${modeKey}: scrim=1 must produce effectiveScrim=1 (100% opaque)`);
+    assert.equal(v.wallpaper.veil, v.effectivePalette.canvas, `${modeKey}: scrim=1 veil must be solid canvas hex with zero 0.95 top leak`);
+    assert.equal(v.wallpaper.imageFilter, '', `${modeKey}: scrim=1 should skip redundant dehaze filter`);
+    assert.ok(v.css.includes(', 1) !important;'), `${modeKey}: 100% panel opacity must render solid alpha 1`);
+    assert.ok(v.css.includes('--popover: rgba(') && v.css.includes(', 1) !important;'), `${modeKey}: --popover must reflect 100% solid overlay opacity`);
+    assert.ok(v.css.includes('--color-popover: rgba('), `${modeKey}: Tailwind v4 --color-popover token must be set`);
+    assert.ok(v.css.includes('--vscode-editorWidget-background: rgba('), `${modeKey}: VS Code widget token must be set`);
+    assert.ok(v.css.includes('--vscode-editorSuggestWidget-background: rgba('), `${modeKey}: VS Code suggest widget token must be set`);
+    assert.ok(v.css.includes('[role="listbox"]'), `${modeKey}: standalone [role="listbox"] slash/typeahead popup must be styled`);
+    assert.ok(v.css.includes('[aria-label="Typeahead menu"]'), `${modeKey}: Lexical Typeahead menu must be styled`);
+    assert.ok(v.css.includes('[data-base-ui-portal]'), `${modeKey}: Base UI portal popups must be styled`);
+    assert.ok(v.css.includes('[aria-selected="true"]'), `${modeKey}: selected slash-command option row must carry theme highlight`);
+  }
+  const opaqueDrawerGlass = resolveDrawerGlassVariants(opaqueNorm, { hasWallpaper: true });
+  assert.ok(opaqueDrawerGlass.dark.bg.endsWith(', 1)'), 'Dark Drawer at 100% must be completely opaque (alpha 1)');
+  assert.ok(opaqueDrawerGlass.light.bg.endsWith(', 1)'), 'Light Drawer at 100% must be completely opaque (alpha 1)');
+
   const blurredCfg = normalizeThemeConfig({
     preset: 'summer-breeze',
     themeMode: 'dark',

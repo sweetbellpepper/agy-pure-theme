@@ -44,10 +44,13 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with unified 
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
   assert.ok(expr.includes('--d-glass-bg'), 'v3.8 Drawer must render with soft-light glass tokens');
   assert.ok(expr.includes('--d-glass-sheen'), 'v3.8 Drawer must apply 135deg soft-light sheen');
-  assert.ok(expr.includes('--d-glass-backdrop: none'), 'v3.8 Drawer default glassBlur=0 must use zero hidden blur matching bubble standard');
-  assert.equal(expr.includes('blur(18px)'), false, 'v3.8 Drawer must NOT hardcode hidden 18px blur');
+  assert.ok(expr.includes('--d-glass-backdrop: none'), 'v3.8.1 Drawer default glassBlur=0 must use zero hidden blur matching bubble standard');
+  assert.equal(expr.includes('blur(18px)'), false, 'v3.8.1 Drawer must NOT hardcode hidden 18px blur');
+  assert.equal(expr.includes('max: 0.95'), false, 'v3.8.1 Drawer glass opacity sliders must reach 1.0 (100% opaque), never capped at 0.95');
+  assert.equal(expr.includes('max: 0.92'), false, 'v3.8.1 Drawer wallpaperScrim slider must reach 1.0 (100% opaque), never capped at 0.92');
+  assert.ok(expr.includes('0% 全透 ~ 100% 完全不透'), 'v3.8.1 Drawer must indicate 0% to 100% full opaque range');
   for (const key of GLASS_PANEL_OPACITY_KEYS) {
-    assert.ok(expr.includes(key), `v3.8 Drawer must expose dedicated per-panel slider for ${key}`);
+    assert.ok(expr.includes(key), `v3.8.1 Drawer must expose dedicated per-panel slider for ${key}`);
   }
   assert.ok(expr.includes(DRAWER_HOST_ID));
   assert.ok(expr.includes(TRIGGER_ATTR));

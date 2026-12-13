@@ -5,6 +5,7 @@ import {
   CURATED_MONO_FONTS,
   CURATED_UI_FONTS,
   DEFAULT_PRESET_ID,
+  GLASS_PANEL_OPACITY_KEYS,
   getDecorCatalog,
   getPatternCatalog,
   getPresetCatalog,
@@ -80,7 +81,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v3.8 — Antigravity 2.38 Offline Preview Workbench</title>
+<title>AGY Pure Theme v3.8.1 — Antigravity 2.38 Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -393,6 +394,27 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
   display: flex; align-items: center; justify-content: space-between;
 }
 .preview-overlay-item.is-active { background: var(--hover-wash); font-weight: 600; }
+/* Realistic Antigravity slash-command typeahead popup baseline (intentionally native un-themed bg to verify override) */
+.preview-slash-popup {
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 65; width: 380px; padding: 6px;
+  border-radius: 12px; background: #18181b; border: 1px solid #27272a; color: #f4f4f5;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.preview-slash-head {
+  font-size: 10.5px; font-weight: 600; color: var(--muted-foreground); padding: 3px 9px 4px;
+  letter-spacing: 0.03em;
+}
+.preview-slash-item {
+  width: 100%; border: 0; background: transparent; padding: 6px 10px 6px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.preview-slash-item-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.preview-slash-cmd { font-weight: 600; font-family: ${NATIVE_MONO_FALLBACK}; font-size: 12px; }
+.preview-slash-desc { font-size: 11px; color: var(--muted-foreground); }
+.preview-slash-kbd {
+  font-family: ${NATIVE_MONO_FALLBACK}; font-size: 10px; padding: 2px 6px; border-radius: 5px;
+}
 </style>
 </head>
 <body data-agy-theme="${initialHostTheme}">
@@ -407,7 +429,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v3.8</div>
+    <div class="title-center">explore — AGY Pure Theme v3.8.1</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -506,7 +528,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v3.8 全界面 11 面板统一柔光玻璃 · 语义绿代码 · 阅读画布与装饰</span>
+          <span class="pane-crumb-cur">v3.8.1 全界面 11 面板 0–100% 柔光玻璃 · 斜杠弹窗主题同步 · 语义绿代码</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">
@@ -627,13 +649,30 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
       ` : ''}
 
       <div data-testid="agent-input-box" style="${showTerminal ? 'bottom: 118px;' : ''}">
-        <div class="composer-wrap">
+        <div class="composer-wrap" style="position: relative;">
+          ${showOverlay ? `
+          <div class="preview-slash-popup" role="listbox" aria-label="Typeahead menu">
+            <div class="preview-slash-head">指令 (/) · Typeahead menu</div>
+            <button type="button" class="preview-slash-item" role="option" aria-selected="true" data-selected="true">
+              <span class="preview-slash-item-left"><span class="preview-slash-cmd">/plan</span><span class="preview-slash-desc">进入分步规划模式，先审阅再执行</span></span>
+              <kbd class="preview-slash-kbd">↵</kbd>
+            </button>
+            <button type="button" class="preview-slash-item" role="option" aria-selected="false">
+              <span class="preview-slash-item-left"><span class="preview-slash-cmd">/compact</span><span class="preview-slash-desc">压缩历史上下文，释放窗口空间</span></span>
+              <kbd class="preview-slash-kbd">/c</kbd>
+            </button>
+            <button type="button" class="preview-slash-item" role="option" aria-selected="false">
+              <span class="preview-slash-item-left"><span class="preview-slash-cmd">/boost</span><span class="preview-slash-desc">深度思考与多视角严谨验证</span></span>
+              <kbd class="preview-slash-kbd">/b</kbd>
+            </button>
+          </div>
+          ` : ''}
           <div class="surface-composer-card">
-            <textarea class="composer-input" rows="1" placeholder="输入任意问题，@ 引用文件，/ 触发指令…"></textarea>
+            <textarea class="composer-input" rows="1" placeholder="输入任意问题，@ 引用文件，/ 触发指令…">${showOverlay ? '/' : ''}</textarea>
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Soft-Light Glass v3.8</span>
+                <span class="chip">Soft-Light Glass v3.8.1</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
@@ -702,7 +741,10 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--code-opacity' && argv[i + 1]) out.config.glassCodeOpacity = Number(argv[++i]);
     else if (a === '--overlay-opacity' && argv[i + 1]) out.config.glassOverlayOpacity = Number(argv[++i]);
     else if (a === '--drawer-opacity' && argv[i + 1]) out.config.glassDrawerOpacity = Number(argv[++i]);
-    else if (a === '--panel-opacity' && argv[i + 1]) out.config.glassPanelOpacity = Number(argv[++i]);
+    else if (a === '--all-glass-opacity' && argv[i + 1]) {
+      const v = Number(argv[++i]);
+      for (const k of GLASS_PANEL_OPACITY_KEYS) out.config[k] = v;
+    } else if (a === '--panel-opacity' && argv[i + 1]) out.config.glassPanelOpacity = Number(argv[++i]);
     else if (a === '--glass-blur' && argv[i + 1]) out.config.glassBlur = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
       out.config.customColors = { ...(out.config.customColors || {}), canvas: argv[++i] };
@@ -742,5 +784,5 @@ if (isMainEntry()) {
     showTerminal: opts.showTerminal,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v3.8 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v3.8.1 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }

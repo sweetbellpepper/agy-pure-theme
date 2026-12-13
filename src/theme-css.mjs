@@ -50,8 +50,9 @@ function resolveEffectivePresetAndTokens(config, dark) {
 }
 
 function resolveGlassAlpha(rawOpacity, dark) {
-  const op = clamp(rawOpacity, 0.0, 0.95, DEFAULT_GLASS_OPACITY);
+  const op = clamp(rawOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY);
   if (op <= 0) return 0;
+  if (op >= 1) return 1;
   return dark ? op : Number(Math.pow(op, 1.08).toFixed(3));
 }
 
@@ -110,8 +111,9 @@ function deriveLuminanceMatchedGlassBase(baseHex, bubbleHex, surfaceHex, dark, r
 }
 
 function resolveEffectiveWallpaperScrim(rawScrim, dark) {
-  const s = clamp(rawScrim, 0.0, 0.92, 0.62);
+  const s = clamp(rawScrim, 0.0, 1.0, 0.62);
   if (s <= 0) return 0;
+  if (s >= 1) return 1;
   // Light-mode white veils compress shadow contrast far more than dark veils;
   // perceptual gamma calibration keeps light & dark wallpaper clarity aligned.
   return dark ? s : Number(Math.pow(s, 1.55).toFixed(3));
@@ -266,7 +268,12 @@ function buildTokenVariablesCss(t, dark, cornerRadius, proseLineHeight, hasWallp
   return `
 :root,
 html[data-agy-pure-theme],
+html[data-agy-pure-theme].dark,
 html[data-agy-pure-theme] body,
+html[data-agy-pure-theme] body.dark,
+html[data-agy-pure-theme] body.theme-dark,
+html[data-agy-pure-theme] body.theme-light,
+html[data-agy-pure-theme] body.theme-standalone,
 html[data-agy-pure-theme] body[data-agy-theme] {
   color-scheme: ${dark ? 'dark' : 'light'} !important;
   --agy-pure-radius: ${cornerRadius}px;
@@ -285,6 +292,8 @@ html[data-agy-pure-theme] body[data-agy-theme] {
 
   --primary: ${t.primary} !important;
   --primary-foreground: ${t.primaryForeground} !important;
+  --accent: ${t.primarySoft} !important;
+  --accent-foreground: ${t.foreground} !important;
   --link: ${t.link} !important;
   --success: ${t.success} !important;
   --warning: ${t.warning} !important;
@@ -300,8 +309,13 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --sidebar-muted: ${t.sidebarMuted} !important;
 
   --card: ${glass.cardsGlass.bg} !important;
+  --card-foreground: ${t.foreground} !important;
   --card-border: ${glass.softGlassRimSubtle} !important;
   --card-edge: ${t.borderStrong} !important;
+  --popover: ${glass.overlayGlass.bg} !important;
+  --popover-foreground: ${t.foreground} !important;
+  --menu-background: ${glass.overlayGlass.bg} !important;
+  --menu-foreground: ${t.foreground} !important;
   --border: ${t.borderHairline} !important;
   --menu-border: ${glass.softGlassRim} !important;
   --scrim: ${t.scrim} !important;
@@ -317,14 +331,68 @@ html[data-agy-pure-theme] body[data-agy-theme] {
   --onyx-key: ${t.elevated} !important;
   --home-glow: ${t.homeGlow} !important;
 
+  /* Tailwind v4 @theme --color-* aliases so popovers, slash menus & listboxes strictly follow active theme */
+  --color-background: ${canvasToken} !important;
+  --color-foreground: ${t.foreground} !important;
+  --color-primary: ${t.primary} !important;
+  --color-primary-foreground: ${t.primaryForeground} !important;
+  --color-secondary: ${t.secondary} !important;
+  --color-secondary-foreground: ${t.secondaryForeground} !important;
+  --color-muted: ${t.muted} !important;
+  --color-muted-foreground: ${t.mutedForeground} !important;
+  --color-accent: ${t.primarySoft} !important;
+  --color-accent-foreground: ${t.foreground} !important;
+  --color-card: ${glass.cardsGlass.bg} !important;
+  --color-card-foreground: ${t.foreground} !important;
+  --color-card-border: ${glass.softGlassRimSubtle} !important;
+  --color-popover: ${glass.overlayGlass.bg} !important;
+  --color-popover-foreground: ${t.foreground} !important;
+  --color-border: ${t.borderHairline} !important;
+  --color-menu-border: ${glass.softGlassRim} !important;
+  --color-sidebar: ${sidebarToken} !important;
+  --color-sidebar-secondary: ${t.sidebarSecondary} !important;
+  --color-sidebar-muted: ${t.sidebarMuted} !important;
+  --color-glass: ${glass.overlayGlass.bg} !important;
+  --color-glass-border: ${glass.softGlassRim} !important;
+  --color-onyx-frame: ${t.onyxFrame} !important;
+  --color-onyx-well: ${t.onyxWell} !important;
+  --color-onyx-raised: ${glass.cardsGlass.bg} !important;
+  --color-onyx-selected: ${t.onyxSelected} !important;
+  --color-onyx-key: ${t.elevated} !important;
+
   --vscode-editor-background: ${t.canvas} !important;
   --vscode-sideBar-background: ${sidebarToken} !important;
   --vscode-panel-background: ${glass.terminalGlass.bg} !important;
   --vscode-foreground: ${t.foreground} !important;
   --vscode-descriptionForeground: ${t.mutedForeground} !important;
+  --vscode-editorWidget-background: ${glass.overlayGlass.bg} !important;
+  --vscode-editorWidget-foreground: ${t.foreground} !important;
+  --vscode-editorWidget-border: ${glass.softGlassRim} !important;
+  --vscode-editorSuggestWidget-background: ${glass.overlayGlass.bg} !important;
+  --vscode-editorSuggestWidget-foreground: ${t.foreground} !important;
+  --vscode-editorSuggestWidget-border: ${glass.softGlassRim} !important;
+  --vscode-editorSuggestWidget-selectedBackground: ${t.primarySoft} !important;
+  --vscode-editorSuggestWidget-selectedForeground: ${t.foreground} !important;
+  --vscode-editorSuggestWidget-highlightForeground: ${t.primary} !important;
+  --vscode-quickInput-background: ${glass.overlayGlass.bg} !important;
+  --vscode-quickInput-foreground: ${t.foreground} !important;
+  --vscode-menu-background: ${glass.overlayGlass.bg} !important;
+  --vscode-menu-foreground: ${t.foreground} !important;
+  --vscode-menu-border: ${glass.softGlassRim} !important;
+  --vscode-menu-selectionBackground: ${t.primarySoft} !important;
+  --vscode-menu-selectionForeground: ${t.foreground} !important;
+  --vscode-list-hoverBackground: ${t.hoverWash} !important;
+  --vscode-list-activeSelectionBackground: ${t.primarySoft} !important;
+  --vscode-list-activeSelectionForeground: ${t.foreground} !important;
+  --vscode-list-focusBackground: ${t.primarySoft} !important;
+  --vscode-list-highlightForeground: ${t.primary} !important;
+  --vscode-dropdown-background: ${glass.overlayGlass.bg} !important;
+  --vscode-dropdown-foreground: ${t.foreground} !important;
+  --vscode-dropdown-border: ${glass.softGlassRim} !important;
 
   --sdk-color-surface: ${glass.cardsGlass.bg} !important;
   --sdk-color-canvas: ${t.canvas} !important;
+  --sdk-toolbar-bg: ${glass.toolbarGlass.bg} !important;
   --sdk-sidebar-bg: ${sidebarToken} !important;
   --sdk-primary: ${t.primary} !important;
   --sdk-border: ${glass.softGlassRimSubtle} !important;
@@ -525,13 +593,15 @@ html[data-agy-pure-theme] .animate-overview-panel,
 html[data-agy-pure-theme] .animate-overview-panel::before,
 html[data-agy-pure-theme] [data-testid="permissions-menu"]::before,
 html[data-agy-pure-theme] [data-testid="context-menu-popup"]::before,
-html[data-agy-pure-theme] [data-testid="context-menu-submenu-popup"]::before {
+html[data-agy-pure-theme] [data-testid="context-menu-submenu-popup"]::before,
+html[data-agy-pure-theme] [data-testid="slash-command-menu"]::before,
+html[data-agy-pure-theme] [role="listbox"]::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 ` : `
 /* Clear pseudo-element double-blur on overlays & floating overview panels when glassBlur > 0 */
-html[data-agy-pure-theme] :is(.agy-overlay, .animate-overview-panel, [data-testid="permissions-menu"], [data-testid="context-menu-popup"], [data-testid="context-menu-submenu-popup"])::before {
+html[data-agy-pure-theme] :is(.agy-overlay, .animate-overview-panel, [data-testid="permissions-menu"], [data-testid="context-menu-popup"], [data-testid="context-menu-submenu-popup"], [data-testid="slash-command-menu"], [role="listbox"])::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -769,15 +839,15 @@ html[data-agy-pure-theme] .surface-composer-card {
   box-shadow: ${composerGlassShadow} !important;
   transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-/* Clear inner Lexical editor & footer wrappers so ONLY .surface-composer-card paints the glass layer */
-html[data-agy-pure-theme] .surface-composer-card * {
+/* Clear inner Lexical editor & footer wrappers so ONLY .surface-composer-card paints the glass layer, while preserving any slash/listbox popups anchored inside */
+html[data-agy-pure-theme] .surface-composer-card *:not([role="listbox"]):not([role="listbox"] *):not([role="menu"]):not([role="menu"] *):not([data-testid="slash-command-menu"]):not([data-testid="slash-command-menu"] *):not(.agy-overlay):not(.agy-overlay *):not(.typeahead-popover):not(.typeahead-popover *):not(#typeahead-menu):not(#typeahead-menu *) {
   --card: transparent !important;
   --background: transparent !important;
 }
-html[data-agy-pure-theme] .surface-composer-card > :is(div, form):not([data-testid]),
-html[data-agy-pure-theme] .surface-composer-card div.relative.w-full:not([data-testid]),
+html[data-agy-pure-theme] .surface-composer-card > :is(div, form):not([data-testid]):not([role="listbox"]):not([role="menu"]):not(.agy-overlay):not(.typeahead-popover):not(:has([role="listbox"], [role="option"], [data-testid="slash-command-menu"])),
+html[data-agy-pure-theme] .surface-composer-card div.relative.w-full:not([data-testid]):not([role="listbox"]):not([role="menu"]):not(.agy-overlay):not(.typeahead-popover),
 html[data-agy-pure-theme] .surface-composer-card > .agy-composer-footer,
-html[data-agy-pure-theme] .surface-composer-card > :is(.bg-card, .bg-background, .bg-sidebar, .bg-onyx-well),
+html[data-agy-pure-theme] .surface-composer-card > :is(.bg-card, .bg-background, .bg-sidebar, .bg-onyx-well):not([role="listbox"]):not([role="menu"]):not(.agy-overlay):not(.typeahead-popover):not(:has([role="listbox"], [role="option"], [data-testid="slash-command-menu"])),
 html[data-agy-pure-theme] .surface-composer-card [data-lexical-editor="true"] {
   background: transparent !important;
   background-color: transparent !important;
@@ -883,7 +953,7 @@ html[data-agy-pure-theme] :is(.artifact-card, [data-testid="artifact-card"], [da
   backdrop-filter: none !important;
 }
 
-/* 10. Floating dialogs, settings modals, menus, popovers, model selector, fastpick & toasts — dedicated glassOverlayOpacity (1:1 unified clarity standard, zero hidden blur/inflation) */
+/* 10. Floating dialogs, settings modals, slash-command / typeahead popups, menus, listboxes, popovers, model selector, fastpick & toasts — dedicated glassOverlayOpacity (1:1 unified clarity standard, 0–100%, zero hidden blur/inflation) */
 html[data-agy-pure-theme] .agy-overlay,
 html[data-agy-pure-theme] .surface-glass:not(.agy-overlay *):not([role="dialog"] *):not(.agy-dialog *):not([data-side-panel-body] *):not([data-testid="overview-panel-host-sibling"] *):not([data-testid="sidebar-split"] > :is(aside, div:first-child) *):not([data-testid="bottom-terminal-panel"] *):not([data-testid="artifact-card"] *):not([data-testid="step-plan"] *),
 html[data-agy-pure-theme] .surface-opaque:not(.agy-overlay *):not([role="dialog"] *):not(.agy-dialog *):not([data-side-panel-body] *):not([data-testid="overview-panel-host-sibling"] *):not([data-testid="sidebar-split"] > :is(aside, div:first-child) *):not([data-testid="bottom-terminal-panel"] *):not([data-testid="artifact-card"] *):not([data-testid="step-plan"] *),
@@ -894,13 +964,31 @@ html[data-agy-pure-theme] [data-testid="context-menu-submenu-popup"]:not(.agy-ov
 html[data-agy-pure-theme] [data-testid="side-question-panel"],
 html[data-agy-pure-theme] [data-hover-card-popup],
 html[data-agy-pure-theme] [data-peek-surface],
-html[data-agy-pure-theme] [data-radix-popper-content-wrapper] [role="menu"]:not(.agy-overlay *),
+html[data-agy-pure-theme] [data-radix-popper-content-wrapper] :is([role="menu"], [role="listbox"]):not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [data-base-ui-portal] :is([role="menu"], [role="listbox"]):not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [data-floating-ui-portal] :is([role="menu"], [role="listbox"]):not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [data-base-ui-portal] [data-side]:not([role="presentation"]):not([role="tooltip"]):not([data-hover-card-popup]):not(:has(> [data-side])):not(:has(.agy-overlay)):not(.agy-overlay *),
+html[data-agy-pure-theme] :is([data-base-ui-portal], [data-floating-ui-portal], [data-radix-popper-content-wrapper]) :is([class*="bg-"], [class*="border"], [class*="shadow-"], .rounded-lg, .rounded-xl, .rounded-2xl):has([role="listbox"], [role="option"]):not([role="presentation"]):not([role="dialog"]):not([role="listbox"]):not([role="option"]):not(.inset-0):not(:has([role="dialog"])):not(:has(.agy-overlay)):not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
 html[data-agy-pure-theme] [role="dialog"]:not(.agy-overlay),
 html[data-agy-pure-theme] .agy-dialog,
 html[data-agy-pure-theme] [role="menu"]:not(.agy-overlay):not(.agy-overlay *),
+html[data-agy-pure-theme] [role="listbox"]:not(.agy-overlay):not(.agy-overlay *):not([role="dialog"] *):not(.agy-dialog *):not(.agy-fastpick):not(.agy-fastpick *):not([data-testid="fastpick"]):not([data-testid="fastpick"] *):not([data-testid="slash-command-menu"]):not([data-testid="slash-command-menu"] *):not([data-testid="slash-command-popover"]):not([data-testid="slash-command-popover"] *):not([data-testid="typeahead-menu"]):not([data-testid="typeahead-menu"] *):not([data-testid="command-picker"]):not([data-testid="command-picker"] *):not([data-testid="mention-menu"]):not([data-testid="mention-menu"] *):not([data-testid="model-selector-panel"]):not([data-testid="model-selector-panel"] *):not([data-testid="side-question-panel"] *):not(.quick-input-widget *):not(.typeahead-popover):not(.typeahead-popover *):not(#typeahead-menu *):not(.surface-glass *):not(.surface-opaque *):not([data-base-ui-portal] [data-side] *),
 html[data-agy-pure-theme] .agy-fastpick,
 html[data-agy-pure-theme] [data-testid="fastpick"],
 html[data-agy-pure-theme] [data-testid="slash-command-menu"],
+html[data-agy-pure-theme] [data-testid="slash-command-popover"],
+html[data-agy-pure-theme] [data-testid="typeahead-menu"],
+html[data-agy-pure-theme] [data-testid="command-picker"],
+html[data-agy-pure-theme] [data-testid="mention-menu"],
+html[data-agy-pure-theme] .typeahead-popover,
+html[data-agy-pure-theme] #typeahead-menu:not(:has(> :is(div, ul))),
+html[data-agy-pure-theme] #typeahead-menu > :is(div, ul):not([role="option"]),
+html[data-agy-pure-theme] [aria-label="Typeahead menu"]:not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [aria-label="补全菜单"]:not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [aria-label="Command picker"]:not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [aria-label="命令选择器"]:not(.agy-overlay *):not([data-testid="slash-command-menu"] *),
+html[data-agy-pure-theme] [data-testid="agent-input-box"] > div:has([role="listbox"], [role="option"]):not(:has([data-lexical-editor="true"])):not(.surface-composer-card):not(:has(.surface-composer-card)):not(:has(.agy-overlay)):not(:has([data-testid="slash-command-menu"])),
+html[data-agy-pure-theme] .surface-composer-card > div:has([role="listbox"], [role="option"]):not(:has([data-lexical-editor="true"])):not(.agy-composer-footer):not(:has(.agy-overlay)):not(:has([data-testid="slash-command-menu"])),
 html[data-agy-pure-theme] .quick-input-widget,
 html[data-agy-pure-theme] [data-testid="title-menu-bar"] .border-menu-border,
 html[data-agy-pure-theme] .agy-toast,
@@ -914,18 +1002,25 @@ html[data-agy-pure-theme] [data-testid="conversation-navigator-group-card"] {
   border: 1px solid ${softGlassRim} !important;
   border-radius: ${rCard + 2}px !important;
   box-shadow: ${softGlassOverlayShadow} !important;
+  color: var(--foreground) !important;
 }
-/* Clear nested wrappers inside overlays & dialogs so floating panels stay strictly single-layer */
-html[data-agy-pure-theme] :is(.agy-overlay, [role="dialog"], .agy-dialog, [data-testid="side-question-panel"], .agy-fastpick, .quick-input-widget) * {
+/* Clear nested wrappers inside overlays, dialogs & slash-command popups so floating panels stay strictly single-layer */
+html[data-agy-pure-theme] :is(.agy-overlay, [role="dialog"], .agy-dialog, [data-testid="side-question-panel"], .agy-fastpick, [data-testid="fastpick"], [data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu > :is(div, ul), [role="listbox"], .quick-input-widget) * {
   --background: transparent !important;
   --sidebar: transparent !important;
   --shell: transparent !important;
   --card: transparent !important;
+  --popover: transparent !important;
   --onyx-raised: transparent !important;
+  --color-background: transparent !important;
+  --color-card: transparent !important;
+  --color-popover: transparent !important;
 }
 html[data-agy-pure-theme] .agy-overlay [role="menu"]:not(.agy-overlay),
+html[data-agy-pure-theme] .agy-overlay [role="listbox"]:not(.agy-overlay),
 html[data-agy-pure-theme] .agy-overlay [data-testid="model-selector-panel"],
-html[data-agy-pure-theme] .agy-overlay [data-testid="permissions-menu"] {
+html[data-agy-pure-theme] .agy-overlay [data-testid="permissions-menu"],
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu > div, .agy-fastpick, [data-testid="fastpick"], [data-base-ui-portal] [data-side]:not([role="presentation"]):not([role="listbox"]), :is([data-base-ui-portal], [data-floating-ui-portal], [data-radix-popper-content-wrapper]) :is([class*="bg-"], [class*="border"], [class*="shadow-"], .rounded-lg, .rounded-xl, .rounded-2xl):not([role="presentation"]):not([role="listbox"])) [role="listbox"] {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -934,12 +1029,54 @@ html[data-agy-pure-theme] .agy-overlay [data-testid="permissions-menu"] {
   border: 0 !important;
   box-shadow: none !important;
 }
-html[data-agy-pure-theme] :is(.agy-overlay, [role="dialog"], .agy-dialog, [data-testid="side-question-panel"], .agy-fastpick, .quick-input-widget) :is(.bg-background, .bg-sidebar, .bg-shell, .bg-onyx-well, .surface-glass, .surface-opaque):not(button):not([role="button"]):not(input):not(select):not(textarea):not([role="menu"]):not(.agy-overlay) {
+html[data-agy-pure-theme] :is(.agy-overlay, [role="dialog"], .agy-dialog, [data-testid="side-question-panel"], .agy-fastpick, [data-testid="fastpick"], [data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu > :is(div, ul), [role="listbox"], .quick-input-widget) :is(.bg-background, .bg-sidebar, .bg-shell, .bg-card, .bg-popover, .bg-onyx-well, .bg-onyx-raised, .surface-glass, .surface-opaque):not(button):not([role="button"]):not([role="option"]):not([role="menuitem"]):not([role="menuitemradio"]):not(.agy-overlay-item):not(input):not(select):not(textarea):not([role="menu"]):not(.agy-overlay) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+/* Theme-synced items, active selection highlight, search inputs & keycaps inside Slash Command / Listbox / Overlay popups */
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-overlay, .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is([role="option"], [role="menuitem"], [role="menuitemradio"], .agy-overlay-item) {
+  position: relative !important;
+  border-radius: ${rControl}px !important;
+  color: var(--foreground) !important;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-overlay, .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is([role="option"], [role="menuitem"], [role="menuitemradio"], .agy-overlay-item):is(:hover, [data-highlighted], [data-active="true"]) {
+  background-color: ${t.hoverWash} !important;
+  color: var(--foreground) !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-overlay, .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is([role="option"], [role="menuitem"], [role="menuitemradio"], .agy-overlay-item):is([aria-selected="true"], [data-selected="true"], [data-selected=""], .selected, [aria-current="true"]) {
+  background-color: ${t.primarySoft} !important;
+  color: var(--foreground) !important;
+  box-shadow: inset 0 0 0 1px ${t.primaryRing} !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) [role="option"]:is([aria-selected="true"], [data-selected="true"], [data-selected=""], .selected)::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 3px !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  width: 2.5px !important;
+  border-radius: 999px !important;
+  background: var(--primary) !important;
+  pointer-events: none !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-overlay, .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is(kbd, .agy-shortcut-keycap) {
+  background-color: ${innerDialogCardBg} !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
+  color: var(--secondary-foreground) !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is(input[type="text"], input[type="search"], input:not([type])) {
+  background-color: ${innerDialogCardBg} !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
+  color: var(--foreground) !important;
+  border-radius: ${rControl}px !important;
+}
+html[data-agy-pure-theme] :is([data-testid="slash-command-menu"], [data-testid="slash-command-popover"], [data-testid="typeahead-menu"], [data-testid="command-picker"], [data-testid="mention-menu"], .typeahead-popover, #typeahead-menu, [role="listbox"], .agy-fastpick, [data-testid="fastpick"], .quick-input-widget) :is(input[type="text"], input[type="search"], input:not([type])):focus {
+  border-color: var(--primary) !important;
+  outline: none !important;
 }
 html[data-agy-pure-theme] :is([role="dialog"], .agy-dialog, [data-testid="side-question-panel"]) :is(.agy-card, .rounded-xl.bg-card) {
   background-color: ${innerDialogCardBg} !important;
@@ -1656,21 +1793,21 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
     : null;
 
   const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
-  const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
   const effectiveScrim = resolveEffectiveWallpaperScrim(wallpaperScrim, activeDark);
   const legacyPanelOp = config?.glassPanelOpacity !== undefined
-    ? clamp(config.glassPanelOpacity, 0.0, 0.95, DEFAULT_GLASS_OPACITY)
+    ? clamp(config.glassPanelOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY)
     : DEFAULT_GLASS_OPACITY;
   const rawSidebarOp = config?.glassSidebarOpacity !== undefined
     ? config.glassSidebarOpacity
     : config?.wallpaperSidebarOpacity;
   const pickOp = (key, fallback = legacyPanelOp) => Number(
-    clamp(config?.[key] !== undefined ? config[key] : fallback, 0.0, 0.95, fallback).toFixed(2),
+    clamp(config?.[key] !== undefined ? config[key] : fallback, 0.0, 1.0, fallback).toFixed(2),
   );
   const glassOpacities = {
     titlebar: pickOp('glassTitlebarOpacity'),
     toolbar: pickOp('glassToolbarOpacity'),
-    sidebar: Number(clamp(rawSidebarOp, 0.0, 0.95, DEFAULT_GLASS_OPACITY).toFixed(2)),
+    sidebar: Number(clamp(rawSidebarOp, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2)),
     rightPanel: pickOp('glassRightPanelOpacity'),
     terminal: pickOp('glassTerminalOpacity'),
     bubble: pickOp('glassBubbleOpacity', DEFAULT_GLASS_OPACITY),
@@ -1684,7 +1821,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
 
   // Subtle contrast & saturation pre-compensation in light mode counters white-veil haze
-  const lightDehazeFilter = !activeDark && effectiveScrim > 0.05
+  const lightDehazeFilter = !activeDark && effectiveScrim > 0.05 && effectiveScrim < 1
     ? `contrast(${(1 + effectiveScrim * 0.16).toFixed(2)}) saturate(${(1 + effectiveScrim * 0.24).toFixed(2)})`
     : '';
 
@@ -1704,7 +1841,9 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
         baseColor: t.canvas,
         veil: effectiveScrim <= 0
           ? 'transparent'
-          : `linear-gradient(180deg, ${rgba(t.canvas, Math.max(0, Number((effectiveScrim * 0.95).toFixed(3))))} 0%, ${rgba(t.canvas, effectiveScrim)} 100%)`,
+          : effectiveScrim >= 1
+            ? t.canvas
+            : `linear-gradient(180deg, ${rgba(t.canvas, Math.max(0, Number((effectiveScrim * 0.95).toFixed(3))))} 0%, ${rgba(t.canvas, effectiveScrim)} 100%)`,
       }
     : null;
 

@@ -427,24 +427,24 @@ export function normalizeThemeConfig(raw = {}) {
   const wallpaperPath =
     typeof merged.wallpaperPath === 'string' ? merged.wallpaperPath.trim().slice(0, 512) : '';
   const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
-  const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 0.92, 0.62).toFixed(2));
+  const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
   const legacyPanelFallback = merged.glassPanelOpacity !== undefined
-    ? clampNumber(merged.glassPanelOpacity, 0.0, 0.95, DEFAULT_GLASS_OPACITY)
+    ? clampNumber(merged.glassPanelOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY)
     : DEFAULT_GLASS_OPACITY;
   const rawGlassSidebar = merged.glassSidebarOpacity !== undefined
     ? merged.glassSidebarOpacity
     : merged.wallpaperSidebarOpacity;
-  const glassTitlebarOpacity = Number(clampNumber(merged.glassTitlebarOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassToolbarOpacity = Number(clampNumber(merged.glassToolbarOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassSidebarOpacity = Number(clampNumber(rawGlassSidebar, 0.0, 0.95, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassRightPanelOpacity = Number(clampNumber(merged.glassRightPanelOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassTerminalOpacity = Number(clampNumber(merged.glassTerminalOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassBubbleOpacity = Number(clampNumber(merged.glassBubbleOpacity, 0.0, 0.95, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassComposerOpacity = Number(clampNumber(merged.glassComposerOpacity, 0.0, 0.95, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassCardsOpacity = Number(clampNumber(merged.glassCardsOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassCodeOpacity = Number(clampNumber(merged.glassCodeOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassOverlayOpacity = Number(clampNumber(merged.glassOverlayOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
-  const glassDrawerOpacity = Number(clampNumber(merged.glassDrawerOpacity, 0.0, 0.95, legacyPanelFallback).toFixed(2));
+  const glassTitlebarOpacity = Number(clampNumber(merged.glassTitlebarOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassToolbarOpacity = Number(clampNumber(merged.glassToolbarOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassSidebarOpacity = Number(clampNumber(rawGlassSidebar, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
+  const glassRightPanelOpacity = Number(clampNumber(merged.glassRightPanelOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassTerminalOpacity = Number(clampNumber(merged.glassTerminalOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassBubbleOpacity = Number(clampNumber(merged.glassBubbleOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
+  const glassComposerOpacity = Number(clampNumber(merged.glassComposerOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
+  const glassCardsOpacity = Number(clampNumber(merged.glassCardsOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassCodeOpacity = Number(clampNumber(merged.glassCodeOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassOverlayOpacity = Number(clampNumber(merged.glassOverlayOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const glassDrawerOpacity = Number(clampNumber(merged.glassDrawerOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
   const glassBlur = Math.round(clampNumber(merged.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 

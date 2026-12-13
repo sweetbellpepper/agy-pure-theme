@@ -1287,7 +1287,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.8.0';
+  const DRAWER_VER = '3.8.1';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -2343,9 +2343,9 @@ export function buildDrawerExpression({
     };
 
     const wpScrimSlider = makeSlider({
-      label: '护眼遮罩浓度（浅色已自动去雾校准）',
+      label: '护眼遮罩浓度（0% 全透 ~ 100% 完全不透）',
       min: 0,
-      max: 0.92,
+      max: 1,
       step: 0.02,
       format: v => Math.round(v * 100) + '%',
       onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
@@ -2393,7 +2393,7 @@ export function buildDrawerExpression({
       { key: 'glassCardsOpacity', label: '回复卡片引用', title: '步骤计划、变更文件卡、引用块、提示块与思考胶囊' },
       { key: 'glassCodeOpacity', label: '代码块与表格', title: 'Markdown 代码块与数据表格' },
       { key: 'glassTerminalOpacity', label: '底部终端面板', title: '底部内嵌终端与后台运行任务面板' },
-      { key: 'glassOverlayOpacity', label: '悬浮菜单弹窗', title: '模型选择、权限菜单、右键菜单、快捷面板与原生设置弹窗' },
+      { key: 'glassOverlayOpacity', label: '悬浮菜单弹窗', title: '斜杠 / 指令弹窗、模型选择、权限菜单、右键菜单、快捷面板与原生设置弹窗' },
       { key: 'glassDrawerOpacity', label: '主题配色工坊抽屉（本设置面板）', title: '当前 AGY Pure Theme 主题配色工坊设置面板', wide: true },
     ];
 
@@ -2403,7 +2403,7 @@ export function buildDrawerExpression({
       const slider = makeSlider({
         label: def.label,
         min: 0,
-        max: 0.95,
+        max: 1,
         step: 0.02,
         format: v => Math.round(v * 100) + '%',
         onInput: (v, imm) => sendPatch({ [def.key]: Number(v.toFixed(2)) }, imm),
@@ -2450,7 +2450,7 @@ export function buildDrawerExpression({
         el('span', { className: 'agy-section-title', text: '全界面柔光玻璃材质（11 面板独立调节）' }),
         glassSyncBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '所有面板 1:1 对齐消息框清透标准（0 px 无隐藏模糊、无隐式提浓），每个面板均可单独调节浓度' }),
+      el('div', { className: 'agy-section-desc', text: '所有面板 1:1 对齐消息框清透标准（0 px 无隐藏模糊），每个面板支持 0% 全透 ~ 100% 完全不透独立调节' }),
       glassGrid,
       el('div', { className: 'agy-slider-group', style: { marginTop: '8px' } }, [
         glassBlurSlider.row,
