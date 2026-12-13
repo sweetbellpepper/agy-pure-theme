@@ -49,11 +49,17 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with unified 
   assert.equal(expr.includes('max: 0.95'), false, 'v4.0 Drawer glass opacity sliders must reach 1.0 (100% opaque), never capped at 0.95');
   assert.equal(expr.includes('max: 0.92'), false, 'v4.0 Drawer wallpaperScrim slider must reach 1.0 (100% opaque), never capped at 0.92');
   assert.equal(expr.includes('背景图片可见度'), false, 'v4.0 Drawer must remove redundant wallpaperOpacity slider');
-  assert.ok(expr.includes('0% 全透 ~ 100% 完全不透'), 'v4.0 Drawer must indicate 0% to 100% full opaque range');
-  assert.ok(expr.includes('data-agy-highlight-panel'), 'v4.0 Drawer must support hover panel highlight');
-  assert.ok(expr.includes('onDblclick'), 'v4.0 Drawer sliders must support double-click reset to default');
-  assert.ok(expr.includes('再次点击确认重置'), 'v4.0 Drawer must use two-step confirmation for reset');
-  assert.ok(expr.includes("['themes', '主题']") && expr.includes("['material', '材质']") && expr.includes("['colors', '配色']") && expr.includes("['appearance', '外观']"), 'v4.0 Drawer must expose 4 focused tabs');
+  assert.ok(expr.includes('0% 全透 ~ 100% 完全不透'), 'v4.1 Drawer must indicate 0% to 100% full opaque range in ZH');
+  assert.ok(expr.includes('0% Clear to 100% Solid'), 'v4.1 Drawer must include English soft-light glass guidance');
+  assert.ok(expr.includes('data-lang-toggle'), 'v4.1 Drawer must expose Chinese/English language toggle button');
+  assert.ok(expr.includes('data-agy-highlight-panel'), 'v4.1 Drawer must support hover panel highlight');
+  assert.ok(expr.includes('onDblclick'), 'v4.1 Drawer sliders must support double-click reset to default');
+  assert.ok(expr.includes('再次点击确认重置') && expr.includes('Click Again to Confirm'), 'v4.1 Drawer must use two-step confirmation for reset in both ZH and EN');
+  assert.ok(
+    expr.includes("tabThemes: '主题'") && expr.includes("tabMaterial: '材质'") && expr.includes("tabColors: '配色'") && expr.includes("tabAppearance: '外观'")
+      && expr.includes("tabThemes: 'Themes'") && expr.includes("tabMaterial: 'Glass'") && expr.includes("tabColors: 'Colors'") && expr.includes("tabAppearance: 'Style'"),
+    'v4.1 Drawer must expose 4 focused tabs in both Chinese and English',
+  );
   for (const key of GLASS_PANEL_OPACITY_KEYS) {
     assert.ok(expr.includes(key), `v4.0 Drawer must expose dedicated per-panel slider for ${key}`);
   }
@@ -278,7 +284,15 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     const savedId = responses.get('req-save')?.saved?.id;
     assert.ok(savedId);
 
-    // 6. Reset restores default sky-breeze while preserving saved snapshots
+    // 6. Switch UI language to English, then reset restores default sky-breeze while preserving saved snapshots and uiLanguage
+    await daemon.handleBindingCalled(entry, {
+      name: BINDING_NAME,
+      executionContextId: 10,
+      payload: JSON.stringify({ id: 'req-lang-en', action: 'patchConfig', payload: { uiLanguage: 'en' } }),
+    });
+    assert.equal(responses.get('req-lang-en')?.ok, true);
+    assert.equal(responses.get('req-lang-en')?.state?.config?.uiLanguage, 'en');
+
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
@@ -286,6 +300,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     });
     assert.equal(responses.get('req-reset')?.state?.config?.preset, 'sky-breeze');
     assert.equal(responses.get('req-reset')?.state?.config?.savedThemes?.length, 1);
+    assert.equal(responses.get('req-reset')?.state?.config?.uiLanguage, 'en');
 
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,

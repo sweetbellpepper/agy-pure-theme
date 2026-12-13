@@ -42,6 +42,7 @@ export function parseThemeCliArgs(argv = process.argv.slice(2)) {
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--preset' && argv[i + 1] !== undefined) opts.preset = argv[++i];
     else if (arg === '--mode' && argv[i + 1] !== undefined) opts.themeMode = argv[++i];
+    else if (arg === '--lang' && argv[i + 1] !== undefined) opts.uiLanguage = argv[++i];
     else if (arg === '--pattern' && argv[i + 1] !== undefined) opts.canvasPattern = argv[++i];
     else if (arg === '--decor' && argv[i + 1] !== undefined) opts.decorPack = argv[++i];
     else if (arg === '--canvas' && argv[i + 1] !== undefined) opts.canvas = argv[++i];
@@ -112,6 +113,13 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
       throw new Error(`Invalid --mode "${opts.themeMode}". Allowed: light, dark, system`);
     }
     patch.themeMode = opts.themeMode;
+  }
+
+  if (opts.uiLanguage !== undefined) {
+    if (!['zh', 'en'].includes(opts.uiLanguage)) {
+      throw new Error(`Invalid --lang "${opts.uiLanguage}". Allowed: zh, en`);
+    }
+    patch.uiLanguage = opts.uiLanguage;
   }
 
   if (opts.canvasPattern !== undefined) {
@@ -225,12 +233,12 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v4.0.1 CLI',
+      'AGY Pure Theme v4.1.0 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',
       `  npm run theme -- --preset <${PRESET_ORDER.join('|')}>`,
-      '  npm run theme -- --mode <light|dark|system>',
+      '  npm run theme -- --mode <light|dark|system> --lang <zh|en>',
       '  npm run theme -- --canvas <#RRGGBB> --sidebar <#RRGGBB> --accent <#RRGGBB> --surface <#RRGGBB> --code-color <#RRGGBB>',
       '  npm run theme -- --clear-colors',
       `  npm run theme -- --pattern <${CANVAS_PATTERN_ORDER.join('|')}>`,

@@ -285,13 +285,35 @@ const DRAWER_CSS = `
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 96px;
+  max-width: 104px;
 }
 .agy-header-actions {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+}
+.agy-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--d-border);
+  background: transparent;
+  color: var(--d-ink-2);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.agy-lang-btn:hover {
+  background: var(--d-hover);
+  color: var(--d-ink);
+  border-color: var(--d-accent);
 }
 .agy-compare-btn {
   display: inline-flex;
@@ -1513,7 +1535,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '4.0.1';
+  const DRAWER_VER = '4.1.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1558,7 +1580,295 @@ export function buildDrawerExpression({
       resetConfirm: false,
       cssDirty: false,
       lastGalleryTone: null,
+      lastGalleryLang: null,
     };
+
+    const I18N = {
+      zh: {
+        triggerAria: 'AGY Pure Theme 主题配色工坊 (Alt+Shift+T)',
+        triggerTitle: '主题配色工坊 (Alt+Shift+T)',
+        panelAria: 'AGY Pure Theme 主题配色工坊',
+        defaultPresetLabel: '晴空浅蓝',
+        langToggleText: 'EN',
+        langToggleTitle: 'Switch to English / 切换英文界面',
+        langToggleAria: '切换为英文界面',
+        compare: '对比原版',
+        resume: '恢复主题',
+        compareTitle: '临时恢复 Antigravity 原版外观对比效果',
+        closeAria: '关闭',
+        modeLabel: '明暗模式',
+        modeSystem: '跟随系统',
+        modeLight: '浅色',
+        modeDark: '深色',
+        toneLight: '浅色',
+        toneDark: '深色',
+        pausedStatus: '已暂停 · 当前为原版外观',
+        tabThemes: '主题',
+        tabMaterial: '材质',
+        tabColors: '配色',
+        tabAppearance: '外观',
+        filterAll: '全部',
+        filterClassic: '经典',
+        filterSeason: '四季',
+        filterSpecial: '典藏',
+        filterSaved: '我的方案',
+        classicTitle: '精选纯色 · 经典 6 套',
+        classicBadge: '语义绿代码',
+        seasonTitle: '春夏秋冬 · 四季主题',
+        seasonTag: '淡雅季节风物',
+        specialTitle: '特别限定 · 典藏双态',
+        specialTag: '零深蓝 · 昼夜双态',
+        specialBadgeFallback: '限定',
+        savedTitle: '我的完整外观方案',
+        savedTag: '含壁纸与11面板透明度',
+        savedEmpty: '暂无已保存方案 — 调整好主题、壁纸与面板透明度后，点击下方即可保存完整快照',
+        savePlaceholder: '命名并保存当前完整方案...',
+        saveBtn: '保存方案',
+        savedMetaDark: '深',
+        savedMetaLight: '浅',
+        savedMetaAuto: '自动',
+        savedMetaWp: '壁纸',
+        savedChipTitle: name => '点击应用完整方案「' + name + '」',
+        savedDelAria: name => '删除方案 ' + name,
+        bgTitle: '画布背景',
+        bgPattern: '纯色底纹',
+        bgCustom: '自定义图片',
+        patternOpacity: '底纹浓度',
+        chooseWpBtn: '选择本地图片...',
+        wpHint: 'PNG / JPG / WEBP ≤ 10 MB',
+        wpChipTitle: name => '点击设为背景图：' + name,
+        wpDelAria: name => '删除背景图 ' + name,
+        wpScrim: '背景遮罩浓度（0% 原图 ~ 100% 纯底色）',
+        wpBlur: '背景图片柔焦',
+        glassTitle: '全界面柔光玻璃（11 面板独立调节）',
+        glassResetBtn: '恢复默认',
+        glassResetTitle: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 100% / 0 px）',
+        glassDesc: '悬停滑块可高亮定位界面面板 · 双击滑块恢复默认 · 支持 0% 全透 ~ 100% 完全不透',
+        glassBlur: '全局柔光模糊（0 px 清透基准，全 11 面板同步）',
+        sceneAiry: '清透',
+        sceneBalanced: '均衡',
+        sceneSteady: '稳重',
+        sceneSolid: '实底',
+        sceneTitle: pct => '一键将全部 11 面板设为 ' + pct + '%',
+        groupChrome: '界面框架',
+        groupChat: '对话与内容',
+        groupOverlay: '终端与浮层',
+        groupModTip: '此分组有自定义浓度',
+        dblResetSuffix: '（双击滑块恢复默认）',
+        sliderResetTip: '点击或双击滑块恢复默认',
+        sliderClickReset: val => '点击恢复默认 (' + val + ')',
+        sliderAtDefault: '当前为默认值',
+        panels: {
+          glassTitlebarOpacity: ['顶部标题栏', '窗口最顶部菜单与标题栏'],
+          glassToolbarOpacity: ['工作区工具栏', '对话顶部面包屑与文档工具栏'],
+          glassSidebarOpacity: ['左侧边栏', '左侧对话列表与工作区导航栏'],
+          glassRightPanelOpacity: ['右侧概览面板', '右侧 Overview 与辅助分栏'],
+          glassBubbleOpacity: ['我发的消息框', '用户发送的聊天消息气泡'],
+          glassComposerOpacity: ['底部输入栏', '底部悬浮消息输入框卡片'],
+          glassCardsOpacity: ['回复卡片引用', '步骤计划、变更文件卡、引用块与提示块'],
+          glassCodeOpacity: ['代码块与表格', 'Markdown 代码块与数据表格'],
+          glassTerminalOpacity: ['底部终端面板', '底部内嵌终端与后台运行任务面板'],
+          glassOverlayOpacity: ['悬浮菜单弹窗', '斜杠 / 指令弹窗、模型选择、右键菜单与弹窗'],
+          glassDrawerOpacity: ['本设置面板（配色工坊抽屉）', '当前 AGY Pure Theme 设置抽屉'],
+        },
+        colorsTitle: '快捷强调色与 6 通道精调',
+        clearColorsBtn: '清除自定义色',
+        colorsDesc: '全部 6 个颜色通道均实时生效（含左侧边栏玻璃底色），单项右侧 × 可单独还原',
+        colorFields: {
+          canvas: '主画布背景',
+          sidebar: '左侧边栏',
+          accent: '强调主题色',
+          surface: '气泡与面板',
+          codeColor: '行内代码色',
+          foreground: '主文字颜色',
+        },
+        colorResetOneTitle: '还原此项默认色',
+        colorResetOneAria: label => '还原' + label + '默认色',
+        saveSnapshotTitle: '保存完整外观方案',
+        saveSnapshotDesc: '同时记住配色、壁纸、11 面板透明度、装饰与字体，随时一键切换',
+        decorTitle: '装饰图案组件',
+        decorSub: '画布左上角、输入框角标、侧栏与分隔线轻线稿点缀',
+        typoTitle: '可读性与排版字体',
+        sidebarAccentsTitle: '侧边栏与面板分色图标',
+        sidebarAccentsSub: '区分新建、自动化、置顶、5 色项目组、运行态及标题层次',
+        cornerRadius: '圆角弧度',
+        proseLineHeight: '正文行距',
+        uiFontLabel: '界面字体',
+        monoFontLabel: '等宽字体',
+        systemDefaultFont: '系统默认',
+        customFontSuffix: ' (自定义)',
+        advancedTitle: '高级与自定义 CSS',
+        showTriggerTitle: '显示顶栏主题按钮',
+        showTriggerSub: '隐藏后仍可用 Alt+Shift+T 打开',
+        customCssLabel: '自定义 CSS (custom.css)',
+        customCssPlaceholder: '/* 可选 custom.css（自动拦截外链） */',
+        saveCssBtn: '保存 CSS',
+        resetBtn: '恢复全部默认',
+        resetBtnConfirm: '再次点击确认重置',
+        resetBtnTitle: '恢复出厂默认外观（已保存的方案与本地壁纸文件会保留）',
+        statusSaved: '已保存',
+        statusSnapshotSaved: '已保存完整外观方案',
+        statusSnapshotDeleted: '已删除方案',
+        statusWpImporting: '正在导入本地背景图...',
+        statusWpApplied: '已应用自定义背景图',
+        statusWpReadError: '读取本地图片失败',
+        statusWpRemoved: '已移除本地背景图',
+        statusCssApplied: 'custom.css 已生效',
+        statusResetDone: '已恢复默认外观（已保存方案已保留）',
+        statusLangSwitched: '已切换为简体中文',
+        errTimeout: '同步超时，请重试',
+        errBinding: '主题服务正在重连，请稍候再试',
+        errSizeLimit: '图片体积超过 10 MB 限制',
+        errGeneric: '操作未完成，请重试',
+      },
+      en: {
+        triggerAria: 'AGY Pure Theme Studio (Alt+Shift+T)',
+        triggerTitle: 'Theme Studio (Alt+Shift+T)',
+        panelAria: 'AGY Pure Theme Studio',
+        defaultPresetLabel: 'Sky Breeze',
+        langToggleText: '中文',
+        langToggleTitle: '切换为简体中文 / Switch to Chinese',
+        langToggleAria: 'Switch to Chinese UI',
+        compare: 'Compare',
+        resume: 'Resume',
+        compareTitle: 'Temporarily pause theme to compare with native Antigravity UI',
+        closeAria: 'Close',
+        modeLabel: 'Appearance',
+        modeSystem: 'System',
+        modeLight: 'Light',
+        modeDark: 'Dark',
+        toneLight: 'Light',
+        toneDark: 'Dark',
+        pausedStatus: 'Paused · Native Appearance',
+        tabThemes: 'Themes',
+        tabMaterial: 'Glass',
+        tabColors: 'Colors',
+        tabAppearance: 'Style',
+        filterAll: 'All',
+        filterClassic: 'Classic',
+        filterSeason: 'Seasons',
+        filterSpecial: 'Collector',
+        filterSaved: 'Saved',
+        classicTitle: 'Curated Solid · 6 Classics',
+        classicBadge: 'Green Code',
+        seasonTitle: 'Four Seasons Collection',
+        seasonTag: 'Seasonal Palettes',
+        specialTitle: 'Collector · Dual-Mode',
+        specialTag: 'Zero Navy · Day & Night',
+        specialBadgeFallback: 'Special',
+        savedTitle: 'Saved Full Snapshots',
+        savedTag: 'Wallpaper & 11-Panel Glass',
+        savedEmpty: 'No saved snapshots yet — tune your theme, wallpaper & glass, then save a full snapshot below',
+        savePlaceholder: 'Name & save full snapshot...',
+        saveBtn: 'Save',
+        savedMetaDark: 'Dark',
+        savedMetaLight: 'Light',
+        savedMetaAuto: 'Auto',
+        savedMetaWp: 'Img',
+        savedChipTitle: name => 'Apply full snapshot "' + name + '"',
+        savedDelAria: name => 'Delete snapshot ' + name,
+        bgTitle: 'Canvas Background',
+        bgPattern: 'Patterns',
+        bgCustom: 'Wallpaper',
+        patternOpacity: 'Pattern Opacity',
+        chooseWpBtn: 'Choose Image...',
+        wpHint: 'PNG / JPG / WEBP ≤ 10 MB',
+        wpChipTitle: name => 'Set wallpaper: ' + name,
+        wpDelAria: name => 'Delete wallpaper ' + name,
+        wpScrim: 'Wallpaper Scrim (0% Raw ~ 100% Solid)',
+        wpBlur: 'Wallpaper Blur',
+        glassTitle: 'Soft-Light Glass (11 Panels)',
+        glassResetBtn: 'Reset',
+        glassResetTitle: 'Reset all 11 panels & blur to defaults (52% workspace / 100% overlays & drawer / 0 px)',
+        glassDesc: 'Hover a slider to highlight its panel · Double-click to reset · 0% Clear to 100% Solid',
+        glassBlur: 'Global Glass Blur (0 px crisp default, all 11 panels)',
+        sceneAiry: 'Airy',
+        sceneBalanced: 'Balanced',
+        sceneSteady: 'Steady',
+        sceneSolid: 'Solid',
+        sceneTitle: pct => 'Set all 11 panels to ' + pct + '% opacity',
+        groupChrome: 'Window Chrome',
+        groupChat: 'Chat & Content',
+        groupOverlay: 'Terminal & Overlays',
+        groupModTip: 'Customized opacity in this group',
+        dblResetSuffix: ' (double-click slider to reset)',
+        sliderResetTip: 'Click value or double-click slider to reset',
+        sliderClickReset: val => 'Click to reset (' + val + ')',
+        sliderAtDefault: 'Default value',
+        panels: {
+          glassTitlebarOpacity: ['Titlebar', 'Top window menu & title bar'],
+          glassToolbarOpacity: ['Toolbar', 'Workspace breadcrumb & document toolbar'],
+          glassSidebarOpacity: ['Left Sidebar', 'Conversation list & workspace navigation'],
+          glassRightPanelOpacity: ['Right Overview', 'Right Overview & auxiliary pane'],
+          glassBubbleOpacity: ['User Bubble', 'Your outgoing chat message bubble'],
+          glassComposerOpacity: ['Composer', 'Floating bottom message input box'],
+          glassCardsOpacity: ['Cards & Quotes', 'Plan steps, changed files, quotes & callouts'],
+          glassCodeOpacity: ['Code & Tables', 'Markdown code blocks & data tables'],
+          glassTerminalOpacity: ['Terminal', 'Embedded bottom terminal & task panel'],
+          glassOverlayOpacity: ['Menus & Popups', 'Slash / command popups, model picker & menus'],
+          glassDrawerOpacity: ['This Panel (Theme Studio Drawer)', 'Current AGY Pure Theme Studio drawer'],
+        },
+        colorsTitle: 'Quick Accents & 6 Color Channels',
+        clearColorsBtn: 'Clear Custom',
+        colorsDesc: 'All 6 channels update live (including sidebar glass tint). Click × to reset one.',
+        colorFields: {
+          canvas: 'Main Canvas',
+          sidebar: 'Left Sidebar',
+          accent: 'Accent Color',
+          surface: 'Bubble & Cards',
+          codeColor: 'Inline Code',
+          foreground: 'Primary Text',
+        },
+        colorResetOneTitle: 'Reset channel to preset default',
+        colorResetOneAria: label => 'Reset ' + label + ' to default',
+        saveSnapshotTitle: 'Save Full Snapshot',
+        saveSnapshotDesc: 'Saves colors, wallpaper, all 11 panel opacities, decor & fonts for 1-click recall',
+        decorTitle: 'Vector Decor Accents',
+        decorSub: 'Subtle line-art in canvas corner, composer badge, sidebar & dividers',
+        typoTitle: 'Readability & Typography',
+        sidebarAccentsTitle: 'Color-Coded Sidebar Icons',
+        sidebarAccentsSub: 'Color tags for new chat, automations, pinned, 5 project groups & active runs',
+        cornerRadius: 'Corner Radius',
+        proseLineHeight: 'Line Height',
+        uiFontLabel: 'UI Font',
+        monoFontLabel: 'Mono Font',
+        systemDefaultFont: 'System Default',
+        customFontSuffix: ' (Custom)',
+        advancedTitle: 'Advanced & Custom CSS',
+        showTriggerTitle: 'Show Toolbar Button',
+        showTriggerSub: 'Alt+Shift+T still opens Studio when hidden',
+        customCssLabel: 'Custom CSS (custom.css)',
+        customCssPlaceholder: '/* Optional custom.css (remote URLs stripped) */',
+        saveCssBtn: 'Save CSS',
+        resetBtn: 'Reset to Defaults',
+        resetBtnConfirm: 'Click Again to Confirm',
+        resetBtnTitle: 'Restore factory defaults (saved snapshots & wallpaper files are kept)',
+        statusSaved: 'Saved',
+        statusSnapshotSaved: 'Full snapshot saved',
+        statusSnapshotDeleted: 'Snapshot deleted',
+        statusWpImporting: 'Importing wallpaper...',
+        statusWpApplied: 'Wallpaper applied',
+        statusWpReadError: 'Failed reading local image',
+        statusWpRemoved: 'Wallpaper removed',
+        statusCssApplied: 'custom.css applied',
+        statusResetDone: 'Defaults restored (snapshots kept)',
+        statusLangSwitched: 'Switched to English',
+        errTimeout: 'Sync timed out, please retry',
+        errBinding: 'Theme service reconnecting, please retry',
+        errSizeLimit: 'Image exceeds 10 MB limit',
+        errGeneric: 'Action failed, please retry',
+      },
+    };
+
+    const getLang = () => (state.config?.uiLanguage === 'en' ? 'en' : 'zh');
+    const L = () => I18N[getLang()] || I18N.zh;
+    const isEn = () => getLang() === 'en';
+    const presetDisplayName = p => (isEn() ? (p?.name || p?.label || L().defaultPresetLabel) : (p?.label || p?.name || L().defaultPresetLabel));
+    const presetTagline = p => (isEn() ? (p?.taglineEn || p?.tagline || '') : (p?.tagline || p?.taglineEn || ''));
+    const presetSeasonTag = p => (isEn() ? (p?.seasonTagEn || p?.seasonTag || '') : (p?.seasonTag || ''));
+    const presetBadgeTag = p => (isEn() ? (p?.badgeTagEn || p?.badgeTag || L().specialBadgeFallback) : (p?.badgeTag || L().specialBadgeFallback));
+    const itemLabel = x => (isEn() ? (x?.labelEn || x?.label || '') : (x?.label || x?.labelEn || ''));
+    const itemDesc = x => (isEn() ? (x?.descEn || x?.desc || '') : (x?.desc || x?.descEn || ''));
 
     const el = (tag, props = {}, children = []) => {
       const node = document.createElement(tag);
@@ -1741,11 +2051,12 @@ export function buildDrawerExpression({
     };
 
     const formatFriendlyError = rawErr => {
+      const tr = L();
       const text = String(rawErr?.message || rawErr || '');
-      if (/timed out/i.test(text)) return '同步超时，请重试';
-      if (/binding unavailable/i.test(text)) return '主题服务正在重连，请稍候再试';
-      if (/exceeds|10 MB/i.test(text)) return '图片体积超过 10 MB 限制';
-      return text || '操作未完成，请重试';
+      if (/timed out/i.test(text)) return tr.errTimeout;
+      if (/binding unavailable/i.test(text)) return tr.errBinding;
+      if (/exceeds|10 MB/i.test(text)) return tr.errSizeLimit;
+      return text || tr.errGeneric;
     };
 
     // RPC transport via CDP Runtime.addBinding
@@ -1818,14 +2129,15 @@ export function buildDrawerExpression({
     const getCurrentPresetMeta = () => state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
 
     const getIdleStatusText = () => {
-      if (state.config.paused) return '已暂停 · 当前为原版外观';
+      const tr = L();
+      if (state.config.paused) return tr.pausedStatus;
       const p = getCurrentPresetMeta();
-      const tone = detectDarkTone() ? '深色' : '浅色';
-      return (p.label || '晴空浅蓝') + ' · ' + tone;
+      const tone = detectDarkTone() ? tr.toneDark : tr.toneLight;
+      return presetDisplayName(p) + ' · ' + tone;
     };
 
     let statusTimer = null;
-    const statusEl = el('span', { className: 'agy-status', text: '晴空浅蓝 · 浅色' });
+    const statusEl = el('span', { className: 'agy-status', text: '' });
     const setStatus = (msg, kind = 'idle') => {
       clearTimeout(statusTimer);
       statusEl.textContent = msg;
@@ -1870,7 +2182,7 @@ export function buildDrawerExpression({
             const res = await callRpc('patchConfig', patch);
             if (res?.ok && res.state) {
               applyIncomingState(res.state);
-              setStatus('已保存', 'ok');
+              setStatus(L().statusSaved, 'ok');
             } else if (res?.error) {
               setStatus(formatFriendlyError(res.error), 'error');
             }
@@ -1945,14 +2257,19 @@ export function buildDrawerExpression({
     };
 
     const syncTriggerStates = () => {
+      const tr = L();
       const openStr = String(state.open);
       const pausedStr = String(Boolean(state.config.paused));
       if (hostTriggerBtn) {
         hostTriggerBtn.setAttribute('aria-expanded', openStr);
         hostTriggerBtn.setAttribute('data-paused', pausedStr);
+        hostTriggerBtn.setAttribute('aria-label', tr.triggerAria);
+        hostTriggerBtn.setAttribute('title', tr.triggerTitle);
       }
       fallbackTriggerBtn.setAttribute('aria-expanded', openStr);
       fallbackTriggerBtn.setAttribute('data-paused', pausedStr);
+      fallbackTriggerBtn.setAttribute('aria-label', tr.triggerAria);
+      fallbackTriggerBtn.setAttribute('title', tr.triggerTitle);
     };
 
     const setOpen = next => {
@@ -1975,8 +2292,8 @@ export function buildDrawerExpression({
       type: 'button',
       attrs: {
         [CFG.triggerAttr]: '1',
-        'aria-label': 'AGY Pure Theme 主题配色工坊 (Alt+Shift+T)',
-        title: '主题配色工坊 (Alt+Shift+T)',
+        'aria-label': L().triggerAria,
+        title: L().triggerTitle,
         'aria-expanded': String(state.open),
         'data-paused': String(Boolean(state.config.paused)),
       },
@@ -1993,8 +2310,8 @@ export function buildDrawerExpression({
       type: 'button',
       className: 'agy-fallback-trigger',
       attrs: {
-        'aria-label': 'AGY Pure Theme 主题配色工坊 (Alt+Shift+T)',
-        title: '主题配色工坊 (Alt+Shift+T)',
+        'aria-label': L().triggerAria,
+        title: L().triggerTitle,
         'aria-expanded': 'false',
         'data-hidden': 'true',
       },
@@ -2050,14 +2367,37 @@ export function buildDrawerExpression({
 
     // ==================== STICKY HEADER & QUICK MODE BAR ====================
 
-    const brandPresetPill = el('span', { className: 'agy-brand-pill', text: '晴空浅蓝' });
+    const brandPresetPill = el('span', { className: 'agy-brand-pill', text: L().defaultPresetLabel });
+    const langToggleBtn = el('button', {
+      type: 'button',
+      className: 'agy-lang-btn',
+      text: L().langToggleText,
+      attrs: {
+        'data-lang-toggle': '1',
+        title: L().langToggleTitle,
+        'aria-label': L().langToggleAria,
+      },
+      onClick: () => {
+        const nextLang = isEn() ? 'zh' : 'en';
+        state.config.uiLanguage = nextLang;
+        syncUi();
+        setStatus(I18N[nextLang].statusLangSwitched, 'ok');
+        sendPatch({ uiLanguage: nextLang }, true);
+      },
+    });
     const compareBtn = el('button', {
       type: 'button',
       className: 'agy-compare-btn',
-      text: '对比原版',
-      attrs: { 'aria-pressed': 'false', title: '临时恢复 Antigravity 原版外观对比效果' },
+      text: L().compare,
+      attrs: { 'aria-pressed': 'false', title: L().compareTitle },
       onClick: () => sendPatch({ paused: !state.config.paused }),
     });
+    const closeBtn = el('button', {
+      type: 'button',
+      className: 'agy-icon-btn',
+      attrs: { 'aria-label': L().closeAria },
+      onClick: () => setOpen(false),
+    }, [makeCloseIcon()]);
 
     const header = el('div', { className: 'agy-header' }, [
       el('div', { className: 'agy-brand' }, [
@@ -2066,23 +2406,20 @@ export function buildDrawerExpression({
         brandPresetPill,
       ]),
       el('div', { className: 'agy-header-actions' }, [
+        langToggleBtn,
         compareBtn,
-        el('button', {
-          type: 'button',
-          className: 'agy-icon-btn',
-          attrs: { 'aria-label': '关闭' },
-          onClick: () => setOpen(false),
-        }, [makeCloseIcon()]),
+        closeBtn,
       ]),
     ]);
 
     const modeButtons = new Map();
     const modeSeg = el('div', { className: 'agy-seg' });
-    for (const [val, label] of [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']]) {
+    const modeLabelEl = el('span', { className: 'agy-control-label', text: L().modeLabel });
+    for (const [val, i18nKey] of [['system', 'modeSystem'], ['light', 'modeLight'], ['dark', 'modeDark']]) {
       const b = el('button', {
         type: 'button',
         className: 'agy-seg-btn',
-        text: label,
+        text: L()[i18nKey],
         attrs: { 'aria-pressed': 'false' },
         onClick: () => sendPatch({ themeMode: val, paused: false }),
       });
@@ -2090,17 +2427,17 @@ export function buildDrawerExpression({
       modeSeg.appendChild(b);
     }
     const modeStrip = el('div', { className: 'agy-mode-strip' }, [
-      el('span', { className: 'agy-control-label', text: '明暗模式' }),
+      modeLabelEl,
       modeSeg,
     ]);
 
     // ==================== 4-TAB NAVIGATION ====================
 
     const TAB_DEFS = [
-      ['themes', '主题'],
-      ['material', '材质'],
-      ['colors', '配色'],
-      ['appearance', '外观'],
+      ['themes', 'tabThemes'],
+      ['material', 'tabMaterial'],
+      ['colors', 'tabColors'],
+      ['appearance', 'tabAppearance'],
     ];
     const tabButtons = new Map();
     const tabPanes = new Map();
@@ -2118,11 +2455,11 @@ export function buildDrawerExpression({
       }
     };
 
-    for (const [id, label] of TAB_DEFS) {
+    for (const [id, i18nKey] of TAB_DEFS) {
       const btn = el('button', {
         type: 'button',
         className: 'agy-tab-btn',
-        text: label,
+        text: L()[i18nKey],
         attrs: { role: 'tab', 'data-tab': id, 'aria-selected': String(id === 'themes') },
         onClick: () => switchTab(id),
       });
@@ -2140,6 +2477,8 @@ export function buildDrawerExpression({
     // ==================== SHARED CONTROLS BUILDERS ====================
 
     const makeSwitchRow = (title, sub, onToggle) => {
+      const titleEl = el('span', { className: 'agy-control-label', text: title });
+      const subEl = sub !== null ? el('span', { className: 'agy-switch-sub', text: sub || '' }) : null;
       const btn = el('button', {
         type: 'button',
         className: 'agy-switch',
@@ -2148,15 +2487,21 @@ export function buildDrawerExpression({
       }, [el('span', { className: 'agy-switch-knob' })]);
       const row = el('div', { className: 'agy-switch-row' }, [
         el('div', { className: 'agy-switch-text' }, [
-          el('span', { className: 'agy-control-label', text: title }),
-          sub ? el('span', { className: 'agy-switch-sub', text: sub }) : null,
+          titleEl,
+          subEl,
         ]),
         btn,
       ]);
-      return { row, btn };
+      const setText = (nextTitle, nextSub) => {
+        titleEl.textContent = nextTitle;
+        btn.setAttribute('aria-label', nextTitle);
+        if (subEl && nextSub !== undefined) subEl.textContent = nextSub;
+      };
+      return { row, btn, setText };
     };
 
     const makeSlider = ({ label, min, max, step, format, getDefault = null, onInput }) => {
+      const labelEl = el('span', { className: 'agy-control-label', text: label });
       const resetToDefault = () => {
         if (typeof getDefault !== 'function') return;
         const defVal = getDefault();
@@ -2164,13 +2509,14 @@ export function buildDrawerExpression({
         input.value = String(defVal);
         valEl.textContent = format(defVal);
         valEl.setAttribute('data-modified', 'false');
+        valEl.title = L().sliderAtDefault;
         onInput(defVal, true);
       };
       const valEl = el('button', {
         type: 'button',
         className: 'agy-slider-val',
         text: '',
-        attrs: { 'data-modified': 'false', title: typeof getDefault === 'function' ? '点击或双击滑块恢复默认' : '' },
+        attrs: { 'data-modified': 'false', title: typeof getDefault === 'function' ? L().sliderResetTip : '' },
         onClick: () => {
           if (valEl.getAttribute('data-modified') === 'true') resetToDefault();
         },
@@ -2192,7 +2538,7 @@ export function buildDrawerExpression({
       });
       const row = el('div', { className: 'agy-slider-row' }, [
         el('div', { className: 'agy-slider-head' }, [
-          el('span', { className: 'agy-control-label', text: label }),
+          labelEl,
           valEl,
         ]),
         input,
@@ -2204,10 +2550,13 @@ export function buildDrawerExpression({
           const defVal = getDefault();
           const mod = Math.abs(Number(v) - Number(defVal)) > 0.001;
           valEl.setAttribute('data-modified', String(mod));
-          valEl.title = mod ? ('点击恢复默认 (' + format(defVal) + ')') : '当前为默认值';
+          valEl.title = mod ? L().sliderClickReset(format(defVal)) : L().sliderAtDefault;
         }
       };
-      return { row, input, valEl, format, setVal };
+      const setLabel = nextLabel => {
+        labelEl.textContent = nextLabel;
+      };
+      return { row, input, valEl, format, setVal, setLabel };
     };
 
     const isSnapshotActive = item => {
@@ -2253,6 +2602,7 @@ export function buildDrawerExpression({
     };
 
     const renderSavedChipsInto = (container, { showEmpty = false } = {}) => {
+      const tr = L();
       container.replaceChildren();
       const list = Array.isArray(state.config.savedThemes) ? state.config.savedThemes : [];
       if (!list.length) {
@@ -2260,7 +2610,7 @@ export function buildDrawerExpression({
           container.hidden = false;
           container.appendChild(el('div', {
             className: 'agy-saved-empty',
-            text: '暂无已保存方案 — 调整好主题、壁纸与面板透明度后，点击下方即可保存完整快照',
+            text: tr.savedEmpty,
           }));
         } else {
           container.hidden = true;
@@ -2280,8 +2630,8 @@ export function buildDrawerExpression({
         const c2 = cc.canvas || sw.canvas || '#F8FCFF';
         const c3 = cc.accent || sw.accent || '#0EA5E9';
         const active = isSnapshotActive(item);
-        const metaParts = [item.themeMode === 'dark' ? '深' : item.themeMode === 'light' ? '浅' : '自动'];
-        if (item.wallpaper === 'custom' && item.wallpaperPath) metaParts.push('壁纸');
+        const metaParts = [item.themeMode === 'dark' ? tr.savedMetaDark : item.themeMode === 'light' ? tr.savedMetaLight : tr.savedMetaAuto];
+        if (item.wallpaper === 'custom' && item.wallpaperPath) metaParts.push(tr.savedMetaWp);
 
         const chip = el('div', {
           className: 'agy-saved-chip',
@@ -2289,7 +2639,7 @@ export function buildDrawerExpression({
             role: 'button',
             tabindex: '0',
             'data-active': String(active),
-            title: '点击应用完整方案「' + item.name + '」',
+            title: tr.savedChipTitle(item.name),
           },
           onClick: () => applySavedSnapshot(item),
           onKeydown: e => {
@@ -2310,14 +2660,14 @@ export function buildDrawerExpression({
             type: 'button',
             className: 'agy-saved-del',
             text: '×',
-            attrs: { 'aria-label': '删除方案 ' + item.name },
+            attrs: { 'aria-label': tr.savedDelAria(item.name) },
             onClick: async e => {
               e.stopPropagation();
               try {
                 const res = await callRpc('deleteCustomTheme', { id: item.id });
                 if (res?.ok && res.state) {
                   applyIncomingState(res.state);
-                  setStatus('已删除方案', 'ok');
+                  setStatus(L().statusSnapshotDeleted, 'ok');
                 }
               } catch (err) {
                 setStatus(formatFriendlyError(err), 'error');
@@ -2334,17 +2684,17 @@ export function buildDrawerExpression({
     const filterBar = el('div', { className: 'agy-filter-bar' });
     const filterButtons = new Map();
     const FILTER_DEFS = [
-      ['all', '全部'],
-      ['classic', '经典'],
-      ['season', '四季'],
-      ['special', '典藏'],
-      ['saved', '我的方案'],
+      ['all', 'filterAll'],
+      ['classic', 'filterClassic'],
+      ['season', 'filterSeason'],
+      ['special', 'filterSpecial'],
+      ['saved', 'filterSaved'],
     ];
-    for (const [fid, flabel] of FILTER_DEFS) {
+    for (const [fid, i18nKey] of FILTER_DEFS) {
       const b = el('button', {
         type: 'button',
         className: 'agy-filter-pill',
-        text: flabel,
+        text: L()[i18nKey],
         attrs: { 'aria-pressed': String(fid === 'all'), 'data-filter': fid },
         onClick: () => {
           state.themeFilter = fid;
@@ -2356,42 +2706,38 @@ export function buildDrawerExpression({
     }
 
     const classicBlock = el('div');
-    const classicHead = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '精选纯色 · 经典 6 套' }),
-      el('span', { className: 'agy-badge-hint', text: '语义绿代码' }),
-    ]);
+    const classicTitleEl = el('span', { className: 'agy-section-title', text: L().classicTitle });
+    const classicBadgeEl = el('span', { className: 'agy-badge-hint', text: L().classicBadge });
+    const classicHead = el('div', { className: 'agy-sub-head' }, [classicTitleEl, classicBadgeEl]);
     const galleryEl = el('div', { className: 'agy-gallery' });
     classicBlock.appendChild(classicHead);
     classicBlock.appendChild(galleryEl);
 
     const seasonBlock = el('div');
-    const seasonHeaderEl = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '春夏秋冬 · 四季主题' }),
-      el('span', { className: 'agy-swatch-tag', text: '淡雅季节风物' }),
-    ]);
+    const seasonTitleEl = el('span', { className: 'agy-section-title', text: L().seasonTitle });
+    const seasonTagEl = el('span', { className: 'agy-swatch-tag', text: L().seasonTag });
+    const seasonHeaderEl = el('div', { className: 'agy-sub-head' }, [seasonTitleEl, seasonTagEl]);
     const seasonGalleryEl = el('div', { className: 'agy-gallery' });
     seasonBlock.appendChild(seasonHeaderEl);
     seasonBlock.appendChild(seasonGalleryEl);
 
     const specialBlock = el('div');
-    const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '特别限定 · 典藏双态' }),
-      el('span', { className: 'agy-swatch-tag', text: '零深蓝 · 昼夜双态' }),
-    ]);
+    const specialTitleEl = el('span', { className: 'agy-section-title', text: L().specialTitle });
+    const specialTagEl = el('span', { className: 'agy-swatch-tag', text: L().specialTag });
+    const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [specialTitleEl, specialTagEl]);
     const specialGalleryEl = el('div', { className: 'agy-special-list' });
     specialBlock.appendChild(specialHeaderEl);
     specialBlock.appendChild(specialGalleryEl);
 
     const savedBlock = el('div');
-    const savedBlockHead = el('div', { className: 'agy-sub-head' }, [
-      el('span', { className: 'agy-section-title', text: '我的完整外观方案' }),
-      el('span', { className: 'agy-swatch-tag', text: '含壁纸与11面板透明度' }),
-    ]);
+    const savedTitleEl = el('span', { className: 'agy-section-title', text: L().savedTitle });
+    const savedTagEl = el('span', { className: 'agy-swatch-tag', text: L().savedTag });
+    const savedBlockHead = el('div', { className: 'agy-sub-head' }, [savedTitleEl, savedTagEl]);
     const themesSavedListEl = el('div', { className: 'agy-saved-list' });
     const quickSaveNameInput = el('input', {
       type: 'text',
       className: 'agy-text-input',
-      attrs: { placeholder: '命名并保存当前完整方案...', maxlength: '24' },
+      attrs: { placeholder: L().savePlaceholder, maxlength: '24' },
     });
     const doSaveSnapshot = async inputNode => {
       try {
@@ -2399,7 +2745,7 @@ export function buildDrawerExpression({
         if (res?.ok && res.state) {
           inputNode.value = '';
           applyIncomingState(res.state);
-          setStatus('已保存完整外观方案', 'ok');
+          setStatus(L().statusSnapshotSaved, 'ok');
         } else if (res?.error) {
           setStatus(formatFriendlyError(res.error), 'error');
         }
@@ -2410,7 +2756,7 @@ export function buildDrawerExpression({
     const quickSaveBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-primary',
-      text: '保存方案',
+      text: L().saveBtn,
       onClick: () => void doSaveSnapshot(quickSaveNameInput),
     });
     savedBlock.appendChild(savedBlockHead);
@@ -2461,29 +2807,32 @@ export function buildDrawerExpression({
     };
 
     const makePresetCard = (preset, isDark) => {
+      const tr = L();
       const sw = getDynamicSwatches(preset, isDark);
       const mini = makeMiniWin(sw);
+      const sTag = presetSeasonTag(preset);
 
-      const tagNode = preset.seasonTag
+      const tagNode = sTag
         ? el('span', {
             className: 'agy-season-pill',
-            text: preset.seasonTag,
+            text: sTag,
             style: {
               color: sw.accent || 'var(--d-accent)',
               background: 'color-mix(in srgb, ' + (sw.accent || '#0EA5E9') + ' 14%, transparent)',
             },
           })
-        : el('span', { className: 'agy-swatch-tag', text: preset.themeMode === 'dark' ? '深色' : '浅色' });
+        : el('span', { className: 'agy-swatch-tag', text: preset.themeMode === 'dark' ? tr.toneDark : tr.toneLight });
 
+      const displayName = presetDisplayName(preset);
       return el('button', {
         type: 'button',
         className: 'agy-swatch-card',
-        attrs: { 'aria-pressed': 'false', title: preset.tagline || preset.label },
+        attrs: { 'aria-pressed': 'false', title: presetTagline(preset) || displayName },
         onClick: () => handlePresetClick(preset),
       }, [
         mini,
         el('div', { className: 'agy-swatch-meta' }, [
-          el('span', { className: 'agy-swatch-label', text: preset.label }),
+          el('span', { className: 'agy-swatch-label', text: displayName }),
           tagNode,
         ]),
       ]);
@@ -2508,38 +2857,44 @@ export function buildDrawerExpression({
       const darkPillAccent = preset.darkSwatches?.accent || sw.accent || '#68C8FF';
       const pill = el('span', {
         className: 'agy-season-pill agy-featured-pill',
-        text: preset.badgeTag || '限定',
+        text: presetBadgeTag(preset),
         style: {
           '--pill-light': lightPillAccent,
           '--pill-dark': darkPillAccent,
         },
       });
 
+      const displayName = presetDisplayName(preset);
+      const tagline = presetTagline(preset);
       return el('button', {
         type: 'button',
         className: 'agy-featured-card',
-        attrs: { 'aria-pressed': 'false', title: preset.tagline || preset.label },
+        attrs: { 'aria-pressed': 'false', title: tagline || displayName },
         onClick: () => handlePresetClick(preset),
       }, [
         mini,
         el('div', { className: 'agy-featured-info' }, [
           el('div', { className: 'agy-featured-head' }, [
-            el('span', { className: 'agy-swatch-label', text: preset.label }),
+            el('span', { className: 'agy-swatch-label', text: displayName }),
             pill,
           ]),
-          el('span', { className: 'agy-featured-desc', text: preset.tagline || '' }),
+          el('span', { className: 'agy-featured-desc', text: tagline }),
         ]),
       ]);
     };
 
     const syncThemeFilterVisibility = () => {
+      const tr = L();
       const f = state.themeFilter;
-      for (const [id, btn] of filterButtons.entries()) {
-        btn.setAttribute('aria-pressed', String(id === f));
+      for (const [fid, i18nKey] of FILTER_DEFS) {
+        const btn = filterButtons.get(fid);
+        if (!btn) continue;
+        btn.setAttribute('aria-pressed', String(fid === f));
+        if (fid !== 'saved') btn.textContent = tr[i18nKey];
       }
       const savedCount = Array.isArray(state.config.savedThemes) ? state.config.savedThemes.length : 0;
       const savedBtn = filterButtons.get('saved');
-      if (savedBtn) savedBtn.textContent = savedCount > 0 ? ('我的方案 (' + savedCount + ')') : '我的方案';
+      if (savedBtn) savedBtn.textContent = savedCount > 0 ? (tr.filterSaved + ' (' + savedCount + ')') : tr.filterSaved;
 
       classicBlock.hidden = !(f === 'all' || f === 'classic');
       seasonBlock.hidden = !(f === 'all' || f === 'season');
@@ -2551,6 +2906,7 @@ export function buildDrawerExpression({
     const buildGallery = () => {
       const isDark = detectDarkTone();
       state.lastGalleryTone = isDark;
+      state.lastGalleryLang = getLang();
       galleryEl.replaceChildren();
       seasonGalleryEl.replaceChildren();
       specialGalleryEl.replaceChildren();
@@ -2597,11 +2953,11 @@ export function buildDrawerExpression({
       customImgSubPane.hidden = !isCustom;
     };
 
-    for (const [id, label] of [['pattern', '纯色底纹'], ['custom', '自定义图片']]) {
+    for (const [id, i18nKey] of [['pattern', 'bgPattern'], ['custom', 'bgCustom']]) {
       const b = el('button', {
         type: 'button',
         className: 'agy-seg-btn',
-        text: label,
+        text: L()[i18nKey],
         attrs: { 'aria-pressed': String(id === state.bgMode) },
         onClick: () => {
           state.bgMode = id;
@@ -2623,21 +2979,24 @@ export function buildDrawerExpression({
     // 2.1a Pattern Sub-pane
     const patternGrid = el('div', { className: 'agy-pattern-grid' });
     const patternButtons = new Map();
+    const patternNameEls = new Map();
     for (const pat of state.patterns) {
+      const nameEl = el('span', { className: 'agy-pattern-name', text: itemLabel(pat) });
       const btn = el('button', {
         type: 'button',
         className: 'agy-pattern-card',
-        attrs: { 'aria-pressed': 'false', title: pat.desc || pat.label },
+        attrs: { 'aria-pressed': 'false', title: itemDesc(pat) || itemLabel(pat) },
         onClick: () => sendPatch({ wallpaper: 'none', canvasPattern: pat.id, paused: false }),
       }, [
         el('div', { className: 'agy-pattern-thumb' }, [makePatternPreviewSvg(pat.id)]),
-        el('span', { className: 'agy-pattern-name', text: pat.label }),
+        nameEl,
       ]);
       patternButtons.set(pat.id, btn);
+      patternNameEls.set(pat.id, { btn, nameEl, pat });
       patternGrid.appendChild(btn);
     }
     const patternOpacitySlider = makeSlider({
-      label: '底纹浓度',
+      label: L().patternOpacity,
       min: 0.03,
       max: 0.20,
       step: 0.01,
@@ -2658,20 +3017,20 @@ export function buildDrawerExpression({
         wpFileInput.value = '';
         if (!file) return;
         if (file.size > 10 * 1024 * 1024) {
-          setStatus('图片体积超过 10 MB 限制', 'error');
+          setStatus(L().errSizeLimit, 'error');
           return;
         }
         const reader = new FileReader();
         reader.onload = async () => {
           const dataUri = typeof reader.result === 'string' ? reader.result : '';
           if (!dataUri) return;
-          setStatus('正在导入本地背景图...', 'ok');
+          setStatus(L().statusWpImporting, 'ok');
           try {
             const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri }, 25000);
             if (res?.ok && res.state) {
               state.bgMode = 'custom';
               applyIncomingState(res.state);
-              setStatus('已应用自定义背景图', 'ok');
+              setStatus(L().statusWpApplied, 'ok');
             } else if (res?.error) {
               setStatus(formatFriendlyError(res.error), 'error');
             }
@@ -2679,19 +3038,20 @@ export function buildDrawerExpression({
             setStatus(formatFriendlyError(err), 'error');
           }
         };
-        reader.onerror = () => setStatus('读取本地图片失败', 'error');
+        reader.onerror = () => setStatus(L().statusWpReadError, 'error');
         reader.readAsDataURL(file);
       },
     });
     const uploadWpBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-primary',
-      text: '选择本地图片...',
+      text: L().chooseWpBtn,
       onClick: () => wpFileInput.click(),
     });
-    const wpHintEl = el('span', { className: 'agy-swatch-tag', text: 'PNG / JPG / WEBP ≤ 10 MB' });
+    const wpHintEl = el('span', { className: 'agy-swatch-tag', text: L().wpHint });
     const wpListEl = el('div', { className: 'agy-saved-list' });
     const renderWallpapersList = () => {
+      const tr = L();
       wpListEl.replaceChildren();
       const list = Array.isArray(state.wallpapers) ? state.wallpapers : [];
       if (!list.length) {
@@ -2708,7 +3068,7 @@ export function buildDrawerExpression({
             role: 'button',
             tabindex: '0',
             'data-active': String(isCurrent),
-            title: '点击设为背景图：' + item.name,
+            title: tr.wpChipTitle(item.name),
           },
           onClick: () => sendPatch({ wallpaper: 'custom', wallpaperPath: item.name, paused: false }),
           onKeydown: e => {
@@ -2723,14 +3083,14 @@ export function buildDrawerExpression({
             type: 'button',
             className: 'agy-saved-del',
             text: '×',
-            attrs: { 'aria-label': '删除背景图 ' + item.name },
+            attrs: { 'aria-label': tr.wpDelAria(item.name) },
             onClick: async e => {
               e.stopPropagation();
               try {
                 const res = await callRpc('deleteWallpaper', { filename: item.name });
                 if (res?.ok && res.state) {
                   applyIncomingState(res.state);
-                  setStatus('已移除本地背景图', 'ok');
+                  setStatus(L().statusWpRemoved, 'ok');
                 }
               } catch (err) {
                 setStatus(formatFriendlyError(err), 'error');
@@ -2743,7 +3103,7 @@ export function buildDrawerExpression({
     };
 
     const wpScrimSlider = makeSlider({
-      label: '背景遮罩浓度（0% 原图 ~ 100% 纯底色）',
+      label: L().wpScrim,
       min: 0,
       max: 1,
       step: 0.02,
@@ -2752,7 +3112,7 @@ export function buildDrawerExpression({
       onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
     });
     const wpBlurSlider = makeSlider({
-      label: '背景图片柔焦',
+      label: L().wpBlur,
       min: 0,
       max: 20,
       step: 1,
@@ -2768,9 +3128,10 @@ export function buildDrawerExpression({
       wpBlurSlider.row,
     ]));
 
+    const bgTitleEl = el('span', { className: 'agy-section-title', text: L().bgTitle });
     const bgSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '画布背景' }),
+        bgTitleEl,
         bgModeSeg,
       ]),
       patternSubPane,
@@ -2781,67 +3142,71 @@ export function buildDrawerExpression({
     const GLASS_GROUPS = [
       {
         id: 'chrome',
-        title: '界面框架',
+        titleKey: 'groupChrome',
         items: [
-          { key: 'glassTitlebarOpacity', panelId: 'titlebar', label: '顶部标题栏', title: '窗口最顶部菜单与标题栏' },
-          { key: 'glassToolbarOpacity', panelId: 'toolbar', label: '工作区工具栏', title: '对话顶部面包屑与文档工具栏' },
-          { key: 'glassSidebarOpacity', panelId: 'sidebar', label: '左侧边栏', title: '左侧对话列表与工作区导航栏' },
-          { key: 'glassRightPanelOpacity', panelId: 'rightPanel', label: '右侧概览面板', title: '右侧 Overview 与辅助分栏' },
+          { key: 'glassTitlebarOpacity', panelId: 'titlebar' },
+          { key: 'glassToolbarOpacity', panelId: 'toolbar' },
+          { key: 'glassSidebarOpacity', panelId: 'sidebar' },
+          { key: 'glassRightPanelOpacity', panelId: 'rightPanel' },
         ],
       },
       {
         id: 'chat',
-        title: '对话与内容',
+        titleKey: 'groupChat',
         items: [
-          { key: 'glassBubbleOpacity', panelId: 'bubble', label: '我发的消息框', title: '用户发送的聊天消息气泡' },
-          { key: 'glassComposerOpacity', panelId: 'composer', label: '底部输入栏', title: '底部悬浮消息输入框卡片' },
-          { key: 'glassCardsOpacity', panelId: 'cards', label: '回复卡片引用', title: '步骤计划、变更文件卡、引用块与提示块' },
-          { key: 'glassCodeOpacity', panelId: 'code', label: '代码块与表格', title: 'Markdown 代码块与数据表格' },
+          { key: 'glassBubbleOpacity', panelId: 'bubble' },
+          { key: 'glassComposerOpacity', panelId: 'composer' },
+          { key: 'glassCardsOpacity', panelId: 'cards' },
+          { key: 'glassCodeOpacity', panelId: 'code' },
         ],
       },
       {
         id: 'overlay',
-        title: '终端与浮层',
+        titleKey: 'groupOverlay',
         items: [
-          { key: 'glassTerminalOpacity', panelId: 'terminal', label: '底部终端面板', title: '底部内嵌终端与后台运行任务面板' },
-          { key: 'glassOverlayOpacity', panelId: 'overlay', label: '悬浮菜单弹窗', title: '斜杠 / 指令弹窗、模型选择、右键菜单与弹窗' },
-          { key: 'glassDrawerOpacity', panelId: 'drawer', label: '本设置面板（配色工坊抽屉）', title: '当前 AGY Pure Theme 设置抽屉', wide: true },
+          { key: 'glassTerminalOpacity', panelId: 'terminal' },
+          { key: 'glassOverlayOpacity', panelId: 'overlay' },
+          { key: 'glassDrawerOpacity', panelId: 'drawer', wide: true },
         ],
       },
     ];
     const ALL_GLASS_ITEMS = GLASS_GROUPS.flatMap(g => g.items);
 
     const GLASS_SCENES = [
-      { id: 'airy', name: '清透', pct: 0.45 },
-      { id: 'balanced', name: '均衡', pct: 0.65 },
-      { id: 'steady', name: '稳重', pct: 0.88 },
-      { id: 'solid', name: '实底', pct: 1.0 },
+      { id: 'airy', nameKey: 'sceneAiry', pct: 0.45 },
+      { id: 'balanced', nameKey: 'sceneBalanced', pct: 0.65 },
+      { id: 'steady', nameKey: 'sceneSteady', pct: 0.88 },
+      { id: 'solid', nameKey: 'sceneSolid', pct: 1.0 },
     ];
     const sceneRow = el('div', { className: 'agy-scene-row' });
     const sceneButtons = new Map();
+    const sceneNameEls = new Map();
     for (const sc of GLASS_SCENES) {
+      const pctNum = Math.round(sc.pct * 100);
+      const nameEl = el('span', { className: 'agy-scene-name', text: L()[sc.nameKey] });
       const b = el('button', {
         type: 'button',
         className: 'agy-scene-btn',
-        attrs: { 'aria-pressed': 'false', title: '一键将全部 11 面板设为 ' + Math.round(sc.pct * 100) + '%' },
+        attrs: { 'aria-pressed': 'false', title: L().sceneTitle(pctNum) },
         onClick: () => {
           const patch = {};
           for (const def of ALL_GLASS_ITEMS) patch[def.key] = sc.pct;
           sendPatch(patch, true);
         },
       }, [
-        el('span', { className: 'agy-scene-name', text: sc.name }),
-        el('span', { className: 'agy-scene-pct', text: Math.round(sc.pct * 100) + '%' }),
+        nameEl,
+        el('span', { className: 'agy-scene-pct', text: pctNum + '%' }),
       ]);
       sceneButtons.set(sc.id, b);
+      sceneNameEls.set(sc.id, { btn: b, nameEl, sc, pctNum });
       sceneRow.appendChild(b);
     }
 
     const glassResetBtn = el('button', {
       type: 'button',
       className: 'agy-pill-toggle',
-      text: '恢复默认',
-      attrs: { title: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 100% / 0 px）' },
+      text: L().glassResetBtn,
+      attrs: { title: L().glassResetTitle },
       onClick: () => {
         const patch = { glassBlur: 0 };
         for (const def of ALL_GLASS_ITEMS) patch[def.key] = getDefaultGlassVal(def.key);
@@ -2850,7 +3215,7 @@ export function buildDrawerExpression({
     });
 
     const glassBlurSlider = makeSlider({
-      label: '全局柔光模糊（0 px 清透基准，全 11 面板同步）',
+      label: L().glassBlur,
       min: 0,
       max: 20,
       step: 1,
@@ -2860,14 +3225,16 @@ export function buildDrawerExpression({
     });
 
     const glassPanelSliders = new Map();
+    const glassTileRefs = new Map();
     const groupRefs = new Map();
     const groupsContainer = el('div', { style: { marginTop: '10px' } });
 
     for (const grp of GLASS_GROUPS) {
       const grid = el('div', { className: 'agy-glass-grid' });
       for (const def of grp.items) {
+        const [pLabel, pTitle] = L().panels[def.key] || [def.key, ''];
         const slider = makeSlider({
-          label: def.label,
+          label: pLabel,
           min: 0,
           max: 1,
           step: 0.02,
@@ -2877,17 +3244,20 @@ export function buildDrawerExpression({
         });
         const tile = el('div', {
           className: 'agy-glass-tile' + (def.wide ? ' agy-glass-tile-wide' : ''),
-          attrs: { title: def.title + '（双击滑块恢复默认）', 'data-glass-key': def.key, 'data-panel-id': def.panelId },
+          attrs: { title: pTitle + L().dblResetSuffix, 'data-glass-key': def.key, 'data-panel-id': def.panelId },
           onPointerenter: () => setHighlightPanel(def.panelId),
           onPointerleave: () => setHighlightPanel(''),
           onFocusin: () => setHighlightPanel(def.panelId),
           onFocusout: () => setHighlightPanel(''),
         }, [slider.row]);
         glassPanelSliders.set(def.key, slider);
+        glassTileRefs.set(def.key, { tile, slider });
         grid.appendChild(tile);
       }
 
       const arrow = el('span', { text: '▾', style: { color: 'var(--d-ink-3)' } });
+      const titleSpan = el('span', { text: L()[grp.titleKey] });
+      const modDot = el('span', { className: 'agy-mod-dot', attrs: { title: L().groupModTip } });
       const body = el('div', { className: 'agy-group-body' }, [grid]);
       const head = el('button', {
         type: 'button',
@@ -2902,23 +3272,25 @@ export function buildDrawerExpression({
         },
       }, [
         el('span', { className: 'agy-group-head-left' }, [
-          el('span', { text: grp.title }),
+          titleSpan,
           el('span', { className: 'agy-group-count', text: '(' + grp.items.length + ')' }),
-          el('span', { className: 'agy-mod-dot', attrs: { title: '此分组有自定义浓度' } }),
+          modDot,
         ]),
         arrow,
       ]);
 
-      groupRefs.set(grp.id, { head, items: grp.items });
+      groupRefs.set(grp.id, { head, items: grp.items, titleSpan, modDot, titleKey: grp.titleKey });
       groupsContainer.appendChild(el('div', { className: 'agy-group-card' }, [head, body]));
     }
 
+    const glassTitleEl = el('span', { className: 'agy-section-title', text: L().glassTitle });
+    const glassDescEl = el('div', { className: 'agy-section-desc', text: L().glassDesc });
     const softGlassSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃（11 面板独立调节）' }),
+        glassTitleEl,
         glassResetBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '悬停滑块可高亮定位界面面板 · 双击滑块恢复默认 · 支持 0% 全透 ~ 100% 完全不透' }),
+      glassDescEl,
       sceneRow,
       glassBlurSlider.row,
       groupsContainer,
@@ -2937,12 +3309,13 @@ export function buildDrawerExpression({
       const activeAcc = (state.config.customColors?.accent || defs.accent || '').toUpperCase();
       for (const item of state.quickAccents) {
         const hex = (isDark ? item.dark : item.light).toUpperCase();
+        const lbl = itemLabel(item);
         const b = el('button', {
           type: 'button',
           className: 'agy-accent-dot',
           attrs: {
-            title: item.label + ' ' + hex,
-            'aria-label': item.label,
+            title: lbl + ' ' + hex,
+            'aria-label': lbl,
             'aria-pressed': String(activeAcc === hex),
           },
           onClick: () => sendPatch({ customColors: { accent: hex }, paused: false }),
@@ -2955,20 +3328,14 @@ export function buildDrawerExpression({
 
     const colorControls = new Map();
     const colorGrid = el('div', { className: 'agy-color-grid' });
-    const COLOR_FIELDS = [
-      ['canvas', '主画布背景'],
-      ['sidebar', '左侧边栏'],
-      ['accent', '强调主题色'],
-      ['surface', '气泡与面板'],
-      ['codeColor', '行内代码色'],
-      ['foreground', '主文字颜色'],
-    ];
+    const COLOR_FIELD_KEYS = ['canvas', 'sidebar', 'accent', 'surface', 'codeColor', 'foreground'];
 
-    for (const [key, label] of COLOR_FIELDS) {
+    for (const key of COLOR_FIELD_KEYS) {
+      const initLabel = L().colorFields[key];
       const picker = el('input', {
         type: 'color',
         className: 'agy-color-input',
-        attrs: { 'aria-label': label },
+        attrs: { 'aria-label': initLabel },
         onInput: () => {
           const hex = normalizeHex(picker.value);
           if (!hex) return;
@@ -2984,7 +3351,7 @@ export function buildDrawerExpression({
       const hexInput = el('input', {
         type: 'text',
         className: 'agy-hex-input',
-        attrs: { maxlength: '7', spellcheck: 'false', 'aria-label': label + ' HEX' },
+        attrs: { maxlength: '7', spellcheck: 'false', 'aria-label': initLabel + ' HEX' },
         onChange: () => {
           const trimmed = hexInput.value.trim();
           if (!trimmed) {
@@ -3006,56 +3373,62 @@ export function buildDrawerExpression({
         type: 'button',
         className: 'agy-color-reset',
         text: '×',
-        attrs: { 'aria-label': '还原' + label + '默认色', title: '还原此项默认色' },
+        attrs: { 'aria-label': L().colorResetOneAria(initLabel), title: L().colorResetOneTitle },
         onClick: () => sendPatch({ customColors: { [key]: '' } }, true),
       });
+      const nameEl = el('span', { className: 'agy-color-name', text: initLabel });
       const tile = el('div', { className: 'agy-color-tile', attrs: { 'data-custom': 'false' } }, [
         el('div', { className: 'agy-color-well' }, [picker]),
         el('div', { className: 'agy-color-meta' }, [
-          el('span', { className: 'agy-color-name', text: label }),
+          nameEl,
           hexInput,
         ]),
         resetOneBtn,
       ]);
-      colorControls.set(key, { tile, picker, hexInput });
+      colorControls.set(key, { tile, picker, hexInput, nameEl, resetOneBtn });
       colorGrid.appendChild(tile);
     }
 
     const clearCustomColorsBtn = el('button', {
       type: 'button',
       className: 'agy-pill-toggle',
-      text: '清除自定义色',
+      text: L().clearColorsBtn,
       onClick: () => sendPatch({ customColors: null }),
     });
 
     const themeNameInput = el('input', {
       type: 'text',
       className: 'agy-text-input',
-      attrs: { placeholder: '命名并保存当前完整方案...', maxlength: '24' },
+      attrs: { placeholder: L().savePlaceholder, maxlength: '24' },
     });
     const saveThemeBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-primary',
-      text: '保存方案',
+      text: L().saveBtn,
       onClick: () => void doSaveSnapshot(themeNameInput),
     });
     const colorsSavedListEl = el('div', { className: 'agy-saved-list' });
 
+    const colorsTitleEl = el('span', { className: 'agy-section-title', text: L().colorsTitle });
+    const colorsDescEl = el('div', { className: 'agy-section-desc', text: L().colorsDesc });
+    const saveSnapshotTitleEl = el('span', { className: 'agy-section-title', text: L().saveSnapshotTitle });
+    const saveSnapshotDescEl = el('div', { className: 'agy-section-desc', text: L().saveSnapshotDesc });
+
     paneColors.appendChild(el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '快捷强调色与 6 通道精调' }),
+        colorsTitleEl,
         clearCustomColorsBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '全部 6 个颜色通道均实时生效（含左侧边栏玻璃底色），单项右侧 × 可单独还原' }),
+      colorsDescEl,
       accentDotsRow,
       colorGrid,
     ]));
 
     paneColors.appendChild(el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '保存完整外观方案' }),
+        saveSnapshotTitleEl,
       ]),
-      el('div', { className: 'agy-section-desc', text: '同时记住配色、壁纸、11 面板透明度、装饰与字体，随时一键切换' }),
+      saveSnapshotDescEl,
       el('div', { className: 'agy-save-row' }, [themeNameInput, saveThemeBtn]),
       colorsSavedListEl,
     ]));
@@ -3067,41 +3440,44 @@ export function buildDrawerExpression({
     const decorGrid = el('div', { className: 'agy-decor-grid' });
     const decorWideList = el('div', { className: 'agy-decor-wide-list' });
     const decorButtons = new Map();
+    const decorRefs = new Map();
 
     for (const pack of state.decorPacks) {
       if (pack.id === 'none') continue;
       if (pack.group === 'special') {
+        const nameEl = el('span', { className: 'agy-pattern-name', text: itemLabel(pack) });
+        const subEl = el('span', { className: 'agy-decor-wide-sub', text: itemDesc(pack) });
         const btn = el('button', {
           type: 'button',
           className: 'agy-decor-wide-card',
-          attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
+          attrs: { 'aria-pressed': 'false', title: itemDesc(pack) || itemLabel(pack) },
           onClick: () => {
             state.lastDecorPack = pack.id;
             sendPatch({ decorPack: pack.id, paused: false });
           },
         }, [
           el('div', { className: 'agy-decor-wide-thumb' }, [makeDecorPreviewSvg(pack.id)]),
-          el('div', { className: 'agy-decor-wide-meta' }, [
-            el('span', { className: 'agy-pattern-name', text: pack.label }),
-            el('span', { className: 'agy-decor-wide-sub', text: pack.desc || '' }),
-          ]),
+          el('div', { className: 'agy-decor-wide-meta' }, [nameEl, subEl]),
         ]);
         decorButtons.set(pack.id, btn);
+        decorRefs.set(pack.id, { btn, nameEl, subEl, pack });
         decorWideList.appendChild(btn);
       } else {
+        const nameEl = el('span', { className: 'agy-pattern-name', text: itemLabel(pack) });
         const btn = el('button', {
           type: 'button',
           className: 'agy-pattern-card',
-          attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
+          attrs: { 'aria-pressed': 'false', title: itemDesc(pack) || itemLabel(pack) },
           onClick: () => {
             state.lastDecorPack = pack.id;
             sendPatch({ decorPack: pack.id, paused: false });
           },
         }, [
           el('div', { className: 'agy-pattern-thumb' }, [makeDecorPreviewSvg(pack.id)]),
-          el('span', { className: 'agy-pattern-name', text: pack.label }),
+          nameEl,
         ]);
         decorButtons.set(pack.id, btn);
+        decorRefs.set(pack.id, { btn, nameEl, subEl: null, pack });
         decorGrid.appendChild(btn);
       }
     }
@@ -3109,8 +3485,8 @@ export function buildDrawerExpression({
     decorBodyWrap.appendChild(decorWideList);
 
     const decorMasterSwitch = makeSwitchRow(
-      '装饰图案组件',
-      '画布左上角、输入框角标、侧栏与分隔线轻线稿点缀',
+      L().decorTitle,
+      L().decorSub,
       enabled => {
         if (!enabled) {
           sendPatch({ decorPack: 'none' }, true);
@@ -3129,12 +3505,12 @@ export function buildDrawerExpression({
 
     // 4.2 Readability, Geometry & Typography
     const sidebarAccentsSwitch = makeSwitchRow(
-      '侧边栏与面板分色图标',
-      '区分新建、自动化、置顶、5 色项目组、运行态及标题层次',
+      L().sidebarAccentsTitle,
+      L().sidebarAccentsSub,
       val => sendPatch({ sidebarAccents: val }),
     );
     const radiusSlider = makeSlider({
-      label: '圆角弧度',
+      label: L().cornerRadius,
       min: 6,
       max: 18,
       step: 1,
@@ -3143,7 +3519,7 @@ export function buildDrawerExpression({
       onInput: (v, imm) => sendPatch({ cornerRadius: Math.round(v) }, imm),
     });
     const lhSlider = makeSlider({
-      label: '正文行距',
+      label: L().proseLineHeight,
       min: 1.45,
       max: 1.85,
       step: 0.02,
@@ -3161,22 +3537,26 @@ export function buildDrawerExpression({
       onChange: () => sendPatch({ monoFont: monoFontSelect.value }),
     });
     const populateSelect = (selectEl, items, currentValue) => {
+      const tr = L();
       selectEl.replaceChildren();
       let found = false;
       for (const item of items) {
         if (item.value === currentValue) found = true;
-        selectEl.appendChild(el('option', { value: item.value, text: item.label }));
+        const optLabel = item.value === '' ? tr.systemDefaultFont : item.label;
+        selectEl.appendChild(el('option', { value: item.value, text: optLabel }));
       }
       if (currentValue && !found) {
-        selectEl.appendChild(el('option', { value: currentValue, text: currentValue + ' (Custom)' }));
+        selectEl.appendChild(el('option', { value: currentValue, text: currentValue + tr.customFontSuffix }));
       }
       selectEl.value = currentValue || '';
     };
 
+    const typoTitleEl = el('span', { className: 'agy-section-title', text: L().typoTitle });
+    const uiFontLabelEl = el('span', { className: 'agy-control-label', text: L().uiFontLabel });
+    const monoFontLabelEl = el('span', { className: 'agy-control-label', text: L().monoFontLabel });
+
     const typoSection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '可读性与排版字体' }),
-      ]),
+      el('div', { className: 'agy-section-head' }, [typoTitleEl]),
       sidebarAccentsSwitch.row,
       el('div', { className: 'agy-slider-group', style: { marginTop: '10px' } }, [
         radiusSlider.row,
@@ -3184,36 +3564,36 @@ export function buildDrawerExpression({
       ]),
       el('div', { className: 'agy-font-grid' }, [
         el('div', { className: 'agy-field' }, [
-          el('span', { className: 'agy-control-label', text: '界面字体' }),
+          uiFontLabelEl,
           uiFontSelect,
         ]),
         el('div', { className: 'agy-field' }, [
-          el('span', { className: 'agy-control-label', text: '等宽字体' }),
+          monoFontLabelEl,
           monoFontSelect,
         ]),
       ]),
     ]);
 
     // 4.3 Advanced Fold with Two-Step Reset Confirmation (B5)
-    const triggerSwitch = makeSwitchRow('显示顶栏主题按钮', '隐藏后仍可用 Alt+Shift+T 打开', val => {
+    const triggerSwitch = makeSwitchRow(L().showTriggerTitle, L().showTriggerSub, val => {
       sendPatch({ showTriggerButton: val });
     });
     const cssArea = el('textarea', {
       className: 'agy-textarea',
-      attrs: { spellcheck: 'false', placeholder: '/* 可选 custom.css（自动拦截外链） */' },
+      attrs: { spellcheck: 'false', placeholder: L().customCssPlaceholder },
       onInput: () => { state.cssDirty = true; },
     });
     const saveCssBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-primary',
-      text: '保存 CSS',
+      text: L().saveCssBtn,
       onClick: async () => {
         try {
           const res = await callRpc('saveCustomCss', { css: cssArea.value });
           if (res?.ok && res.state) {
             state.cssDirty = false;
             applyIncomingState(res.state);
-            setStatus('custom.css 已生效', 'ok');
+            setStatus(L().statusCssApplied, 'ok');
           } else if (res?.error) {
             setStatus(formatFriendlyError(res.error), 'error');
           }
@@ -3227,18 +3607,18 @@ export function buildDrawerExpression({
     const clearResetConfirm = () => {
       clearTimeout(resetConfirmTimer);
       state.resetConfirm = false;
-      resetBtn.textContent = '恢复全部默认';
+      resetBtn.textContent = L().resetBtn;
       resetBtn.setAttribute('data-confirm', 'false');
     };
     const resetBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-danger',
-      text: '恢复全部默认',
-      attrs: { 'data-confirm': 'false', title: '恢复出厂默认外观（已保存的方案与本地壁纸文件会保留）' },
+      text: L().resetBtn,
+      attrs: { 'data-confirm': 'false', title: L().resetBtnTitle },
       onClick: async () => {
         if (!state.resetConfirm) {
           state.resetConfirm = true;
-          resetBtn.textContent = '再次点击确认重置';
+          resetBtn.textContent = L().resetBtnConfirm;
           resetBtn.setAttribute('data-confirm', 'true');
           clearTimeout(resetConfirmTimer);
           resetConfirmTimer = setTimeout(clearResetConfirm, 3000);
@@ -3250,7 +3630,7 @@ export function buildDrawerExpression({
           if (res?.ok && res.state) {
             state.bgMode = 'pattern';
             applyIncomingState(res.state);
-            setStatus('已恢复默认外观（已保存方案已保留）', 'ok');
+            setStatus(L().statusResetDone, 'ok');
           }
         } catch (err) {
           setStatus(formatFriendlyError(err), 'error');
@@ -3258,11 +3638,13 @@ export function buildDrawerExpression({
       },
     });
 
+    const customCssLabelEl = el('span', { className: 'agy-control-label', text: L().customCssLabel });
+    const advancedTitleEl = el('span', { text: L().advancedTitle });
     const foldArrow = el('span', { text: '▸' });
     const foldBody = el('div', { className: 'agy-fold-body', hidden: true }, [
       triggerSwitch.row,
       el('div', { className: 'agy-field' }, [
-        el('span', { className: 'agy-control-label', text: '自定义 CSS (custom.css)' }),
+        customCssLabelEl,
         cssArea,
       ]),
       el('div', { className: 'agy-btn-row' }, [resetBtn, saveCssBtn]),
@@ -3278,7 +3660,7 @@ export function buildDrawerExpression({
         foldArrow.textContent = state.advancedOpen ? '▾' : '▸';
       },
     }, [
-      el('span', { text: '高级与自定义 CSS' }),
+      advancedTitleEl,
       foldArrow,
     ]);
     const advancedSection = el('div', { className: 'agy-section' }, [foldBtn, foldBody]);
@@ -3302,12 +3684,115 @@ export function buildDrawerExpression({
 
     const panel = el('aside', {
       className: 'agy-panel',
-      attrs: { 'data-open': 'false', role: 'dialog', 'aria-label': 'AGY Pure Theme 主题配色工坊' },
+      attrs: { 'data-open': 'false', role: 'dialog', 'aria-label': L().panelAria },
     }, [header, modeStrip, tabsBar, bodyWrap, footer]);
 
     rootWrap.appendChild(fallbackTriggerBtn);
     rootWrap.appendChild(panel);
     document.body.appendChild(host);
+
+    const applyLocaleText = () => {
+      const tr = L();
+      panel.setAttribute('aria-label', tr.panelAria);
+      rootWrap.setAttribute('data-lang', getLang());
+
+      langToggleBtn.textContent = tr.langToggleText;
+      langToggleBtn.title = tr.langToggleTitle;
+      langToggleBtn.setAttribute('aria-label', tr.langToggleAria);
+      compareBtn.title = tr.compareTitle;
+      closeBtn.setAttribute('aria-label', tr.closeAria);
+
+      modeLabelEl.textContent = tr.modeLabel;
+      modeButtons.get('system').textContent = tr.modeSystem;
+      modeButtons.get('light').textContent = tr.modeLight;
+      modeButtons.get('dark').textContent = tr.modeDark;
+
+      for (const [id, i18nKey] of TAB_DEFS) {
+        const b = tabButtons.get(id);
+        if (b) b.textContent = tr[i18nKey];
+      }
+
+      classicTitleEl.textContent = tr.classicTitle;
+      classicBadgeEl.textContent = tr.classicBadge;
+      seasonTitleEl.textContent = tr.seasonTitle;
+      seasonTagEl.textContent = tr.seasonTag;
+      specialTitleEl.textContent = tr.specialTitle;
+      specialTagEl.textContent = tr.specialTag;
+      savedTitleEl.textContent = tr.savedTitle;
+      savedTagEl.textContent = tr.savedTag;
+      quickSaveNameInput.placeholder = tr.savePlaceholder;
+      quickSaveBtn.textContent = tr.saveBtn;
+
+      bgTitleEl.textContent = tr.bgTitle;
+      bgModeBtns.get('pattern').textContent = tr.bgPattern;
+      bgModeBtns.get('custom').textContent = tr.bgCustom;
+      for (const [, ref] of patternNameEls.entries()) {
+        ref.nameEl.textContent = itemLabel(ref.pat);
+        ref.btn.title = itemDesc(ref.pat) || itemLabel(ref.pat);
+      }
+      patternOpacitySlider.setLabel(tr.patternOpacity);
+      uploadWpBtn.textContent = tr.chooseWpBtn;
+      wpHintEl.textContent = tr.wpHint;
+      wpScrimSlider.setLabel(tr.wpScrim);
+      wpBlurSlider.setLabel(tr.wpBlur);
+
+      glassTitleEl.textContent = tr.glassTitle;
+      glassResetBtn.textContent = tr.glassResetBtn;
+      glassResetBtn.title = tr.glassResetTitle;
+      glassDescEl.textContent = tr.glassDesc;
+      glassBlurSlider.setLabel(tr.glassBlur);
+      for (const [, ref] of sceneNameEls.entries()) {
+        ref.nameEl.textContent = tr[ref.sc.nameKey];
+        ref.btn.title = tr.sceneTitle(ref.pctNum);
+      }
+      for (const [, ref] of groupRefs.entries()) {
+        ref.titleSpan.textContent = tr[ref.titleKey];
+        ref.modDot.title = tr.groupModTip;
+      }
+      for (const [key, ref] of glassTileRefs.entries()) {
+        const [pLabel, pTitle] = tr.panels[key] || [key, ''];
+        ref.slider.setLabel(pLabel);
+        ref.tile.title = pTitle + tr.dblResetSuffix;
+      }
+
+      colorsTitleEl.textContent = tr.colorsTitle;
+      clearCustomColorsBtn.textContent = tr.clearColorsBtn;
+      colorsDescEl.textContent = tr.colorsDesc;
+      for (const key of COLOR_FIELD_KEYS) {
+        const ctrl = colorControls.get(key);
+        if (!ctrl) continue;
+        const lbl = tr.colorFields[key];
+        ctrl.nameEl.textContent = lbl;
+        ctrl.picker.setAttribute('aria-label', lbl);
+        ctrl.hexInput.setAttribute('aria-label', lbl + ' HEX');
+        ctrl.resetOneBtn.title = tr.colorResetOneTitle;
+        ctrl.resetOneBtn.setAttribute('aria-label', tr.colorResetOneAria(lbl));
+      }
+      saveSnapshotTitleEl.textContent = tr.saveSnapshotTitle;
+      saveSnapshotDescEl.textContent = tr.saveSnapshotDesc;
+      themeNameInput.placeholder = tr.savePlaceholder;
+      saveThemeBtn.textContent = tr.saveBtn;
+
+      decorMasterSwitch.setText(tr.decorTitle, tr.decorSub);
+      for (const [, ref] of decorRefs.entries()) {
+        ref.nameEl.textContent = itemLabel(ref.pack);
+        ref.btn.title = itemDesc(ref.pack) || itemLabel(ref.pack);
+        if (ref.subEl) ref.subEl.textContent = itemDesc(ref.pack);
+      }
+      typoTitleEl.textContent = tr.typoTitle;
+      sidebarAccentsSwitch.setText(tr.sidebarAccentsTitle, tr.sidebarAccentsSub);
+      radiusSlider.setLabel(tr.cornerRadius);
+      lhSlider.setLabel(tr.proseLineHeight);
+      uiFontLabelEl.textContent = tr.uiFontLabel;
+      monoFontLabelEl.textContent = tr.monoFontLabel;
+      advancedTitleEl.textContent = tr.advancedTitle;
+      triggerSwitch.setText(tr.showTriggerTitle, tr.showTriggerSub);
+      customCssLabelEl.textContent = tr.customCssLabel;
+      cssArea.placeholder = tr.customCssPlaceholder;
+      saveCssBtn.textContent = tr.saveCssBtn;
+      resetBtn.textContent = state.resetConfirm ? tr.resetBtnConfirm : tr.resetBtn;
+      resetBtn.title = tr.resetBtnTitle;
+    };
 
     const syncDrawerGlassVars = isDark => {
       const dg = state.drawerGlass?.[isDark ? 'dark' : 'light'];
@@ -3329,22 +3814,24 @@ export function buildDrawerExpression({
     const syncUi = () => {
       const c = state.config || {};
       const isDark = detectDarkTone();
+      const lang = getLang();
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
       syncDrawerGlassVars(isDark);
+      applyLocaleText();
 
-      if (state.lastGalleryTone !== isDark) {
+      if (state.lastGalleryTone !== isDark || state.lastGalleryLang !== lang) {
         buildGallery();
       }
 
       const curPreset = getCurrentPresetMeta();
-      brandPresetPill.textContent = curPreset.label || '晴空浅蓝';
+      brandPresetPill.textContent = presetDisplayName(curPreset);
       if (statusEl.getAttribute('data-kind') === 'idle' || !statusEl.getAttribute('data-kind')) {
         statusEl.textContent = getIdleStatusText();
       }
 
       const paused = Boolean(c.paused);
       compareBtn.setAttribute('aria-pressed', String(paused));
-      compareBtn.textContent = paused ? '恢复主题' : '对比原版';
+      compareBtn.textContent = paused ? L().resume : L().compare;
 
       for (const [id, btn] of presetButtons.entries()) {
         btn.setAttribute('aria-pressed', String(c.preset === id && !paused));
@@ -3362,7 +3849,7 @@ export function buildDrawerExpression({
       rootWrap.style.setProperty('--d-accent-soft', 'color-mix(in srgb, ' + activeAccentHex + ' ' + (isDark ? '17%' : '12%') + ', transparent)');
       clearCustomColorsBtn.disabled = Object.keys(cc).length === 0;
 
-      for (const [key] of COLOR_FIELDS) {
+      for (const key of COLOR_FIELD_KEYS) {
         const ctrl = colorControls.get(key);
         if (!ctrl) continue;
         const customHex = normalizeHex(cc[key]);

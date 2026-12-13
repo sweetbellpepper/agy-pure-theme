@@ -1,9 +1,7 @@
-# Local upstream reference repositories (kept outside version history)
-references/
-
-# Dependencies & runtime artifacts
+# Dependencies & build/preview artifacts
 node_modules/
 dist/
+tools/preview.html
 *.log
 .bundle-cache.json
 

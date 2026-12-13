@@ -51,6 +51,8 @@ export const DEFAULT_GLASS_OPACITY = 0.52;
 export const DEFAULT_OVERLAY_GLASS_OPACITY = 1.0;
 export const DEFAULT_DRAWER_GLASS_OPACITY = 1.0;
 export const DEFAULT_WALLPAPER_OPACITY = 1.0;
+export const DEFAULT_UI_LANGUAGE = 'zh';
+export const VALID_UI_LANGUAGES = Object.freeze(new Set(['zh', 'en']));
 
 export const GLASS_PANEL_OPACITY_KEYS = Object.freeze([
   'glassTitlebarOpacity',
@@ -484,6 +486,9 @@ export function normalizeThemeConfig(raw = {}) {
 
   const uiFont = sanitizeFontFamily(merged.uiFont);
   const monoFont = sanitizeFontFamily(merged.monoFont);
+  const uiLanguage = VALID_UI_LANGUAGES.has(merged.uiLanguage)
+    ? merged.uiLanguage
+    : DEFAULT_UI_LANGUAGE;
   const showTriggerButton =
     typeof merged.showTriggerButton === 'boolean' ? merged.showTriggerButton : true;
   const paused = typeof merged.paused === 'boolean' ? merged.paused : false;
@@ -518,6 +523,7 @@ export function normalizeThemeConfig(raw = {}) {
     savedThemes,
     uiFont,
     monoFont,
+    uiLanguage,
     showTriggerButton,
     paused,
   };
@@ -542,6 +548,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         preset: nextPreset,
         uiFont: curNorm.uiFont,
         monoFont: curNorm.monoFont,
+        uiLanguage: curNorm.uiLanguage,
         showTriggerButton: curNorm.showTriggerButton,
         savedThemes: curNorm.savedThemes,
         wallpaper: curNorm.wallpaper,
@@ -621,6 +628,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   }
   if (nextNorm.uiFont) minimized.uiFont = nextNorm.uiFont;
   if (nextNorm.monoFont) minimized.monoFont = nextNorm.monoFont;
+  if (nextNorm.uiLanguage !== DEFAULT_UI_LANGUAGE) minimized.uiLanguage = nextNorm.uiLanguage;
   if (nextNorm.showTriggerButton === false) minimized.showTriggerButton = false;
   if (nextNorm.paused === true) minimized.paused = true;
 
@@ -630,8 +638,14 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
 export function saveUserCustomTheme(currentRaw = {}, { name = '' } = {}) {
   const curNorm = normalizeThemeConfig(currentRaw);
   const existing = [...curNorm.savedThemes];
-  const baseLabel = THEME_PRESETS[curNorm.preset]?.label || '自定义';
-  const cleanName = sanitizeThemeName(name, `${baseLabel} · 方案 ${existing.length + 1}`);
+  const isEn = curNorm.uiLanguage === 'en';
+  const baseLabel = isEn
+    ? (THEME_PRESETS[curNorm.preset]?.name || 'Custom')
+    : (THEME_PRESETS[curNorm.preset]?.label || '自定义');
+  const fallbackName = isEn
+    ? `${baseLabel} · Preset ${existing.length + 1}`
+    : `${baseLabel} · 方案 ${existing.length + 1}`;
+  const cleanName = sanitizeThemeName(name, fallbackName);
   const id = `ut-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
   const glassOpacities = {};

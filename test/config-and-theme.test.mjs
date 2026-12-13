@@ -11,6 +11,9 @@ import {
   DEFAULT_PRESET_ID,
   deleteUserCustomTheme,
   deleteWallpaper,
+  getDecorCatalog,
+  getPatternCatalog,
+  getPresetCatalog,
   GLASS_PANEL_OPACITY_KEYS,
   isPluginEnabledInHostConfig,
   listWallpapers,
@@ -18,6 +21,7 @@ import {
   normalizeThemeConfig,
   patchRawConfig,
   PRESET_ORDER,
+  QUICK_ACCENTS,
   resolveConfinedWallpaperPath,
   resolvePaths,
   resolveWallpaperDataUri,
@@ -275,11 +279,28 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   const def = normalizeThemeConfig({});
   assert.equal(def.preset, 'sky-breeze');
   assert.equal(def.themeMode, 'light');
+  assert.equal(def.uiLanguage, 'zh');
   assert.equal(def.sidebarAccents, true);
   assert.equal(def.canvasPattern, 'paper-grain');
   assert.equal(def.decorPack, 'botanical');
   assert.equal(def.wallpaper, 'none');
   assert.deepEqual(def.customColors, {});
+
+  // Verify bilingual English metadata is complete across all presets, patterns, decor packs, and quick accents
+  for (const p of getPresetCatalog()) {
+    assert.ok(p.name && p.taglineEn, `Preset ${p.id} must have English name and taglineEn`);
+    if (p.group === 'season') assert.ok(p.seasonTagEn, `Season preset ${p.id} must have seasonTagEn`);
+    if (p.group === 'special') assert.ok(p.badgeTagEn, `Special preset ${p.id} must have badgeTagEn`);
+  }
+  for (const pat of getPatternCatalog()) {
+    assert.ok(pat.labelEn && pat.descEn, `Pattern ${pat.id} must have labelEn and descEn`);
+  }
+  for (const dec of getDecorCatalog()) {
+    assert.ok(dec.labelEn && dec.descEn, `Decor ${dec.id} must have labelEn and descEn`);
+  }
+  for (const acc of QUICK_ACCENTS) {
+    assert.ok(acc.labelEn, `Quick accent ${acc.id} must have labelEn`);
+  }
 });
 
 test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, and preserves wallpaper across preset switches', () => {
@@ -346,11 +367,13 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     'customColors.sidebar must directly drive sidebar soft-light glass tint',
   );
 
-  // Switching presets clears customColors overrides while preserving savedThemes, fonts, wallpaper & all 11 glass opacities
-  const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'glacier-mist' });
+  // Switching presets clears customColors overrides while preserving savedThemes, fonts, uiLanguage, wallpaper & all 11 glass opacities
+  const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter', uiLanguage: 'en' }, { preset: 'glacier-mist' });
   assert.equal(switched.preset, 'glacier-mist');
   assert.equal(switched.customColors, undefined);
   assert.equal(switched.uiFont, 'Inter');
+  assert.equal(switched.uiLanguage, 'en');
+  assert.equal(patchRawConfig(switched, { uiLanguage: 'zh' }).uiLanguage, undefined, 'Default zh uiLanguage should be omitted from minimal config');
   assert.equal(switched.wallpaper, 'custom');
   assert.equal(switched.wallpaperPath, 'sky.png');
   for (const key of GLASS_PANEL_OPACITY_KEYS) {
