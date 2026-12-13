@@ -66,7 +66,7 @@ const ALLOWED_RPC_ACTIONS = Object.freeze(
   ]),
 );
 
-const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "3.8.1") }))()`;
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", wpHash: document.documentElement?.dataset?.agyPureThemeWpHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "4.0.0") }))()`;
 
 export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
   if (silent) {
@@ -137,6 +137,7 @@ export class ThemeDaemon {
     this.cachedBundle = null;
     this.cachedConfig = null;
     this.cachedApplyExpr = '';
+    this.cachedApplyExprLight = '';
     this.lastConfigErrorMsg = '';
     this.lastWallpaperErrorMsg = '';
     this.ownsPidLock = false;
@@ -245,6 +246,7 @@ export class ThemeDaemon {
         config,
         bundle: this.cachedBundle,
         applyExpr: this.cachedApplyExpr,
+        applyExprLight: this.cachedApplyExprLight,
         drawerState,
         drawerStateSig,
         changed: false,
@@ -253,12 +255,16 @@ export class ThemeDaemon {
 
     const bundle = buildThemeBundle(config, { customCss, wallpaperDataUri });
     const applyExpr = buildApplyExpression(bundle);
+    const applyExprLight = bundle.wallpaperDataUri
+      ? buildApplyExpression(bundle, { omitWallpaperData: true })
+      : applyExpr;
     const changed = Boolean(this.cachedSignature);
 
     this.cachedSignature = bundleSig;
     this.cachedConfig = config;
     this.cachedBundle = bundle;
     this.cachedApplyExpr = applyExpr;
+    this.cachedApplyExprLight = applyExprLight;
 
     if (changed) {
       this.logger.info(
@@ -270,6 +276,7 @@ export class ThemeDaemon {
       config,
       bundle,
       applyExpr,
+      applyExprLight,
       drawerState,
       drawerStateSig,
       changed,
@@ -314,8 +321,13 @@ export class ThemeDaemon {
     }
 
     if (action === 'resetConfig') {
+      const currentRaw = loadRawConfig(this.paths);
+      const nextRaw = { ...DEFAULT_RAW_CONFIG };
+      if (Array.isArray(currentRaw.savedThemes) && currentRaw.savedThemes.length > 0) {
+        nextRaw.savedThemes = currentRaw.savedThemes;
+      }
       this.suppressWatchUntil = Date.now() + 250;
-      saveRawConfig(this.paths, { ...DEFAULT_RAW_CONFIG });
+      saveRawConfig(this.paths, nextRaw);
       await this.syncOnce();
       return { ok: true, state: this.buildDrawerState() };
     }
@@ -456,7 +468,10 @@ export class ThemeDaemon {
       mainFrameId: null,
       contexts: new Map(),
       newDocId: null,
+      newDocHash: '',
+      newDocTimer: null,
       hash: '',
+      wallpaperHash: '',
       drawerMounted: false,
       drawerStateSig: '',
     };
@@ -486,6 +501,7 @@ export class ThemeDaemon {
     register('Runtime.executionContextsCleared', () => {
       entry.contexts.clear();
       entry.drawerMounted = false;
+      entry.wallpaperHash = '';
     });
 
     register('Runtime.bindingCalled', params => {
@@ -497,6 +513,7 @@ export class ThemeDaemon {
       if (frame && !frame.parentId && typeof frame.id === 'string') {
         entry.mainFrameId = frame.id;
         entry.drawerMounted = false;
+        entry.wallpaperHash = '';
         if (!this.stopped) this.scheduleSync(page.id);
       }
     });
@@ -520,11 +537,44 @@ export class ThemeDaemon {
     return { entry, isNew: true };
   }
 
+  async refreshNewDocScript(entry, bundleHash, combinedSource) {
+    if (this.stopped || entry.session.closed) return;
+    if (entry.newDocHash === bundleHash && entry.newDocId) return;
+    if (entry.newDocId) {
+      await entry.session
+        .send('Page.removeScriptToEvaluateOnNewDocument', {
+          identifier: entry.newDocId,
+        })
+        .catch(() => {});
+      entry.newDocId = null;
+    }
+    const added = await entry.session
+      .send('Page.addScriptToEvaluateOnNewDocument', {
+        source: combinedSource,
+      })
+      .catch(() => null);
+    if (added?.identifier) {
+      entry.newDocId = added.identifier;
+      entry.newDocHash = bundleHash;
+    }
+  }
+
+  scheduleNewDocRefresh(entry, bundleHash, getCombinedSource) {
+    clearTimeout(entry.newDocTimer);
+    entry.newDocTimer = setTimeout(() => {
+      entry.newDocTimer = null;
+      if (this.stopped || entry.session.closed) return;
+      void this.refreshNewDocScript(entry, bundleHash, getCombinedSource());
+    }, 1200);
+  }
+
   async removeFromAll() {
     if (this.sessions.size === 0) return;
     const count = this.sessions.size;
     const tasks = [];
     for (const [id, entry] of this.sessions.entries()) {
+      clearTimeout(entry.newDocTimer);
+      entry.newDocTimer = null;
       tasks.push(
         (async () => {
           try {
@@ -538,6 +588,8 @@ export class ThemeDaemon {
             }
             await entry.session.evaluate(REMOVE_EXPRESSION).catch(() => {});
             entry.hash = '';
+            entry.newDocHash = '';
+            entry.wallpaperHash = '';
             entry.drawerMounted = false;
           } finally {
             entry.session.close();
@@ -566,6 +618,8 @@ export class ThemeDaemon {
     const activeIds = new Set(pages.map(p => p.id));
     for (const [id, entry] of this.sessions.entries()) {
       if (!activeIds.has(id) || entry.session.closed) {
+        clearTimeout(entry.newDocTimer);
+        entry.newDocTimer = null;
         entry.session.close();
         this.sessions.delete(id);
         this.logger.info(`Detached stale CDP target ${id}`);
@@ -574,7 +628,7 @@ export class ThemeDaemon {
 
     if (!pages.length) return { ok: true, enabled: true, port, attached: 0, injected: 0 };
 
-    const { bundle, applyExpr, drawerState, drawerStateSig } = this.buildCurrentBundle();
+    const { bundle, applyExpr, applyExprLight, drawerState, drawerStateSig } = this.buildCurrentBundle();
     let drawerExprCache = '';
     const getDrawerExpr = () => {
       if (!drawerExprCache) {
@@ -595,35 +649,32 @@ export class ThemeDaemon {
         const hashChanged = entry.hash !== bundle.hash;
         const drawerStateChanged = entry.drawerStateSig !== drawerStateSig;
         let needsThemeApply = isNew || hashChanged || forcePageId === page.id;
+        let needsFullWallpaper = isNew || !bundle.wallpaperHash || entry.wallpaperHash !== bundle.wallpaperHash;
         let needsDrawerMount = isNew || !entry.drawerMounted;
 
-        if (hashChanged || isNew) {
-          if (entry.newDocId) {
-            await entry.session
-              .send('Page.removeScriptToEvaluateOnNewDocument', {
-                identifier: entry.newDocId,
-              })
-              .catch(() => {});
-            entry.newDocId = null;
-          }
-          const combinedNewDoc = `${applyExpr};\n${getDrawerExpr()}`;
-          const added = await entry.session
-            .send('Page.addScriptToEvaluateOnNewDocument', {
-              source: combinedNewDoc,
-            })
-            .catch(() => null);
-          if (added?.identifier) entry.newDocId = added.identifier;
+        if (isNew) {
+          await this.refreshNewDocScript(entry, bundle.hash, `${applyExpr};\n${getDrawerExpr()}`);
           entry.hash = bundle.hash;
+        } else if (hashChanged) {
+          entry.hash = bundle.hash;
+          this.scheduleNewDocRefresh(entry, bundle.hash, () => `${applyExpr};\n${getDrawerExpr()}`);
         } else if (!needsThemeApply) {
           const probe = await entry.session.evaluate(STATE_PROBE_EXPR);
           const domHash = typeof probe === 'string' ? probe : String(probe?.hash || '');
+          const domWpHash = typeof probe === 'string' ? bundle.wallpaperHash : String(probe?.wpHash || '');
           const hasDrawer = typeof probe === 'string' ? true : Boolean(probe?.drawer);
           if (domHash !== bundle.hash) needsThemeApply = true;
+          if (bundle.wallpaperHash && domWpHash !== bundle.wallpaperHash) {
+            needsThemeApply = true;
+            needsFullWallpaper = true;
+          }
           if (!hasDrawer) needsDrawerMount = true;
         }
 
         if (needsThemeApply) {
-          await entry.session.evaluate(applyExpr);
+          const exprToRun = needsFullWallpaper ? applyExpr : applyExprLight;
+          await entry.session.evaluate(exprToRun);
+          entry.wallpaperHash = bundle.wallpaperHash || '';
           injectedCount += 1;
         }
 
@@ -641,6 +692,8 @@ export class ThemeDaemon {
         this.logger.warn(`Failed syncing target ${page.id}: ${err?.message || err}`);
         const stale = this.sessions.get(page.id);
         if (stale) {
+          clearTimeout(stale.newDocTimer);
+          stale.newDocTimer = null;
           stale.session.close();
           this.sessions.delete(page.id);
         }
@@ -716,7 +769,7 @@ export class ThemeDaemon {
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon v3.8.1 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v4.0.0 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();
@@ -736,7 +789,11 @@ export class ThemeDaemon {
     if (cleanupDom) {
       await this.removeFromAll();
     } else {
-      for (const entry of this.sessions.values()) entry.session.close();
+      for (const entry of this.sessions.values()) {
+        clearTimeout(entry.newDocTimer);
+        entry.newDocTimer = null;
+        entry.session.close();
+      }
       this.sessions.clear();
     }
     this.releasePidLock();

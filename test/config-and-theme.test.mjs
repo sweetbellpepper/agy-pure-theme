@@ -95,7 +95,7 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
   const expectedShellBg = pickProp(bbBody, 'background-color');
   assert.ok(bbBody, `${label}: missing user message bubble glass rule`);
 
-  // Every chrome & floating panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal, floating overlays)
+  // Every workspace chrome panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal)
   // must match the user message bubble's EXACT backdrop-filter & default glass background-color (zero silent inflation!)
   for (const [name, body] of [
     ['sidebar', sbBody],
@@ -104,7 +104,6 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     ['toolbar', toolbarBody],
     ['right-overview-panel', rightBody],
     ['bottom-terminal-panel', termBody],
-    ['floating-overlays', overlayBody],
   ]) {
     assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
     assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble 1:1`);
@@ -112,6 +111,12 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg 2.5D soft-light sheen`);
     assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
   }
+
+  // Floating overlays share exact backdrop-filter & sheen (zero hidden blur), with readable 88% default opacity
+  assert.ok(overlayBody, `${label}: missing floating-overlays soft-light glass rule`);
+  assert.equal(pickProp(overlayBody, 'backdrop-filter'), expectedBackdrop, `${label}: floating-overlays backdrop-filter must match bubble 1:1`);
+  assert.ok(pickProp(overlayBody, 'background-image').includes('linear-gradient(135deg,'), `${label}: floating-overlays must carry 135deg soft-light sheen`);
+  assert.equal(overlayBody.includes('1.5px'), false, `${label}: floating-overlays must never use uneven 1.5px border`);
 
   // Assistant cards, code blocks, tables, blockquotes & alerts must also share exact backdrop-filter & 135deg sheen
   // while keeping luminance-matched tonal separation from user bubble
@@ -178,8 +183,9 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
     ];
     for (const v of variantsToCheck) {
       assert.ok(contrastRatio(v.tk.foreground, v.tk.bubbleBg) >= 7.0, `${v.label} bubble ink contrast too low`);
-      assert.ok(v.tk.bubbleBgTop, `${v.label} must define bubbleBgTop`);
       assert.ok(v.tk.bubbleAccent, `${v.label} must define bubbleAccent`);
+      assert.equal(v.tk.bubbleBgTop, undefined, `${v.label} dead token bubbleBgTop must be pruned`);
+      assert.equal(v.tk.shadowResting, undefined, `${v.label} dead token shadowResting must be pruned`);
       const rgbDist = (a, b) => {
         const ra = hexToRgb(a);
         const rb = hexToRgb(b);
@@ -187,7 +193,6 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
       };
       assert.ok(rgbDist(v.tk.bubbleBg, v.tk.cardBg) >= 20, `${v.label} bubbleBg too close to cardBg`);
       assert.ok(rgbDist(v.tk.bubbleBg, v.tk.codeBg) >= 24, `${v.label} bubbleBg too close to codeBg`);
-      assert.ok(rgbDist(v.tk.bubbleBg, v.tk.tableHeaderBg) >= 18, `${v.label} bubbleBg too close to tableHeaderBg`);
       if (v.dark) {
         const bb = hexToRgb(v.tk.bubbleBg);
         assert.ok(!(bb.b > bb.g && bb.b - bb.r > 12), `${v.label} dark bubbleBg must not be dark blue (${v.tk.bubbleBg})`);
@@ -324,7 +329,22 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
 
   const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
   assert.equal(saved.name, '浅蓝炭黑');
+  assert.equal(saved.wallpaper, 'custom');
+  assert.equal(saved.wallpaperPath, 'sky.png');
+  assert.equal(saved.glassOpacities.glassSidebarOpacity, 0.24);
+  assert.equal(saved.glassOpacities.glassDrawerOpacity, 0.72);
   assert.equal(withSaved.savedThemes.length, 1);
+
+  // Verify A2-fix: customColors.sidebar genuinely tints sidebar soft-light glass in generated CSS
+  const customSbBundle = buildThemeBundle(normalizeThemeConfig({
+    preset: 'sky-breeze',
+    themeMode: 'light',
+    customColors: { sidebar: '#123456' },
+  }));
+  assert.ok(
+    customSbBundle.variants.light.css.includes('--sidebar: rgba(18, 52, 86,'),
+    'customColors.sidebar must directly drive sidebar soft-light glass tint',
+  );
 
   // Switching presets clears customColors overrides while preserving savedThemes, fonts, wallpaper & all 11 glass opacities
   const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'glacier-mist' });
@@ -370,18 +390,11 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     glassDrawerOpacity: 0.74,
   });
   const wpBundle = buildThemeBundle(perPanelConfig, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
+  assert.equal(wpBundle.wallpaperDataUri, VALID_PNG_1X1_DATA_URI, 'Wallpaper dataUri must be stored once at bundle top level');
+  assert.ok(wpBundle.wallpaperHash && wpBundle.wallpaperHash.length === 16, 'Bundle must compute wallpaperHash');
+  assert.equal(wpBundle.variants.dark.wallpaper.dataUri, undefined, 'Wallpaper dataUri must NOT be duplicated per variant');
+  assert.equal(wpBundle.variants.light.wallpaper.dataUri, undefined, 'Wallpaper dataUri must NOT be duplicated per variant');
   assert.equal(wpBundle.variants.dark.wallpaper.effectiveScrim, 0.70);
-  assert.equal(wpBundle.variants.dark.wallpaper.sidebarOpacity, 0.28);
-  assert.equal(wpBundle.variants.dark.wallpaper.bubbleOpacity, 0.46);
-  assert.equal(wpBundle.variants.dark.wallpaper.composerOpacity, 0.62);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.titlebar, 0.16);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.toolbar, 0.22);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.rightPanel, 0.34);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.terminal, 0.40);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.cards, 0.38);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.code, 0.54);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.overlay, 0.68);
-  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.drawer, 0.74);
   assert.ok(
     wpBundle.variants.light.wallpaper.effectiveScrim < wpBundle.variants.dark.wallpaper.effectiveScrim,
     'Light mode must apply perceptual de-haze scrim calibration lower than dark mode',
@@ -395,8 +408,12 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   const customDrawerGlass = resolveDrawerGlassVariants(perPanelConfig, { hasWallpaper: true });
   assert.ok(customDrawerGlass.dark.bg.includes(', 0.74)'), 'Drawer must obey dedicated glassDrawerOpacity without silent inflation');
   assert.equal(customDrawerGlass.dark.backdrop, 'none', 'Drawer must have zero hidden blur when glassBlur=0');
-  const defaultDrawerGlass = resolveDrawerGlassVariants(normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' }), { hasWallpaper: true });
-  assert.ok(defaultDrawerGlass.dark.bg.includes(', 0.52)'), 'Default Drawer glass alpha must match bubble 0.52 1:1');
+  const defaultNorm = normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' });
+  assert.equal(defaultNorm.glassOverlayOpacity, 0.88, 'Overlays default to crisp readable 88%');
+  assert.equal(defaultNorm.glassDrawerOpacity, 0.88, 'Drawer defaults to crisp readable 88%');
+  assert.equal(defaultNorm.glassBubbleOpacity, 0.52, 'Workspace panels default to 52%');
+  const defaultDrawerGlass = resolveDrawerGlassVariants(defaultNorm, { hasWallpaper: true });
+  assert.ok(defaultDrawerGlass.dark.bg.includes(', 0.88)'), 'Default Drawer glass alpha must match readable 0.88 default');
   assert.equal(defaultDrawerGlass.dark.backdrop, 'none', 'Default Drawer glass backdrop must be none at 0px blur');
 
   const zeroAllPatch = {
@@ -431,7 +448,6 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   const opaqueBundle = buildThemeBundle(opaqueNorm, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
   for (const modeKey of ['dark', 'light']) {
     const v = opaqueBundle.variants[modeKey];
-    assert.equal(v.wallpaper.scrim, 1);
     assert.equal(v.wallpaper.effectiveScrim, 1, `${modeKey}: scrim=1 must produce effectiveScrim=1 (100% opaque)`);
     assert.equal(v.wallpaper.veil, v.effectivePalette.canvas, `${modeKey}: scrim=1 veil must be solid canvas hex with zero 0.95 top leak`);
     assert.equal(v.wallpaper.imageFilter, '', `${modeKey}: scrim=1 should skip redundant dehaze filter`);
@@ -444,6 +460,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     assert.ok(v.css.includes('[aria-label="Typeahead menu"]'), `${modeKey}: Lexical Typeahead menu must be styled`);
     assert.ok(v.css.includes('[data-base-ui-portal]'), `${modeKey}: Base UI portal popups must be styled`);
     assert.ok(v.css.includes('[aria-selected="true"]'), `${modeKey}: selected slash-command option row must carry theme highlight`);
+    assert.ok(v.css.includes('html[data-agy-highlight-panel="sidebar"]'), `${modeKey}: hover panel highlight CSS must be generated`);
   }
   const opaqueDrawerGlass = resolveDrawerGlassVariants(opaqueNorm, { hasWallpaper: true });
   assert.ok(opaqueDrawerGlass.dark.bg.endsWith(', 1)'), 'Dark Drawer at 100% must be completely opaque (alpha 1)');
@@ -458,7 +475,6 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   });
   const blurredGlassBundle = buildThemeBundle(blurredCfg, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
   assertAllPanelsSoftLightGlass(blurredGlassBundle.variants.dark.css, 'summer-breeze:blur10', { expectBlur: true });
-  assert.equal(blurredGlassBundle.variants.dark.wallpaper.glassBlur, 10);
   assert.ok(resolveDrawerGlassVariants(blurredCfg, { hasWallpaper: true }).dark.backdrop.includes('blur(10px)'));
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
@@ -466,20 +482,10 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.equal(afterDel.savedThemes, undefined);
 });
 
-test('legacy presets and legacy geometric canvas patterns migrate cleanly to v3.1', () => {
-  assert.equal(normalizeThemeConfig({ preset: 'nordic-paper' }).preset, 'sky-breeze');
-  assert.equal(normalizeThemeConfig({ preset: 'crystal-glass', surface: 'liquid' }).preset, 'sky-breeze');
-  assert.equal(normalizeThemeConfig({ preset: 'slate-midnight' }).preset, 'graphite-ink');
-  assert.equal(normalizeThemeConfig({ preset: 'tokyo-indigo' }).preset, 'graphite-ink');
-  assert.equal(normalizeThemeConfig({ preset: 'obsidian-prism' }).preset, 'graphite-ink');
-  assert.equal(normalizeThemeConfig({ preset: 'velvet-mocha' }).preset, 'forest-velvet');
-  assert.equal(normalizeThemeConfig({ preset: 'blossom-ivory' }).preset, 'apricot-cream');
-
-  assert.equal(normalizeThemeConfig({ canvasPattern: 'dots' }).canvasPattern, 'paper-grain');
-  assert.equal(normalizeThemeConfig({ canvasPattern: 'grid' }).canvasPattern, 'soft-grid');
-  assert.equal(normalizeThemeConfig({ canvasPattern: 'topo' }).canvasPattern, 'linen-weave');
-  assert.equal(normalizeThemeConfig({ canvasPattern: 'waves' }).canvasPattern, 'notebook-lines');
-  assert.equal(normalizeThemeConfig({ canvasPattern: 'botanical' }).canvasPattern, 'margin-folio');
+test('unknown preset or pattern names fall back safely to v4.0 defaults', () => {
+  assert.equal(normalizeThemeConfig({ preset: 'nonexistent-preset' }).preset, 'sky-breeze');
+  assert.equal(normalizeThemeConfig({ canvasPattern: 'unknown-pattern' }).canvasPattern, 'paper-grain');
+  assert.equal(normalizeThemeConfig({ decorPack: 'unknown-decor' }).decorPack, 'botanical');
 });
 
 test('custom local wallpaper upload validates magic bytes, confines paths, resolves data URI, and deletes cleanly', () => {
@@ -623,7 +629,7 @@ test('buildThemeBundle applies unified HyperOS 4 soft-light glass across all pan
   );
   assert.equal(wpBundle.hasWallpaper, true);
   assertAllPanelsSoftLightGlass(wpBundle.variants.light.css, 'sky-breeze:wallpaper');
-  assert.ok(wpBundle.variants.light.wallpaper?.dataUri === VALID_PNG_1X1_DATA_URI);
+  assert.equal(wpBundle.wallpaperDataUri, VALID_PNG_1X1_DATA_URI);
   assert.ok(wpBundle.variants.light.css.includes('#root {\n  position: relative !important;'));
 });
 
@@ -710,12 +716,29 @@ test('buildApplyExpression prevents FOUC, mounts custom wallpaper & decor, follo
   vm.runInContext(buildApplyExpression(bundle), ctx);
   assert.ok(doc.getElementById(STYLE_ELEMENT_ID), 'Style element must mount immediately at document_start');
 
+  const legacyDecor = makeEl('div');
+  legacyDecor.id = DECOR_ELEMENT_ID;
+  bodyEl.appendChild(legacyDecor);
+
   doc.body = bodyEl;
   listeners.get('DOMContentLoaded')?.();
-  assert.ok(doc.getElementById(WALLPAPER_ELEMENT_ID), 'Wallpaper layer must mount once body is ready');
-  assert.ok(doc.getElementById(DECOR_ELEMENT_ID), 'Decor marker must mount once body is ready');
+  const wpEl = doc.getElementById(WALLPAPER_ELEMENT_ID);
+  assert.ok(wpEl, 'Wallpaper layer must mount once body is ready');
+  assert.equal(legacyDecor.isConnected, false, 'Legacy v3.x empty decor div must be removed cleanly');
   assert.equal(docEl.dataset.agyPureThemeHash, bundle.hash);
+  assert.equal(docEl.dataset.agyPureThemeWpHash, bundle.wallpaperHash);
   assert.equal(titleBarCalls.length, 1);
+
+  // B1: Decoupled lightweight live update omits wallpaperDataUri and reuses exact img DOM node in-place
+  const initialImgNode = wpEl.children[0];
+  const updatedBundle = buildThemeBundle(
+    normalizeThemeConfig({ ...cfg, wallpaperScrim: 0.42 }),
+    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
+  );
+  const lightExpr = buildApplyExpression(updatedBundle, { omitWallpaperData: true });
+  assert.equal(lightExpr.includes(VALID_PNG_1X1_DATA_URI), false, 'omitWallpaperData must omit Base64 image from wire payload');
+  vm.runInContext(lightExpr, ctx);
+  assert.equal(wpEl.children[0], initialImgNode, 'In-place wallpaper update must reuse img DOM node without recreating it');
 
   isDarkMedia = true;
   mediaChangeFn({ matches: true });
@@ -726,9 +749,9 @@ test('buildApplyExpression prevents FOUC, mounts custom wallpaper & decor, follo
   vm.runInContext(buildApplyExpression(pausedBundle), ctx);
   assert.equal(doc.getElementById(STYLE_ELEMENT_ID)?.isConnected ?? false, false);
   assert.equal(doc.getElementById(WALLPAPER_ELEMENT_ID)?.isConnected ?? false, false);
-  assert.equal(doc.getElementById(DECOR_ELEMENT_ID)?.isConnected ?? false, false);
 
   vm.runInContext(REMOVE_EXPRESSION, ctx);
   assert.equal(mediaChangeFn, null);
   assert.equal(docEl.dataset.agyPureThemeHash, undefined);
+  assert.equal(win.__agyPureThemeWpCache, undefined);
 });

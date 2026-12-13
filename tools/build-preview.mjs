@@ -46,7 +46,7 @@ function buildDemoWallpaperUri() {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
 }
 
-export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'colors', wallpaperDemo = false, showOverlay = false, showTerminal = false } = {}) {
+export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'themes', wallpaperDemo = false, showOverlay = false, showTerminal = false, highlightPanel = '' } = {}) {
   const effectiveRaw = wallpaperDemo
     ? { ...rawConfig, wallpaper: 'custom', wallpaperPath: 'sky-clouds.png', wallpaperScrim: rawConfig.wallpaperScrim ?? 0.56 }
     : rawConfig;
@@ -81,7 +81,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v3.8.1 — Antigravity 2.38 Offline Preview Workbench</title>
+<title>AGY Pure Theme v4.0.0 — Antigravity Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -429,7 +429,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v3.8.1</div>
+    <div class="title-center">explore — AGY Pure Theme v4.0.0</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -528,7 +528,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v3.8.1 全界面 11 面板 0–100% 柔光玻璃 · 斜杠弹窗主题同步 · 语义绿代码</span>
+          <span class="pane-crumb-cur">v4.0.0 4-Tab 配色工坊 · 11 面板柔光玻璃 · 壁纸缓存加速 · 语义绿代码</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">
@@ -672,7 +672,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Soft-Light Glass v3.8.1</span>
+                <span class="chip">Soft-Light Glass v4.0</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
@@ -704,13 +704,12 @@ ${openDrawer ? `
 (() => {
   const trigger = document.querySelector('[data-agy-pure-theme-trigger]');
   if (trigger) trigger.click();
-  ${activeTab === 'decor' ? `
   const host = document.getElementById('agy-pure-theme-drawer-host');
-  const tabs = host?.shadowRoot?.querySelectorAll('.agy-tab-btn');
-  if (tabs && tabs[1]) tabs[1].click();
-  ` : ''}
+  const tabBtn = host?.shadowRoot?.querySelector('.agy-tab-btn[data-tab=${JSON.stringify(activeTab)}]');
+  if (tabBtn) tabBtn.click();
 })();
 ` : ''}
+${highlightPanel ? `document.documentElement.setAttribute('data-agy-highlight-panel', ${JSON.stringify(highlightPanel)});` : ''}
 </script>
 </body>
 </html>
@@ -718,7 +717,7 @@ ${openDrawer ? `
 }
 
 function parsePreviewArgs(argv = process.argv.slice(2)) {
-  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'colors', wallpaperDemo: false, showOverlay: false, showTerminal: false, config: { preset: DEFAULT_PRESET_ID } };
+  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'themes', wallpaperDemo: false, showOverlay: false, showTerminal: false, highlightPanel: '', config: { preset: DEFAULT_PRESET_ID } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out' && argv[i + 1]) out.outPath = resolve(argv[++i]);
@@ -758,6 +757,7 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
       out.config.customColors = { ...(out.config.customColors || {}), codeColor: argv[++i] };
     } else if (a === '--open') out.openDrawer = true;
     else if (a === '--tab' && argv[i + 1]) out.activeTab = argv[++i];
+    else if (a === '--highlight' && argv[i + 1]) out.highlightPanel = argv[++i];
   }
   return out;
 }
@@ -782,7 +782,8 @@ if (isMainEntry()) {
     wallpaperDemo: opts.wallpaperDemo,
     showOverlay: opts.showOverlay,
     showTerminal: opts.showTerminal,
+    highlightPanel: opts.highlightPanel,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v3.8.1 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v4.0.0 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }

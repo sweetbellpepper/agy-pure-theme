@@ -42,15 +42,20 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with unified 
   const expr = buildDrawerExpression({ bindingName: BINDING_NAME, initialState });
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
-  assert.ok(expr.includes('--d-glass-bg'), 'v3.8 Drawer must render with soft-light glass tokens');
-  assert.ok(expr.includes('--d-glass-sheen'), 'v3.8 Drawer must apply 135deg soft-light sheen');
-  assert.ok(expr.includes('--d-glass-backdrop: none'), 'v3.8.1 Drawer default glassBlur=0 must use zero hidden blur matching bubble standard');
-  assert.equal(expr.includes('blur(18px)'), false, 'v3.8.1 Drawer must NOT hardcode hidden 18px blur');
-  assert.equal(expr.includes('max: 0.95'), false, 'v3.8.1 Drawer glass opacity sliders must reach 1.0 (100% opaque), never capped at 0.95');
-  assert.equal(expr.includes('max: 0.92'), false, 'v3.8.1 Drawer wallpaperScrim slider must reach 1.0 (100% opaque), never capped at 0.92');
-  assert.ok(expr.includes('0% 全透 ~ 100% 完全不透'), 'v3.8.1 Drawer must indicate 0% to 100% full opaque range');
+  assert.ok(expr.includes('--d-glass-bg'), 'v4.0 Drawer must render with soft-light glass tokens');
+  assert.ok(expr.includes('--d-glass-sheen'), 'v4.0 Drawer must apply 135deg soft-light sheen');
+  assert.ok(expr.includes('--d-glass-backdrop: none'), 'v4.0 Drawer default glassBlur=0 must use zero hidden blur matching bubble standard');
+  assert.equal(expr.includes('blur(18px)'), false, 'v4.0 Drawer must NOT hardcode hidden 18px blur');
+  assert.equal(expr.includes('max: 0.95'), false, 'v4.0 Drawer glass opacity sliders must reach 1.0 (100% opaque), never capped at 0.95');
+  assert.equal(expr.includes('max: 0.92'), false, 'v4.0 Drawer wallpaperScrim slider must reach 1.0 (100% opaque), never capped at 0.92');
+  assert.equal(expr.includes('背景图片可见度'), false, 'v4.0 Drawer must remove redundant wallpaperOpacity slider');
+  assert.ok(expr.includes('0% 全透 ~ 100% 完全不透'), 'v4.0 Drawer must indicate 0% to 100% full opaque range');
+  assert.ok(expr.includes('data-agy-highlight-panel'), 'v4.0 Drawer must support hover panel highlight');
+  assert.ok(expr.includes('onDblclick'), 'v4.0 Drawer sliders must support double-click reset to default');
+  assert.ok(expr.includes('再次点击确认重置'), 'v4.0 Drawer must use two-step confirmation for reset');
+  assert.ok(expr.includes("['themes', '主题']") && expr.includes("['material', '材质']") && expr.includes("['colors', '配色']") && expr.includes("['appearance', '外观']"), 'v4.0 Drawer must expose 4 focused tabs');
   for (const key of GLASS_PANEL_OPACITY_KEYS) {
-    assert.ok(expr.includes(key), `v3.8.1 Drawer must expose dedicated per-panel slider for ${key}`);
+    assert.ok(expr.includes(key), `v4.0 Drawer must expose dedicated per-panel slider for ${key}`);
   }
   assert.ok(expr.includes(DRAWER_HOST_ID));
   assert.ok(expr.includes(TRIGGER_ATTR));
@@ -115,6 +120,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
 
     const handlers = new Map();
     const responses = new Map();
+    const evalHistory = [];
     const mockSession = {
       closed: false,
       on(evt, fn) {
@@ -130,6 +136,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
         return {};
       },
       async evaluate(expr) {
+        evalHistory.push(expr);
         const m = /__agyPureThemeResolve\?\.\("([^"]+)",\s*(\{[\s\S]*\})\)/.exec(expr);
         if (m) {
           responses.set(m[1], JSON.parse(m[2]));
@@ -229,6 +236,25 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     assert.equal(responses.get('req-wp-up')?.state?.config?.wallpaper, 'custom');
     assert.equal(responses.get('req-wp-up')?.state?.wallpapers?.length, 1);
 
+    // 4b. Subsequent scrim drag with same wallpaper must NOT retransmit Base64 wallpaper image
+    const evalIdxBeforeDrag = evalHistory.length;
+    await daemon.handleBindingCalled(entry, {
+      name: BINDING_NAME,
+      executionContextId: 10,
+      payload: JSON.stringify({
+        id: 'req-scrim-drag',
+        action: 'patchConfig',
+        payload: { wallpaperScrim: 0.44 },
+      }),
+    });
+    assert.equal(responses.get('req-scrim-drag')?.ok, true);
+    const dragEvals = evalHistory.slice(evalIdxBeforeDrag);
+    assert.equal(
+      dragEvals.some(e => e.includes(VALID_PNG_1X1_DATA_URI)),
+      false,
+      'Live slider drag with unchanged wallpaper must omit Base64 image via page cache',
+    );
+
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
@@ -242,7 +268,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     assert.equal(responses.get('req-wp-del')?.deleted, true);
     assert.equal(responses.get('req-wp-del')?.state?.config?.wallpaper, 'none');
 
-    // 5. Save and delete custom theme
+    // 5. Save custom theme, verify reset preserves savedThemes, then delete
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
@@ -252,6 +278,15 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     const savedId = responses.get('req-save')?.saved?.id;
     assert.ok(savedId);
 
+    // 6. Reset restores default sky-breeze while preserving saved snapshots
+    await daemon.handleBindingCalled(entry, {
+      name: BINDING_NAME,
+      executionContextId: 10,
+      payload: JSON.stringify({ id: 'req-reset', action: 'resetConfig' }),
+    });
+    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'sky-breeze');
+    assert.equal(responses.get('req-reset')?.state?.config?.savedThemes?.length, 1);
+
     await daemon.handleBindingCalled(entry, {
       name: BINDING_NAME,
       executionContextId: 10,
@@ -259,14 +294,6 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     });
     assert.equal(responses.get('req-del')?.ok, true);
     assert.equal(responses.get('req-del')?.deleted, true);
-
-    // 6. Reset restores default sky-breeze
-    await daemon.handleBindingCalled(entry, {
-      name: BINDING_NAME,
-      executionContextId: 10,
-      payload: JSON.stringify({ id: 'req-reset', action: 'resetConfig' }),
-    });
-    assert.equal(responses.get('req-reset')?.state?.config?.preset, 'sky-breeze');
 
     await daemon.stop({ cleanupDom: false });
   } finally {

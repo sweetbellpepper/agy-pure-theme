@@ -186,29 +186,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#8BC5F0',
       scrim: 'rgba(15, 32, 46, 0.22)',
 
-      titleBg: '#DFF0FD',
-      auxBg: '#EDF6FE',
       bubbleBg: '#CBE9FC',
-      bubbleBgTop: '#DCF1FE',
       bubbleBorder: '#68BFF4',
       bubbleAccent: '#0EA5E9',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F7FA',
-      codeBorder: '#DDE7F0',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EFF4F8',
       tableRowHover: 'rgba(14, 165, 233, 0.05)',
-      tableBorder: '#DCE8F3',
-      blockquoteBg: 'rgba(23, 37, 48, 0.035)',
       blockquoteBorder: '#6CB8E6',
 
-      shadowResting: '0 1px 2px rgba(14, 70, 110, 0.045), 0 3px 10px rgba(14, 70, 110, 0.035)',
-      shadowComposer: '0 2px 6px rgba(14, 70, 110, 0.055), 0 10px 26px rgba(14, 70, 110, 0.08)',
-      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 12px 30px rgba(14, 165, 233, 0.14)',
-      shadowPopover: '0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 40px rgba(14, 70, 110, 0.14)',
 
       sidebarPalette: {
         navNew: '#0284C7',
@@ -248,7 +234,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#0EA5E9', '#10B981', '#06B6D4', '#8B5CF6', '#F43F5E', '#F59E0B'],
 
       titleBarSymbol: '#1E3242',
-      titleBarSolid: '#DFF0FD',
       scrollbarThumb: 'rgba(14, 100, 150, 0.18)',
       scrollbarThumbHover: 'rgba(14, 100, 150, 0.34)',
     },
@@ -315,29 +300,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#8EC6D8',
       scrim: 'rgba(15, 32, 38, 0.22)',
 
-      titleBg: '#E3F3F8',
-      auxBg: '#F0F9FC',
       bubbleBg: '#CBEFF8',
-      bubbleBgTop: '#DCF5FC',
       bubbleBorder: '#5FC3DC',
       bubbleAccent: '#0891B2',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F8F9',
-      codeBorder: '#DCE8EC',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EEF4F6',
       tableRowHover: 'rgba(8, 145, 178, 0.045)',
-      tableBorder: '#DCEAF0',
-      blockquoteBg: 'rgba(22, 36, 43, 0.035)',
       blockquoteBorder: '#3CAEC8',
 
-      shadowResting: '0 1px 2px rgba(14, 70, 90, 0.04), 0 3px 10px rgba(14, 70, 90, 0.03)',
-      shadowComposer: '0 2px 6px rgba(14, 70, 90, 0.05), 0 10px 26px rgba(14, 70, 90, 0.07)',
-      shadowComposerFocus: '0 0 0 2px rgba(6, 182, 212, 0.28), 0 12px 30px rgba(8, 145, 178, 0.13)',
-      shadowPopover: '0 4px 12px rgba(14, 70, 90, 0.08), 0 18px 40px rgba(14, 70, 90, 0.14)',
 
       sidebarPalette: {
         navNew: '#0891B2',
@@ -377,7 +348,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#0891B2', '#0EA5E9', '#15803D', '#7C3AED', '#F43F5E', '#D97706'],
 
       titleBarSymbol: '#1A313B',
-      titleBarSolid: '#E3F3F8',
       scrollbarThumb: 'rgba(14, 96, 118, 0.17)',
       scrollbarThumbHover: 'rgba(14, 96, 118, 0.32)',
     },
@@ -444,29 +414,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#8FB59F',
       scrim: 'rgba(15, 34, 26, 0.24)',
 
-      titleBg: '#E3EFE8',
-      auxBg: '#EFF6F2',
       bubbleBg: '#D0EFE0',
-      bubbleBgTop: '#E0F6EB',
       bubbleBorder: '#6BC49E',
       bubbleAccent: '#0F766E',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F7F5',
-      codeBorder: '#DCE6E0',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EEF3F0',
       tableRowHover: 'rgba(15, 118, 110, 0.045)',
-      tableBorder: '#DCE7E0',
-      blockquoteBg: 'rgba(19, 38, 30, 0.035)',
       blockquoteBorder: '#4C9B8A',
 
-      shadowResting: '0 1px 2px rgba(19, 38, 30, 0.04), 0 3px 10px rgba(19, 38, 30, 0.03)',
-      shadowComposer: '0 2px 6px rgba(19, 38, 30, 0.05), 0 10px 26px rgba(19, 38, 30, 0.07)',
-      shadowComposerFocus: '0 0 0 2px rgba(15, 118, 110, 0.24), 0 12px 30px rgba(15, 118, 110, 0.12)',
-      shadowPopover: '0 4px 12px rgba(19, 38, 30, 0.08), 0 18px 40px rgba(19, 38, 30, 0.14)',
 
       sidebarPalette: {
         navNew: '#0F766E',
@@ -506,7 +462,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#0F766E', '#15803D', '#0EA5E9', '#7C3AED', '#DC2626', '#D97706'],
 
       titleBarSymbol: '#1F3A2F',
-      titleBarSolid: '#E3EFE8',
       scrollbarThumb: 'rgba(19, 38, 30, 0.17)',
       scrollbarThumbHover: 'rgba(19, 38, 30, 0.32)',
     },
@@ -573,29 +528,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#B5A28E',
       scrim: 'rgba(31, 24, 18, 0.25)',
 
-      titleBg: '#EFE6DA',
-      auxBg: '#F6F1E9',
       bubbleBg: '#F7DEC9',
-      bubbleBgTop: '#FBEAD9',
       bubbleBorder: '#DE966E',
       bubbleAccent: '#C85A32',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F6F3ED',
-      codeBorder: '#E7DFD3',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#F2EDE4',
       tableRowHover: 'rgba(200, 90, 50, 0.04)',
-      tableBorder: '#E8E0D4',
-      blockquoteBg: 'rgba(31, 26, 23, 0.035)',
       blockquoteBorder: '#C77A57',
 
-      shadowResting: '0 1px 2px rgba(45, 32, 20, 0.045), 0 3px 10px rgba(45, 32, 20, 0.035)',
-      shadowComposer: '0 2px 6px rgba(45, 32, 20, 0.055), 0 10px 26px rgba(45, 32, 20, 0.08)',
-      shadowComposerFocus: '0 0 0 2px rgba(200, 90, 50, 0.24), 0 12px 30px rgba(200, 90, 50, 0.13)',
-      shadowPopover: '0 4px 12px rgba(45, 32, 20, 0.08), 0 18px 40px rgba(45, 32, 20, 0.14)',
 
       sidebarPalette: {
         navNew: '#C85A32',
@@ -635,7 +576,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#C85A32', '#0F766E', '#15803D', '#0EA5E9', '#7C3AED', '#D97706'],
 
       titleBarSymbol: '#332924',
-      titleBarSolid: '#EFE6DA',
       scrollbarThumb: 'rgba(45, 32, 20, 0.17)',
       scrollbarThumbHover: 'rgba(45, 32, 20, 0.32)',
     },
@@ -702,29 +642,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#4D4D56',
       scrim: 'rgba(0, 0, 0, 0.62)',
 
-      titleBg: '#131315',
-      auxBg: '#161618',
       bubbleBg: '#2E3135',
-      bubbleBgTop: '#35393E',
       bubbleBorder: 'rgba(56, 189, 248, 0.58)',
       bubbleAccent: '#38BDF8',
       cardBg: '#1E1E22',
-      composerBg: '#212125',
-      popoverBg: '#25252A',
 
       codeBg: '#131316',
-      codeBorder: '#27272C',
-      tableBg: '#1B1B1F',
-      tableHeaderBg: '#222227',
       tableRowHover: 'rgba(56, 189, 248, 0.06)',
-      tableBorder: '#28282D',
-      blockquoteBg: 'rgba(255, 255, 255, 0.035)',
       blockquoteBorder: '#5CAAD4',
 
-      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.28)',
-      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.44), 0 14px 32px rgba(0, 0, 0, 0.46)',
-      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 14px 36px rgba(0, 0, 0, 0.54)',
-      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.50), 0 22px 48px rgba(0, 0, 0, 0.62)',
 
       sidebarPalette: {
         navNew: '#38BDF8',
@@ -764,7 +690,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#38BDF8', '#34D399', '#7DD3FC', '#C4B5FD', '#FB7185', '#FBBF24'],
 
       titleBarSymbol: '#E4E4E8',
-      titleBarSolid: '#131315',
       scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
       scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
     },
@@ -831,29 +756,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#436257',
       scrim: 'rgba(4, 10, 8, 0.62)',
 
-      titleBg: '#0B1210',
-      auxBg: '#0E1614',
       bubbleBg: '#1F3A30',
-      bubbleBgTop: '#254438',
       bubbleBorder: 'rgba(52, 211, 153, 0.56)',
       bubbleAccent: '#34D399',
       cardBg: '#15201C',
-      composerBg: '#17231F',
-      popoverBg: '#1B2823',
 
       codeBg: '#0C1310',
-      codeBorder: '#1E2E28',
-      tableBg: '#131D19',
-      tableHeaderBg: '#182420',
       tableRowHover: 'rgba(52, 211, 153, 0.06)',
-      tableBorder: '#1F2F29',
-      blockquoteBg: 'rgba(216, 243, 232, 0.04)',
       blockquoteBorder: '#4EB892',
 
-      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.26)',
-      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.42), 0 14px 32px rgba(0, 0, 0, 0.44)',
-      shadowComposerFocus: '0 0 0 2px rgba(52, 211, 153, 0.34), 0 14px 36px rgba(0, 0, 0, 0.52)',
-      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 48px rgba(0, 0, 0, 0.60)',
 
       sidebarPalette: {
         navNew: '#34D399',
@@ -893,7 +804,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#34D399', '#5EEAD4', '#38BDF8', '#C4B5FD', '#FB7185', '#FBBF24'],
 
       titleBarSymbol: '#D5E9E0',
-      titleBarSolid: '#0B1210',
       scrollbarThumb: 'rgba(216, 243, 232, 0.18)',
       scrollbarThumbHover: 'rgba(216, 243, 232, 0.34)',
     },
@@ -966,29 +876,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#C99FAD',
       scrim: 'rgba(38, 22, 29, 0.22)',
 
-      titleBg: '#F4E5EA',
-      auxBg: '#FAF0F3',
       bubbleBg: '#FAD8E4',
-      bubbleBgTop: '#FDE7EF',
       bubbleBorder: '#E48FAD',
       bubbleAccent: '#D45B7E',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F8F4F6',
-      codeBorder: '#ECE1E5',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#F4ECEF',
       tableRowHover: 'rgba(212, 91, 126, 0.045)',
-      tableBorder: '#EFE2E6',
-      blockquoteBg: 'rgba(38, 27, 32, 0.035)',
       blockquoteBorder: '#D47B97',
 
-      shadowResting: '0 1px 2px rgba(68, 26, 40, 0.045), 0 3px 10px rgba(68, 26, 40, 0.035)',
-      shadowComposer: '0 2px 6px rgba(68, 26, 40, 0.055), 0 10px 26px rgba(68, 26, 40, 0.08)',
-      shadowComposerFocus: '0 0 0 2px rgba(212, 91, 126, 0.26), 0 12px 30px rgba(212, 91, 126, 0.13)',
-      shadowPopover: '0 4px 12px rgba(68, 26, 40, 0.08), 0 18px 40px rgba(68, 26, 40, 0.14)',
 
       sidebarPalette: {
         navNew: '#D45B7E',
@@ -1028,7 +924,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#D45B7E', '#15803D', '#0EA5E9', '#8B5CF6', '#D97706', '#06B6D4'],
 
       titleBarSymbol: '#3B2830',
-      titleBarSolid: '#F4E5EA',
       scrollbarThumb: 'rgba(68, 26, 40, 0.17)',
       scrollbarThumbHover: 'rgba(68, 26, 40, 0.32)',
     },
@@ -1097,29 +992,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#82C2AD',
       scrim: 'rgba(14, 34, 28, 0.22)',
 
-      titleBg: '#D8F2E9',
-      auxBg: '#E9F8F3',
       bubbleBg: '#C9F0E3',
-      bubbleBgTop: '#DCF6ED',
       bubbleBorder: '#64C8A9',
       bubbleAccent: '#129C76',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F3F8F6',
-      codeBorder: '#D8EBE4',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EBF4F1',
       tableRowHover: 'rgba(18, 156, 118, 0.045)',
-      tableBorder: '#D6ECE4',
-      blockquoteBg: 'rgba(20, 38, 33, 0.035)',
       blockquoteBorder: '#44B593',
 
-      shadowResting: '0 1px 2px rgba(14, 72, 56, 0.045), 0 3px 10px rgba(14, 72, 56, 0.035)',
-      shadowComposer: '0 2px 6px rgba(14, 72, 56, 0.055), 0 10px 26px rgba(14, 72, 56, 0.08)',
-      shadowComposerFocus: '0 0 0 2px rgba(20, 184, 138, 0.28), 0 12px 30px rgba(18, 156, 118, 0.13)',
-      shadowPopover: '0 4px 12px rgba(14, 72, 56, 0.08), 0 18px 40px rgba(14, 72, 56, 0.14)',
 
       sidebarPalette: {
         navNew: '#129C76',
@@ -1159,7 +1040,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#129C76', '#0EA5E9', '#15803D', '#F59E0B', '#8B5CF6', '#F43F5E'],
 
       titleBarSymbol: '#1A3830',
-      titleBarSolid: '#D8F2E9',
       scrollbarThumb: 'rgba(14, 72, 56, 0.17)',
       scrollbarThumbHover: 'rgba(14, 72, 56, 0.32)',
     },
@@ -1228,29 +1108,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#BE9F70',
       scrim: 'rgba(38, 26, 14, 0.24)',
 
-      titleBg: '#F1E3CA',
-      auxBg: '#F8EFE0',
       bubbleBg: '#F7E0B5',
-      bubbleBgTop: '#FBEBCC',
       bubbleBorder: '#DC9F4B',
       bubbleAccent: '#C26410',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F7F3EB',
-      codeBorder: '#EAE0CE',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#F2ECE0',
       tableRowHover: 'rgba(194, 100, 16, 0.045)',
-      tableBorder: '#EBDFC9',
-      blockquoteBg: 'rgba(38, 28, 18, 0.035)',
       blockquoteBorder: '#CE8532',
 
-      shadowResting: '0 1px 2px rgba(62, 40, 14, 0.045), 0 3px 10px rgba(62, 40, 14, 0.035)',
-      shadowComposer: '0 2px 6px rgba(62, 40, 14, 0.055), 0 10px 26px rgba(62, 40, 14, 0.08)',
-      shadowComposerFocus: '0 0 0 2px rgba(217, 119, 6, 0.28), 0 12px 30px rgba(194, 100, 16, 0.14)',
-      shadowPopover: '0 4px 12px rgba(62, 40, 14, 0.08), 0 18px 40px rgba(62, 40, 14, 0.14)',
 
       sidebarPalette: {
         navNew: '#C26410',
@@ -1290,7 +1156,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#C26410', '#B9382C', '#166534', '#D97706', '#0E7490', '#7C3AED'],
 
       titleBarSymbol: '#3B2B1C',
-      titleBarSolid: '#F1E3CA',
       scrollbarThumb: 'rgba(62, 40, 14, 0.17)',
       scrollbarThumbHover: 'rgba(62, 40, 14, 0.32)',
     },
@@ -1359,29 +1224,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#93B9DF',
       scrim: 'rgba(20, 32, 46, 0.22)',
 
-      titleBg: '#E2ECF7',
-      auxBg: '#EFF5FB',
       bubbleBg: '#D2E8FC',
-      bubbleBgTop: '#E2F1FD',
       bubbleBorder: '#7BB8EE',
       bubbleAccent: '#2F8FE3',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F7FA',
-      codeBorder: '#DFE8F1',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EEF3F8',
       tableRowHover: 'rgba(47, 143, 227, 0.045)',
-      tableBorder: '#DFE9F3',
-      blockquoteBg: 'rgba(26, 36, 47, 0.035)',
       blockquoteBorder: '#6BA7DE',
 
-      shadowResting: '0 1px 2px rgba(20, 52, 84, 0.04), 0 3px 10px rgba(20, 52, 84, 0.03)',
-      shadowComposer: '0 2px 6px rgba(20, 52, 84, 0.05), 0 10px 26px rgba(20, 52, 84, 0.075)',
-      shadowComposerFocus: '0 0 0 2px rgba(96, 165, 250, 0.34), 0 12px 30px rgba(47, 143, 227, 0.13)',
-      shadowPopover: '0 4px 12px rgba(20, 52, 84, 0.08), 0 18px 40px rgba(20, 52, 84, 0.14)',
 
       sidebarPalette: {
         navNew: '#2F8FE3',
@@ -1421,7 +1272,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#2F8FE3', '#38BDF8', '#157A4A', '#8B5CF6', '#EC4899', '#D97706'],
 
       titleBarSymbol: '#223344',
-      titleBarSolid: '#E2ECF7',
       scrollbarThumb: 'rgba(20, 52, 84, 0.16)',
       scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
     },
@@ -1509,29 +1359,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#C2B8A6',
       scrim: 'rgba(30, 26, 20, 0.24)',
 
-      titleBg: '#F0EDE4',
-      auxBg: '#F6F4EE',
       bubbleBg: '#D3EAFD',
-      bubbleBgTop: '#E3F3FE',
       bubbleBorder: '#6FB5E6',
       bubbleAccent: '#489CD8',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F1EA',
-      codeBorder: '#E6E0D3',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#F1EDE4',
       tableRowHover: 'rgba(90, 169, 224, 0.06)',
-      tableBorder: '#E8E3D8',
-      blockquoteBg: 'rgba(192, 96, 60, 0.045)',
       blockquoteBorder: '#D48A6A',
 
-      shadowResting: '0 1px 2px rgba(60, 45, 30, 0.05), 0 3px 10px rgba(60, 45, 30, 0.035)',
-      shadowComposer: '0 2px 6px rgba(60, 45, 30, 0.055), 0 12px 30px rgba(60, 45, 30, 0.075)',
-      shadowComposerFocus: '0 0 0 3px rgba(192, 96, 60, 0.13), 0 12px 30px rgba(60, 45, 30, 0.09)',
-      shadowPopover: '0 4px 12px rgba(60, 45, 30, 0.08), 0 18px 40px rgba(60, 45, 30, 0.12)',
 
       sidebarPalette: {
         navNew: '#C0603C',
@@ -1571,7 +1407,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#C0603C', '#5AA9E0', '#1F7A47', '#A86C14', '#8B6BB8', '#D97A9A'],
 
       titleBarSymbol: '#3A352D',
-      titleBarSolid: '#F0EDE4',
       scrollbarThumb: 'rgba(60, 45, 30, 0.16)',
       scrollbarThumbHover: 'rgba(60, 45, 30, 0.30)',
     },
@@ -1617,29 +1452,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#4E4A42',
       scrim: 'rgba(0, 0, 0, 0.62)',
 
-      titleBg: '#181715',
-      auxBg: '#1B1A17',
       bubbleBg: '#362C25',
-      bubbleBgTop: '#40342B',
       bubbleBorder: 'rgba(227, 139, 103, 0.58)',
       bubbleAccent: '#E38B67',
       cardBg: '#21201C',
-      composerBg: '#24221F',
-      popoverBg: '#2A2824',
 
       codeBg: '#151412',
-      codeBorder: '#292723',
-      tableBg: '#1E1D1A',
-      tableHeaderBg: '#25231F',
       tableRowHover: 'rgba(140, 203, 242, 0.06)',
-      tableBorder: '#2A2824',
-      blockquoteBg: 'rgba(255, 250, 240, 0.035)',
       blockquoteBorder: '#C47B5B',
 
-      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.40), 0 4px 12px rgba(0, 0, 0, 0.28)',
-      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.44), 0 14px 34px rgba(0, 0, 0, 0.46)',
-      shadowComposerFocus: '0 0 0 3px rgba(227, 139, 103, 0.22), 0 14px 36px rgba(0, 0, 0, 0.54)',
-      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.50), 0 22px 48px rgba(0, 0, 0, 0.62)',
 
       sidebarPalette: {
         navNew: '#E38B67',
@@ -1679,7 +1500,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#E38B67', '#8CCBF2', '#8BD5A8', '#E9BC62', '#C9B3EC', '#F2A7C0'],
 
       titleBarSymbol: '#E8E3D9',
-      titleBarSolid: '#181715',
       scrollbarThumb: 'rgba(255, 250, 240, 0.16)',
       scrollbarThumbHover: 'rgba(255, 250, 240, 0.32)',
     },
@@ -1763,29 +1583,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#4A4A54',
       scrim: 'rgba(0, 0, 0, 0.66)',
 
-      titleBg: '#0C0C0E',
-      auxBg: '#101013',
       bubbleBg: '#28292E',
-      bubbleBgTop: '#303137',
       bubbleBorder: 'rgba(104, 200, 255, 0.60)',
       bubbleAccent: '#68C8FF',
       cardBg: '#18181C',
-      composerBg: '#1B1B1F',
-      popoverBg: '#202025',
 
       codeBg: '#0D0D10',
-      codeBorder: '#24242A',
-      tableBg: '#16161A',
-      tableHeaderBg: '#1C1C21',
       tableRowHover: 'rgba(104, 200, 255, 0.06)',
-      tableBorder: '#232329',
-      blockquoteBg: 'rgba(244, 203, 114, 0.045)',
       blockquoteBorder: '#DFB760',
 
-      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.30)',
-      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.48), 0 14px 34px rgba(0, 0, 0, 0.50)',
-      shadowComposerFocus: '0 0 0 2px rgba(104, 200, 255, 0.36), 0 14px 36px rgba(0, 0, 0, 0.58)',
-      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.54), 0 22px 48px rgba(0, 0, 0, 0.66)',
 
       sidebarPalette: {
         navNew: '#68C8FF',
@@ -1825,7 +1631,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#68C8FF', '#F4CB72', '#6EE7B7', '#D8B4FE', '#FDA4AF', '#93DCFF'],
 
       titleBarSymbol: '#EAEAF0',
-      titleBarSolid: '#0C0C0E',
       scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
       scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
     },
@@ -1869,29 +1674,15 @@ export const THEME_PRESETS = deepFreeze({
       borderStrong: '#96BCE0',
       scrim: 'rgba(20, 32, 46, 0.22)',
 
-      titleBg: '#E4EEF8',
-      auxBg: '#F0F6FC',
       bubbleBg: '#CFEAFC',
-      bubbleBgTop: '#E0F2FD',
       bubbleBorder: '#6DBDF0',
       bubbleAccent: '#1DA1E6',
       cardBg: '#FFFFFF',
-      composerBg: '#FFFFFF',
-      popoverBg: '#FFFFFF',
 
       codeBg: '#F4F6F9',
-      codeBorder: '#DFE8F1',
-      tableBg: '#FFFFFF',
-      tableHeaderBg: '#EEF3F7',
       tableRowHover: 'rgba(29, 161, 230, 0.045)',
-      tableBorder: '#E0EAF4',
-      blockquoteBg: 'rgba(201, 138, 26, 0.045)',
       blockquoteBorder: '#C99330',
 
-      shadowResting: '0 1px 2px rgba(20, 52, 84, 0.04), 0 3px 10px rgba(20, 52, 84, 0.03)',
-      shadowComposer: '0 2px 6px rgba(20, 52, 84, 0.05), 0 10px 26px rgba(20, 52, 84, 0.075)',
-      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 12px 30px rgba(29, 161, 230, 0.14)',
-      shadowPopover: '0 4px 12px rgba(20, 52, 84, 0.08), 0 18px 40px rgba(20, 52, 84, 0.14)',
 
       sidebarPalette: {
         navNew: '#1DA1E6',
@@ -1931,7 +1722,6 @@ export const THEME_PRESETS = deepFreeze({
       charts: ['#1DA1E6', '#C98A1A', '#15803D', '#7C3AED', '#EC4899', '#06B6D4'],
 
       titleBarSymbol: '#223344',
-      titleBarSolid: '#E4EEF8',
       scrollbarThumb: 'rgba(20, 52, 84, 0.16)',
       scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
     },
@@ -2101,16 +1891,12 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
 
   const shell = mixHex(sidebar, dark ? '#000000' : '#CFE3F4', dark ? 0.84 : 0.90);
   const elevated = mixHex(surface, '#FFFFFF', dark ? 0.94 : 0.40);
-  const titleBg = mixHex(sidebar, canvas, 0.82);
-  const auxBg = mixHex(sidebar, canvas, 0.55);
+  const titleBgHex = mixHex(sidebar, canvas, 0.82);
   const bubbleBg = customSurface || customAccent || customCanvas
     ? (dark
       ? mixHex(surface, '#FFFFFF', 0.90)
       : mixHex(accent, surface, 0.19))
     : bt.bubbleBg;
-  const bubbleBgTop = customSurface || customAccent || customCanvas
-    ? mixHex(bubbleBg, '#FFFFFF', dark ? 0.94 : 0.72)
-    : bt.bubbleBgTop;
   const bubbleBorder = customSurface || customAccent || customCanvas
     ? (dark ? rgba(accent, 0.56) : mixHex(accent, surface, 0.46))
     : bt.bubbleBorder;
@@ -2130,10 +1916,6 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
   const codeBg = customCanvas
     ? mixHex(canvas, dark ? '#000000' : '#DCE9F5', dark ? 0.78 : 0.88)
     : bt.codeBg;
-  const codeBorder = customCanvas ? borderHairline : bt.codeBorder;
-  const tableHeaderBg = customCanvas || customSurface
-    ? mixHex(sidebar, surface, 0.65)
-    : bt.tableHeaderBg;
 
   const sp = bt.sidebarPalette;
   const nextProjects = customAccent
@@ -2146,6 +1928,7 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       ...bt,
       shell,
       sidebar,
+      customSidebarTint: customSidebar || '',
       canvas,
       surface,
       elevated,
@@ -2173,24 +1956,13 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       borderHairline,
       borderSubtle,
       borderStrong,
-      titleBg,
-      auxBg,
       bubbleBg,
-      bubbleBgTop,
       bubbleBorder,
       bubbleAccent,
       cardBg: customSurface ? surface : (dark ? mixHex(canvas, surface, 0.55) : '#FFFFFF'),
-      composerBg: customSurface ? surface : (dark ? surface : '#FFFFFF'),
-      popoverBg: customSurface ? elevated : bt.popoverBg,
       codeBg,
-      codeBorder,
-      tableBg: customSurface ? surface : (dark ? mixHex(canvas, surface, 0.5) : '#FFFFFF'),
-      tableHeaderBg,
       tableRowHover: rgba(accent, dark ? 0.065 : 0.045),
-      tableBorder: borderHairline,
-      blockquoteBg: rgba(accent, dark ? 0.075 : 0.05),
       blockquoteBorder: accent,
-      shadowComposerFocus: `0 0 0 2px ${rgba(accent, dark ? 0.34 : 0.28)}, 0 12px 30px ${rgba(accent, 0.14)}`,
       sidebarPalette: {
         ...sp,
         navNew: accent,
@@ -2208,8 +1980,7 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
         selection: rgba(accent, dark ? 0.26 : 0.22),
         commentSelection: rgba(accent, dark ? 0.15 : 0.12),
       },
-      titleBarSymbol: pickContrastInk(titleBg, '#1E3242', '#E4E4E8'),
-      titleBarSolid: titleBg,
+      titleBarSymbol: pickContrastInk(titleBgHex, '#1E3242', '#E4E4E8'),
       scrollbarThumb: rgba(foreground, dark ? 0.18 : 0.16),
       scrollbarThumbHover: rgba(foreground, dark ? 0.34 : 0.30),
     },

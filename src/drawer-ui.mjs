@@ -1,9 +1,12 @@
 import {
+  DEFAULT_DRAWER_GLASS_OPACITY,
+  DEFAULT_GLASS_OPACITY,
+  DEFAULT_OVERLAY_GLASS_OPACITY,
   getDecorCatalog,
   getPatternCatalog,
   getPresetCatalog,
   QUICK_ACCENTS,
-} from './palettes.mjs';
+} from './config.mjs';
 import { resolveDrawerGlassVariants } from './theme-css.mjs';
 
 export const DRAWER_HOST_ID = 'agy-pure-theme-drawer-host';
@@ -88,21 +91,21 @@ const DRAWER_CSS = `
 
 .agy-root {
   --d-bg: #ffffff;
-  --d-bg-subtle: rgba(255, 255, 255, 0.34);
+  --d-bg-subtle: rgba(255, 255, 255, 0.36);
   --d-track: rgba(15, 23, 42, 0.085);
-  --d-pill: rgba(255, 255, 255, 0.72);
+  --d-pill: rgba(255, 255, 255, 0.78);
   --d-pill-shadow: 0 1px 2px rgba(14, 70, 110, 0.08), 0 0 0 1px rgba(14, 70, 110, 0.06);
   --d-border: rgba(15, 23, 42, 0.14);
   --d-divider: rgba(15, 23, 42, 0.09);
   --d-ink: #172530;
   --d-ink-2: #3d5668;
   --d-ink-3: #577184;
-  --d-hover: rgba(255, 255, 255, 0.58);
-  --d-input-bg: rgba(255, 255, 255, 0.54);
+  --d-hover: rgba(255, 255, 255, 0.62);
+  --d-input-bg: rgba(255, 255, 255, 0.56);
   --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
-  --d-glass-bg: rgba(203, 233, 252, 0.493);
-  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.459) 0%, rgba(255, 255, 255, 0.131) 45%, rgba(14, 165, 233, 0.082) 100%);
-  --d-glass-rim: rgba(255, 255, 255, 0.80);
+  --d-glass-bg: rgba(203, 233, 252, 0.871);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(14, 165, 233, 0.10) 100%);
+  --d-glass-rim: rgba(255, 255, 255, 0.82);
   --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(14, 165, 233, 0.12), 0 18px 46px -10px rgba(14, 165, 233, 0.20), 0 4px 14px rgba(15, 23, 42, 0.09);
   --d-glass-backdrop: none;
   --d-accent: #0ea5e9;
@@ -112,6 +115,7 @@ const DRAWER_CSS = `
   --d-warn: #d97706;
   --d-warn-soft: rgba(217, 119, 6, 0.14);
   --d-danger: #dc2626;
+  --d-danger-soft: rgba(220, 38, 38, 0.12);
   --d-thumb: #ffffff;
   --d-thumb-ring: rgba(15, 23, 42, 0.20);
   --d-scroll: rgba(14, 90, 140, 0.22);
@@ -124,8 +128,8 @@ const DRAWER_CSS = `
 .agy-root[data-tone="dark"] {
   --d-bg: #18181b;
   --d-bg-subtle: rgba(255, 255, 255, 0.055);
-  --d-track: rgba(255, 255, 255, 0.09);
-  --d-pill: rgba(255, 255, 255, 0.14);
+  --d-track: rgba(255, 255, 255, 0.095);
+  --d-pill: rgba(255, 255, 255, 0.15);
   --d-pill-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
   --d-border: rgba(255, 255, 255, 0.15);
   --d-divider: rgba(255, 255, 255, 0.10);
@@ -135,8 +139,8 @@ const DRAWER_CSS = `
   --d-hover: rgba(255, 255, 255, 0.11);
   --d-input-bg: rgba(0, 0, 0, 0.24);
   --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 52px rgba(0, 0, 0, 0.62);
-  --d-glass-bg: rgba(46, 49, 53, 0.52);
-  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.118) 0%, rgba(255, 255, 255, 0.021) 46%, rgba(56, 189, 248, 0.093) 100%);
+  --d-glass-bg: rgba(46, 49, 53, 0.88);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, rgba(56, 189, 248, 0.11) 100%);
   --d-glass-rim: rgba(255, 255, 255, 0.18);
   --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 20px 52px -12px rgba(0, 0, 0, 0.60), 0 4px 14px rgba(0, 0, 0, 0.34);
   --d-glass-backdrop: none;
@@ -147,6 +151,7 @@ const DRAWER_CSS = `
   --d-warn: #fbbf24;
   --d-warn-soft: rgba(251, 191, 36, 0.18);
   --d-danger: #fb7185;
+  --d-danger-soft: rgba(251, 113, 133, 0.16);
   --d-thumb: #f4f4f6;
   --d-thumb-ring: rgba(0, 0, 0, 0.44);
   --d-scroll: rgba(255, 255, 255, 0.22);
@@ -203,12 +208,12 @@ const DRAWER_CSS = `
   display: block;
 }
 
-/* HyperOS 4 Soft-Light Glass Theme Studio Drawer */
+/* HyperOS 4 Soft-Light Glass Theme Studio Drawer — v4.0 388px */
 .agy-panel {
   position: fixed;
   top: 74px;
   right: 14px;
-  width: 360px;
+  width: 388px;
   max-height: calc(100vh - 88px);
   display: flex;
   flex-direction: column;
@@ -225,7 +230,7 @@ const DRAWER_CSS = `
   opacity: 0;
   transform: translateY(-6px) scale(0.985);
   visibility: hidden;
-  transition: opacity 160ms ease, transform 160ms ease, visibility 160ms linear;
+  transition: opacity 160ms ease, transform 160ms ease, visibility 160ms linear, outline-color 140ms ease;
   overflow: hidden;
 }
 .agy-panel[data-open="true"] {
@@ -233,6 +238,10 @@ const DRAWER_CSS = `
   transform: translateY(0) scale(1);
   visibility: visible;
   pointer-events: auto;
+}
+.agy-panel[data-hl="true"] {
+  outline: 2px solid var(--d-accent);
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,14 +253,13 @@ const DRAWER_CSS = `
   }
 }
 
-/* Header */
+/* Sticky Header */
 .agy-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 13px;
-  border-bottom: 1px solid var(--d-divider);
+  padding: 10px 13px 8px;
   flex-shrink: 0;
 }
 .agy-brand {
@@ -267,10 +275,23 @@ const DRAWER_CSS = `
   color: var(--d-ink);
   white-space: nowrap;
 }
+.agy-brand-pill {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--d-accent);
+  background: var(--d-accent-soft);
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
 .agy-header-actions {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 .agy-compare-btn {
   display: inline-flex;
@@ -314,30 +335,41 @@ const DRAWER_CSS = `
   color: var(--d-ink);
 }
 
-/* Top 2-Tab Bar */
+/* Sticky Quick Mode Strip */
+.agy-mode-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 13px 8px;
+  border-bottom: 1px solid var(--d-divider);
+  flex-shrink: 0;
+}
+
+/* Top 4-Tab Bar */
 .agy-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  padding: 8px 13px;
+  padding: 7px 13px;
   border-bottom: 1px solid var(--d-divider);
   background: var(--d-bg-subtle);
   flex-shrink: 0;
 }
 .agy-tab-btn {
-  height: 28px;
+  height: 27px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
   color: var(--d-ink-2);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 .agy-tab-btn:hover {
@@ -383,7 +415,7 @@ const DRAWER_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 .agy-section-title {
   font-size: 11px;
@@ -394,7 +426,7 @@ const DRAWER_CSS = `
 .agy-section-desc {
   font-size: 10.5px;
   color: var(--d-ink-3);
-  margin: -3px 0 8px;
+  margin: -4px 0 8px;
   line-height: 1.4;
 }
 .agy-badge-hint {
@@ -406,7 +438,42 @@ const DRAWER_CSS = `
   font-weight: 500;
 }
 
-/* Theme Galleries (Classic 2x3 + Four Seasons 2x2) */
+/* Category Filter Pills (Tab 1) */
+.agy-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.agy-filter-pill {
+  height: 23px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+  color: var(--d-ink-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+.agy-filter-pill:hover {
+  background: var(--d-hover);
+  color: var(--d-ink);
+}
+.agy-filter-pill[aria-pressed="true"] {
+  background: var(--d-accent-soft);
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+  font-weight: 600;
+}
+
+/* Theme Galleries */
 .agy-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -418,6 +485,9 @@ const DRAWER_CSS = `
   justify-content: space-between;
   gap: 8px;
   margin: 10px 0 6px;
+}
+.agy-sub-head:first-child {
+  margin-top: 0;
 }
 .agy-swatch-card {
   display: flex;
@@ -532,7 +602,7 @@ const DRAWER_CSS = `
   flex-shrink: 0;
 }
 
-/* Full-width Featured Special Theme Card (e.g. Stellar Cosmos) */
+/* Full-width Featured Special Theme Cards */
 .agy-special-list {
   display: flex;
   flex-direction: column;
@@ -609,15 +679,6 @@ const DRAWER_CSS = `
 }
 
 /* Segmented controls */
-.agy-control-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.agy-control-row + .agy-control-row {
-  margin-top: 8px;
-}
 .agy-control-label {
   font-size: 11.5px;
   font-weight: 500;
@@ -631,11 +692,14 @@ const DRAWER_CSS = `
   padding: 2px;
   border-radius: 8px;
   background: var(--d-track);
-  min-width: 200px;
+  min-width: 196px;
+}
+.agy-seg-compact {
+  min-width: 162px;
 }
 .agy-seg-btn {
-  height: 24px;
-  padding: 0 7px;
+  height: 23px;
+  padding: 0 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -653,6 +717,136 @@ const DRAWER_CSS = `
   background: var(--d-pill);
   color: var(--d-ink);
   box-shadow: var(--d-pill-shadow);
+  font-weight: 600;
+}
+
+/* Scene Preset Row (4 Glass Scenes) */
+.agy-scene-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.agy-scene-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+  color: var(--d-ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+.agy-scene-btn:hover {
+  border-color: var(--d-border);
+  background: var(--d-hover);
+}
+.agy-scene-btn[aria-pressed="true"] {
+  border-color: var(--d-accent);
+  background: var(--d-accent-soft);
+  box-shadow: 0 0 0 1px var(--d-accent);
+}
+.agy-scene-name {
+  font-size: 11px;
+  font-weight: 600;
+}
+.agy-scene-pct {
+  font-size: 9.5px;
+  color: var(--d-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Collapsible Panel Groups (11 Panels grouped into 3 Spatial Zones) */
+.agy-group-card {
+  border: 1px solid var(--d-divider);
+  border-radius: 10px;
+  background: var(--d-bg-subtle);
+  overflow: hidden;
+}
+.agy-group-card + .agy-group-card {
+  margin-top: 7px;
+}
+.agy-group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--d-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.agy-group-head:hover {
+  background: var(--d-hover);
+}
+.agy-group-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.agy-group-count {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--d-ink-3);
+}
+.agy-mod-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--d-accent);
+  display: none;
+}
+.agy-group-head[data-modified="true"] .agy-mod-dot {
+  display: inline-block;
+}
+.agy-group-body {
+  padding: 0 7px 7px;
+}
+.agy-group-body[hidden] {
+  display: none;
+}
+
+/* Per-Panel Soft-Light Glass 2-Column Micro-Card Grid */
+.agy-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.agy-glass-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+.agy-glass-tile:hover {
+  border-color: var(--d-accent);
+  background: var(--d-hover);
+}
+.agy-glass-tile-wide {
+  grid-column: 1 / -1;
+}
+.agy-glass-tile .agy-control-label {
+  font-size: 11px;
+}
+.agy-glass-tile .agy-slider-val {
+  font-size: 10.5px;
+}
+.agy-glass-tile .agy-range {
+  margin: 2px 0 0;
 }
 
 /* Quick Accent Swatch Dots */
@@ -661,6 +855,11 @@ const DRAWER_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
 }
 .agy-accent-dot {
   width: 24px;
@@ -695,10 +894,11 @@ const DRAWER_CSS = `
   gap: 6px;
 }
 .agy-color-tile {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 7px;
+  padding: 6px 7px;
   border-radius: 8px;
   border: 1px solid var(--d-divider);
   background: var(--d-bg-subtle);
@@ -755,10 +955,31 @@ const DRAWER_CSS = `
   color: var(--d-ink);
   box-shadow: 0 0 0 1px var(--d-accent);
 }
+.agy-color-reset {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--d-ink-3);
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.agy-color-tile[data-custom="true"] .agy-color-reset {
+  display: inline-flex;
+}
+.agy-color-reset:hover {
+  background: var(--d-hover);
+  color: var(--d-danger);
+}
 
 /* Save Custom Theme Row & Saved Chips */
 .agy-save-row {
-  margin-top: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -766,7 +987,7 @@ const DRAWER_CSS = `
 .agy-text-input {
   flex: 1;
   min-width: 0;
-  height: 26px;
+  height: 27px;
   padding: 0 8px;
   border-radius: 7px;
   border: 1px solid var(--d-border);
@@ -785,11 +1006,19 @@ const DRAWER_CSS = `
   flex-wrap: wrap;
   gap: 5px;
 }
+.agy-saved-empty {
+  padding: 16px 10px;
+  border-radius: 9px;
+  border: 1px dashed var(--d-border);
+  text-align: center;
+  font-size: 11px;
+  color: var(--d-ink-3);
+}
 .agy-saved-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 5px 3px 8px;
+  padding: 4px 6px 4px 8px;
   border-radius: 999px;
   border: 1px solid var(--d-border);
   background: var(--d-bg-subtle);
@@ -805,13 +1034,19 @@ const DRAWER_CSS = `
 .agy-saved-chip[data-active="true"] {
   border-color: var(--d-accent);
   background: var(--d-accent-soft);
+  box-shadow: 0 0 0 1px var(--d-accent);
   font-weight: 600;
 }
 .agy-chip-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 150px;
+  max-width: 165px;
+}
+.agy-chip-meta {
+  font-size: 9.5px;
+  color: var(--d-ink-3);
+  flex-shrink: 0;
 }
 .agy-saved-dots {
   display: inline-flex;
@@ -922,7 +1157,7 @@ const DRAWER_CSS = `
   text-overflow: ellipsis;
 }
 .agy-pill-toggle {
-  height: 20px;
+  height: 21px;
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--d-border);
@@ -936,12 +1171,6 @@ const DRAWER_CSS = `
 .agy-pill-toggle:hover {
   background: var(--d-hover);
   color: var(--d-ink);
-}
-.agy-pill-toggle[aria-pressed="true"] {
-  border-color: var(--d-accent);
-  background: var(--d-accent-soft);
-  color: var(--d-accent);
-  font-weight: 600;
 }
 .agy-pattern-card {
   display: flex;
@@ -984,34 +1213,6 @@ const DRAWER_CSS = `
   white-space: nowrap;
 }
 
-/* Per-Panel Soft-Light Glass 2-Column Micro-Card Grid */
-.agy-glass-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.agy-glass-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 6px 8px 5px;
-  border-radius: 8px;
-  border: 1px solid var(--d-divider);
-  background: var(--d-bg-subtle);
-}
-.agy-glass-tile-wide {
-  grid-column: 1 / -1;
-}
-.agy-glass-tile .agy-control-label {
-  font-size: 10.5px;
-}
-.agy-glass-tile .agy-slider-val {
-  font-size: 10.5px;
-}
-.agy-glass-tile .agy-range {
-  margin: 2px 0 0;
-}
-
 /* Sliders */
 .agy-slider-group {
   display: flex;
@@ -1037,6 +1238,19 @@ const DRAWER_CSS = `
   font-weight: 500;
   color: var(--d-ink-2);
   font-variant-numeric: tabular-nums;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+.agy-slider-val[data-modified="true"] {
+  color: var(--d-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.agy-slider-val[data-modified="true"]:hover {
+  background: var(--d-accent-soft);
 }
 .agy-range {
   -webkit-appearance: none;
@@ -1116,7 +1330,7 @@ const DRAWER_CSS = `
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
-  margin-top: 8px;
+  margin-top: 9px;
 }
 .agy-field {
   display: flex;
@@ -1193,7 +1407,7 @@ const DRAWER_CSS = `
   gap: 6px;
 }
 .agy-btn {
-  height: 26px;
+  height: 27px;
   padding: 0 10px;
   border-radius: 7px;
   border: 1px solid var(--d-border);
@@ -1223,17 +1437,24 @@ const DRAWER_CSS = `
 }
 .agy-btn-danger {
   color: var(--d-danger);
-  border-color: rgba(220, 38, 38, 0.30);
+  border-color: rgba(220, 38, 38, 0.34);
   background: transparent;
 }
 .agy-btn-danger:hover {
-  background: rgba(220, 38, 38, 0.08);
+  background: var(--d-danger-soft);
+}
+.agy-btn-danger[data-confirm="true"] {
+  background: var(--d-danger);
+  border-color: var(--d-danger);
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .agy-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 7px 13px;
   border-top: 1px solid var(--d-divider);
   background: var(--d-bg-subtle);
@@ -1276,6 +1497,11 @@ export function buildDrawerExpression({
     patterns: initialState.patterns || getPatternCatalog(),
     decorPacks: initialState.decorPacks || getDecorCatalog(),
     quickAccents: initialState.quickAccents || QUICK_ACCENTS,
+    defaults: {
+      glass: DEFAULT_GLASS_OPACITY,
+      overlay: DEFAULT_OVERLAY_GLASS_OPACITY,
+      drawer: DEFAULT_DRAWER_GLASS_OPACITY,
+    },
     drawerGlass,
     initialState: {
       ...initialState,
@@ -1287,7 +1513,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.8.1';
+  const DRAWER_VER = '4.0.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1321,9 +1547,17 @@ export function buildDrawerExpression({
       monoFonts: Array.isArray(CFG.initialState?.monoFonts) ? CFG.initialState.monoFonts : [{ label: 'System Default', value: '' }],
       drawerGlass: CFG.initialState?.drawerGlass || CFG.drawerGlass || null,
       open: false,
-      activeTab: 'colors',
+      activeTab: 'themes',
+      themeFilter: 'all',
+      bgMode: (CFG.initialState?.config?.wallpaper === 'custom') ? 'custom' : 'pattern',
+      groupOpen: { chrome: true, chat: true, overlay: true },
+      lastDecorPack: (CFG.initialState?.config?.decorPack && CFG.initialState.config.decorPack !== 'none')
+        ? CFG.initialState.config.decorPack
+        : 'botanical',
       advancedOpen: false,
+      resetConfirm: false,
       cssDirty: false,
+      lastGalleryTone: null,
     };
 
     const el = (tag, props = {}, children = []) => {
@@ -1571,17 +1805,51 @@ export function buildDrawerExpression({
     const rootWrap = el('div', { className: 'agy-root', attrs: { 'data-tone': 'light' } });
     shadow.appendChild(rootWrap);
 
+    const detectDarkTone = () => {
+      const mode = state.config?.themeMode;
+      if (mode === 'dark') return true;
+      if (mode === 'light') return false;
+      const curAttr = document.documentElement?.getAttribute('data-agy-pure-theme');
+      if (curAttr === 'dark') return true;
+      if (curAttr === 'light') return false;
+      return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
+    };
+
+    const getCurrentPresetMeta = () => state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
+
+    const getIdleStatusText = () => {
+      if (state.config.paused) return '已暂停 · 当前为原版外观';
+      const p = getCurrentPresetMeta();
+      const tone = detectDarkTone() ? '深色' : '浅色';
+      return (p.label || '晴空浅蓝') + ' · ' + tone;
+    };
+
     let statusTimer = null;
-    const statusEl = el('span', { className: 'agy-status', text: '全界面 11 面板独立柔光玻璃 · 实时生效' });
+    const statusEl = el('span', { className: 'agy-status', text: '晴空浅蓝 · 浅色' });
     const setStatus = (msg, kind = 'idle') => {
       clearTimeout(statusTimer);
       statusEl.textContent = msg;
       statusEl.setAttribute('data-kind', kind);
       if (kind !== 'idle') {
         statusTimer = setTimeout(() => {
-          statusEl.textContent = '全界面 11 面板独立柔光玻璃 · 实时生效';
+          statusEl.textContent = getIdleStatusText();
           statusEl.setAttribute('data-kind', 'idle');
-        }, 2800);
+        }, 2400);
+      }
+    };
+
+    // Panel Hover Highlight helper (C2)
+    const setHighlightPanel = panelId => {
+      if (panelId === 'drawer') {
+        document.documentElement?.removeAttribute?.('data-agy-highlight-panel');
+        panel.setAttribute('data-hl', 'true');
+        return;
+      }
+      panel.removeAttribute('data-hl');
+      if (panelId) {
+        document.documentElement?.setAttribute?.('data-agy-highlight-panel', panelId);
+      } else {
+        document.documentElement?.removeAttribute?.('data-agy-highlight-panel');
       }
     };
 
@@ -1602,7 +1870,7 @@ export function buildDrawerExpression({
             const res = await callRpc('patchConfig', patch);
             if (res?.ok && res.state) {
               applyIncomingState(res.state);
-              setStatus('已保存并实时更新', 'ok');
+              setStatus('已保存', 'ok');
             } else if (res?.error) {
               setStatus(formatFriendlyError(res.error), 'error');
             }
@@ -1631,22 +1899,12 @@ export function buildDrawerExpression({
       if (immediate) {
         void flushPatch();
       } else {
-        patchTimer = setTimeout(() => void flushPatch(), 90);
+        patchTimer = setTimeout(() => void flushPatch(), 70);
       }
     };
 
-    const detectDarkTone = () => {
-      const mode = state.config?.themeMode;
-      if (mode === 'dark') return true;
-      if (mode === 'light') return false;
-      const curAttr = document.documentElement?.getAttribute('data-agy-pure-theme');
-      if (curAttr === 'dark') return true;
-      if (curAttr === 'light') return false;
-      return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
-    };
-
     const getEffectiveDefaults = () => {
-      const p = state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
+      const p = getCurrentPresetMeta();
       const isDark = detectDarkTone();
       const sw = (!isDark && p.lightSwatches)
         ? p.lightSwatches
@@ -1661,6 +1919,12 @@ export function buildDrawerExpression({
         foreground: sw.ink || '#172530',
         codeColor: sw.code || '#15803D',
       };
+    };
+
+    const getDefaultGlassVal = key => {
+      if (key === 'glassOverlayOpacity') return CFG.defaults.overlay;
+      if (key === 'glassDrawerOpacity') return CFG.defaults.drawer;
+      return CFG.defaults.glass;
     };
 
     let hostTriggerBtn = null;
@@ -1693,7 +1957,11 @@ export function buildDrawerExpression({
 
     const setOpen = next => {
       state.open = Boolean(next);
-      if (state.open) syncPanelPosition();
+      if (state.open) {
+        syncPanelPosition();
+      } else {
+        setHighlightPanel('');
+      }
       panel.setAttribute('data-open', String(state.open));
       syncTriggerStates();
       if (state.open) {
@@ -1703,26 +1971,23 @@ export function buildDrawerExpression({
       }
     };
 
-    const createHostTrigger = () => {
-      const btn = el('button', {
-        type: 'button',
-        attrs: {
-          [CFG.triggerAttr]: '1',
-          'aria-label': 'AGY Pure Theme 主题配色工坊 (Alt+Shift+T)',
-          title: '主题配色工坊 (Alt+Shift+T)',
-          'aria-expanded': String(state.open),
-          'data-paused': String(Boolean(state.config.paused)),
-        },
-        onClick: e => {
-          e.stopPropagation();
-          setOpen(!state.open);
-        },
-      }, [
-        makePaletteIcon(15),
-        el('span', { className: 'agy-tb-dot' }),
-      ]);
-      return btn;
-    };
+    const createHostTrigger = () => el('button', {
+      type: 'button',
+      attrs: {
+        [CFG.triggerAttr]: '1',
+        'aria-label': 'AGY Pure Theme 主题配色工坊 (Alt+Shift+T)',
+        title: '主题配色工坊 (Alt+Shift+T)',
+        'aria-expanded': String(state.open),
+        'data-paused': String(Boolean(state.config.paused)),
+      },
+      onClick: e => {
+        e.stopPropagation();
+        setOpen(!state.open);
+      },
+    }, [
+      makePaletteIcon(15),
+      el('span', { className: 'agy-tb-dot' }),
+    ]);
 
     const fallbackTriggerBtn = el('button', {
       type: 'button',
@@ -1783,7 +2048,9 @@ export function buildDrawerExpression({
       syncTriggerStates();
     };
 
-    // Header
+    // ==================== STICKY HEADER & QUICK MODE BAR ====================
+
+    const brandPresetPill = el('span', { className: 'agy-brand-pill', text: '晴空浅蓝' });
     const compareBtn = el('button', {
       type: 'button',
       className: 'agy-compare-btn',
@@ -1796,6 +2063,7 @@ export function buildDrawerExpression({
       el('div', { className: 'agy-brand' }, [
         makePaletteIcon(15),
         el('span', { className: 'agy-brand-title', text: 'AGY Pure Theme' }),
+        brandPresetPill,
       ]),
       el('div', { className: 'agy-header-actions' }, [
         compareBtn,
@@ -1808,50 +2076,350 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 2-Tab Navigation
-    const tabColorsBtn = el('button', {
-      type: 'button',
-      className: 'agy-tab-btn',
-      text: '配色定制',
-      attrs: { role: 'tab', 'aria-selected': 'true' },
-      onClick: () => switchTab('colors'),
-    });
-    const tabDecorBtn = el('button', {
-      type: 'button',
-      className: 'agy-tab-btn',
-      text: '画布与装饰',
-      attrs: { role: 'tab', 'aria-selected': 'false' },
-      onClick: () => switchTab('decor'),
-    });
-    const tabsBar = el('div', { className: 'agy-tabs', attrs: { role: 'tablist' } }, [
-      tabColorsBtn,
-      tabDecorBtn,
+    const modeButtons = new Map();
+    const modeSeg = el('div', { className: 'agy-seg' });
+    for (const [val, label] of [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']]) {
+      const b = el('button', {
+        type: 'button',
+        className: 'agy-seg-btn',
+        text: label,
+        attrs: { 'aria-pressed': 'false' },
+        onClick: () => sendPatch({ themeMode: val, paused: false }),
+      });
+      modeButtons.set(val, b);
+      modeSeg.appendChild(b);
+    }
+    const modeStrip = el('div', { className: 'agy-mode-strip' }, [
+      el('span', { className: 'agy-control-label', text: '明暗模式' }),
+      modeSeg,
     ]);
 
-    const paneColors = el('div', { className: 'agy-tab-pane' });
-    const paneDecor = el('div', { className: 'agy-tab-pane', hidden: true });
+    // ==================== 4-TAB NAVIGATION ====================
 
-    const switchTab = tab => {
-      state.activeTab = tab === 'decor' ? 'decor' : 'colors';
-      tabColorsBtn.setAttribute('aria-selected', String(state.activeTab === 'colors'));
-      tabDecorBtn.setAttribute('aria-selected', String(state.activeTab === 'decor'));
-      paneColors.hidden = state.activeTab !== 'colors';
-      paneDecor.hidden = state.activeTab !== 'decor';
+    const TAB_DEFS = [
+      ['themes', '主题'],
+      ['material', '材质'],
+      ['colors', '配色'],
+      ['appearance', '外观'],
+    ];
+    const tabButtons = new Map();
+    const tabPanes = new Map();
+    const tabsBar = el('div', { className: 'agy-tabs', attrs: { role: 'tablist' } });
+
+    const switchTab = tabId => {
+      const valid = tabPanes.has(tabId) ? tabId : 'themes';
+      state.activeTab = valid;
+      setHighlightPanel('');
+      for (const [id, btn] of tabButtons.entries()) {
+        btn.setAttribute('aria-selected', String(id === valid));
+      }
+      for (const [id, pane] of tabPanes.entries()) {
+        pane.hidden = id !== valid;
+      }
     };
 
-    // ---------------- TAB 1: COLORS & CUSTOM STUDIO ----------------
+    for (const [id, label] of TAB_DEFS) {
+      const btn = el('button', {
+        type: 'button',
+        className: 'agy-tab-btn',
+        text: label,
+        attrs: { role: 'tab', 'data-tab': id, 'aria-selected': String(id === 'themes') },
+        onClick: () => switchTab(id),
+      });
+      const pane = el('div', { className: 'agy-tab-pane', hidden: id !== 'themes', attrs: { 'data-pane': id } });
+      tabButtons.set(id, btn);
+      tabPanes.set(id, pane);
+      tabsBar.appendChild(btn);
+    }
 
+    const paneThemes = tabPanes.get('themes');
+    const paneMaterial = tabPanes.get('material');
+    const paneColors = tabPanes.get('colors');
+    const paneAppearance = tabPanes.get('appearance');
+
+    // ==================== SHARED CONTROLS BUILDERS ====================
+
+    const makeSwitchRow = (title, sub, onToggle) => {
+      const btn = el('button', {
+        type: 'button',
+        className: 'agy-switch',
+        attrs: { role: 'switch', 'aria-checked': 'false', 'aria-label': title },
+        onClick: () => onToggle(btn.getAttribute('aria-checked') !== 'true'),
+      }, [el('span', { className: 'agy-switch-knob' })]);
+      const row = el('div', { className: 'agy-switch-row' }, [
+        el('div', { className: 'agy-switch-text' }, [
+          el('span', { className: 'agy-control-label', text: title }),
+          sub ? el('span', { className: 'agy-switch-sub', text: sub }) : null,
+        ]),
+        btn,
+      ]);
+      return { row, btn };
+    };
+
+    const makeSlider = ({ label, min, max, step, format, getDefault = null, onInput }) => {
+      const resetToDefault = () => {
+        if (typeof getDefault !== 'function') return;
+        const defVal = getDefault();
+        if (defVal === undefined || defVal === null) return;
+        input.value = String(defVal);
+        valEl.textContent = format(defVal);
+        valEl.setAttribute('data-modified', 'false');
+        onInput(defVal, true);
+      };
+      const valEl = el('button', {
+        type: 'button',
+        className: 'agy-slider-val',
+        text: '',
+        attrs: { 'data-modified': 'false', title: typeof getDefault === 'function' ? '点击或双击滑块恢复默认' : '' },
+        onClick: () => {
+          if (valEl.getAttribute('data-modified') === 'true') resetToDefault();
+        },
+      });
+      const input = el('input', {
+        type: 'range',
+        className: 'agy-range',
+        attrs: { min, max, step },
+        onInput: () => {
+          const n = Number(input.value);
+          valEl.textContent = format(n);
+          if (typeof getDefault === 'function') {
+            valEl.setAttribute('data-modified', String(Math.abs(n - getDefault()) > 0.001));
+          }
+          onInput(n, false);
+        },
+        onChange: () => onInput(Number(input.value), true),
+        onDblclick: () => resetToDefault(),
+      });
+      const row = el('div', { className: 'agy-slider-row' }, [
+        el('div', { className: 'agy-slider-head' }, [
+          el('span', { className: 'agy-control-label', text: label }),
+          valEl,
+        ]),
+        input,
+      ]);
+      const setVal = v => {
+        input.value = String(v);
+        valEl.textContent = format(v);
+        if (typeof getDefault === 'function') {
+          const defVal = getDefault();
+          const mod = Math.abs(Number(v) - Number(defVal)) > 0.001;
+          valEl.setAttribute('data-modified', String(mod));
+          valEl.title = mod ? ('点击恢复默认 (' + format(defVal) + ')') : '当前为默认值';
+        }
+      };
+      return { row, input, valEl, format, setVal };
+    };
+
+    const isSnapshotActive = item => {
+      const c = state.config || {};
+      if (c.paused || c.preset !== item.preset || c.themeMode !== item.themeMode) return false;
+      if ((c.canvasPattern || '') !== (item.canvasPattern || '')) return false;
+      if ((c.decorPack || '') !== (item.decorPack || '')) return false;
+      const a = JSON.stringify(c.customColors || {});
+      const b = JSON.stringify(item.customColors || {});
+      if (a !== b) return false;
+      if (item.wallpaper !== undefined && c.wallpaper !== item.wallpaper) return false;
+      if (item.wallpaper === 'custom' && (c.wallpaperPath || '') !== (item.wallpaperPath || '')) return false;
+      return true;
+    };
+
+    const applySavedSnapshot = item => {
+      const cc = item.customColors || {};
+      const patch = {
+        preset: item.preset,
+        themeMode: item.themeMode,
+        customColors: Object.keys(cc).length ? cc : null,
+        canvasPattern: item.canvasPattern,
+        decorPack: item.decorPack,
+        paused: false,
+      };
+      if (item.patternOpacity !== undefined) patch.patternOpacity = item.patternOpacity;
+      if (item.wallpaper !== undefined) patch.wallpaper = item.wallpaper;
+      if (item.wallpaperPath !== undefined) patch.wallpaperPath = item.wallpaperPath;
+      if (item.wallpaperScrim !== undefined) patch.wallpaperScrim = item.wallpaperScrim;
+      if (item.wallpaperBlur !== undefined) patch.wallpaperBlur = item.wallpaperBlur;
+      if (item.glassOpacities && typeof item.glassOpacities === 'object') {
+        Object.assign(patch, item.glassOpacities);
+      }
+      if (item.glassBlur !== undefined) patch.glassBlur = item.glassBlur;
+      if (typeof item.sidebarAccents === 'boolean') patch.sidebarAccents = item.sidebarAccents;
+      if (item.cornerRadius !== undefined) patch.cornerRadius = item.cornerRadius;
+      if (item.proseLineHeight !== undefined) patch.proseLineHeight = item.proseLineHeight;
+      if (item.uiFont !== undefined) patch.uiFont = item.uiFont;
+      if (item.monoFont !== undefined) patch.monoFont = item.monoFont;
+      if (patch.wallpaper === 'custom') state.bgMode = 'custom';
+      else if (patch.wallpaper === 'none') state.bgMode = 'pattern';
+      sendPatch(patch, true);
+    };
+
+    const renderSavedChipsInto = (container, { showEmpty = false } = {}) => {
+      container.replaceChildren();
+      const list = Array.isArray(state.config.savedThemes) ? state.config.savedThemes : [];
+      if (!list.length) {
+        if (showEmpty) {
+          container.hidden = false;
+          container.appendChild(el('div', {
+            className: 'agy-saved-empty',
+            text: '暂无已保存方案 — 调整好主题、壁纸与面板透明度后，点击下方即可保存完整快照',
+          }));
+        } else {
+          container.hidden = true;
+        }
+        return;
+      }
+      container.hidden = false;
+      for (const item of list) {
+        const base = state.presets.find(p => p.id === item.preset) || state.presets[0] || {};
+        const sw = (item.themeMode === 'dark' && base.darkSwatches)
+          ? base.darkSwatches
+          : (item.themeMode === 'light' && base.lightSwatches)
+            ? base.lightSwatches
+            : (base.swatches || {});
+        const cc = item.customColors || {};
+        const c1 = cc.sidebar || sw.sidebar || '#E4F2FE';
+        const c2 = cc.canvas || sw.canvas || '#F8FCFF';
+        const c3 = cc.accent || sw.accent || '#0EA5E9';
+        const active = isSnapshotActive(item);
+        const metaParts = [item.themeMode === 'dark' ? '深' : item.themeMode === 'light' ? '浅' : '自动'];
+        if (item.wallpaper === 'custom' && item.wallpaperPath) metaParts.push('壁纸');
+
+        const chip = el('div', {
+          className: 'agy-saved-chip',
+          attrs: {
+            role: 'button',
+            tabindex: '0',
+            'data-active': String(active),
+            title: '点击应用完整方案「' + item.name + '」',
+          },
+          onClick: () => applySavedSnapshot(item),
+          onKeydown: e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              applySavedSnapshot(item);
+            }
+          },
+        }, [
+          el('span', { className: 'agy-saved-dots' }, [
+            el('span', { className: 'agy-saved-dot', style: { background: c1 } }),
+            el('span', { className: 'agy-saved-dot', style: { background: c2 } }),
+            el('span', { className: 'agy-saved-dot', style: { background: c3 } }),
+          ]),
+          el('span', { className: 'agy-chip-name', text: item.name }),
+          el('span', { className: 'agy-chip-meta', text: metaParts.join('·') }),
+          el('button', {
+            type: 'button',
+            className: 'agy-saved-del',
+            text: '×',
+            attrs: { 'aria-label': '删除方案 ' + item.name },
+            onClick: async e => {
+              e.stopPropagation();
+              try {
+                const res = await callRpc('deleteCustomTheme', { id: item.id });
+                if (res?.ok && res.state) {
+                  applyIncomingState(res.state);
+                  setStatus('已删除方案', 'ok');
+                }
+              } catch (err) {
+                setStatus(formatFriendlyError(err), 'error');
+              }
+            },
+          }),
+        ]);
+        container.appendChild(chip);
+      }
+    };
+
+    // ==================== TAB 1: THEMES & SAVED SNAPSHOTS ====================
+
+    const filterBar = el('div', { className: 'agy-filter-bar' });
+    const filterButtons = new Map();
+    const FILTER_DEFS = [
+      ['all', '全部'],
+      ['classic', '经典'],
+      ['season', '四季'],
+      ['special', '典藏'],
+      ['saved', '我的方案'],
+    ];
+    for (const [fid, flabel] of FILTER_DEFS) {
+      const b = el('button', {
+        type: 'button',
+        className: 'agy-filter-pill',
+        text: flabel,
+        attrs: { 'aria-pressed': String(fid === 'all'), 'data-filter': fid },
+        onClick: () => {
+          state.themeFilter = fid;
+          syncThemeFilterVisibility();
+        },
+      });
+      filterButtons.set(fid, b);
+      filterBar.appendChild(b);
+    }
+
+    const classicBlock = el('div');
+    const classicHead = el('div', { className: 'agy-sub-head' }, [
+      el('span', { className: 'agy-section-title', text: '精选纯色 · 经典 6 套' }),
+      el('span', { className: 'agy-badge-hint', text: '语义绿代码' }),
+    ]);
     const galleryEl = el('div', { className: 'agy-gallery' });
-    const seasonGalleryEl = el('div', { className: 'agy-gallery' });
+    classicBlock.appendChild(classicHead);
+    classicBlock.appendChild(galleryEl);
+
+    const seasonBlock = el('div');
     const seasonHeaderEl = el('div', { className: 'agy-sub-head' }, [
       el('span', { className: 'agy-section-title', text: '春夏秋冬 · 四季主题' }),
       el('span', { className: 'agy-swatch-tag', text: '淡雅季节风物' }),
     ]);
-    const specialGalleryEl = el('div', { className: 'agy-special-list' });
+    const seasonGalleryEl = el('div', { className: 'agy-gallery' });
+    seasonBlock.appendChild(seasonHeaderEl);
+    seasonBlock.appendChild(seasonGalleryEl);
+
+    const specialBlock = el('div');
     const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [
       el('span', { className: 'agy-section-title', text: '特别限定 · 典藏双态' }),
       el('span', { className: 'agy-swatch-tag', text: '零深蓝 · 昼夜双态' }),
     ]);
+    const specialGalleryEl = el('div', { className: 'agy-special-list' });
+    specialBlock.appendChild(specialHeaderEl);
+    specialBlock.appendChild(specialGalleryEl);
+
+    const savedBlock = el('div');
+    const savedBlockHead = el('div', { className: 'agy-sub-head' }, [
+      el('span', { className: 'agy-section-title', text: '我的完整外观方案' }),
+      el('span', { className: 'agy-swatch-tag', text: '含壁纸与11面板透明度' }),
+    ]);
+    const themesSavedListEl = el('div', { className: 'agy-saved-list' });
+    const quickSaveNameInput = el('input', {
+      type: 'text',
+      className: 'agy-text-input',
+      attrs: { placeholder: '命名并保存当前完整方案...', maxlength: '24' },
+    });
+    const doSaveSnapshot = async inputNode => {
+      try {
+        const res = await callRpc('saveCustomTheme', { name: inputNode.value });
+        if (res?.ok && res.state) {
+          inputNode.value = '';
+          applyIncomingState(res.state);
+          setStatus('已保存完整外观方案', 'ok');
+        } else if (res?.error) {
+          setStatus(formatFriendlyError(res.error), 'error');
+        }
+      } catch (err) {
+        setStatus(formatFriendlyError(err), 'error');
+      }
+    };
+    const quickSaveBtn = el('button', {
+      type: 'button',
+      className: 'agy-btn agy-btn-primary',
+      text: '保存方案',
+      onClick: () => void doSaveSnapshot(quickSaveNameInput),
+    });
+    savedBlock.appendChild(savedBlockHead);
+    savedBlock.appendChild(themesSavedListEl);
+    savedBlock.appendChild(el('div', { className: 'agy-save-row', style: { marginTop: '8px' } }, [
+      quickSaveNameInput,
+      quickSaveBtn,
+    ]));
+
     const presetButtons = new Map();
 
     const makeMiniWin = (sw, extraClass = '') => el('div', { className: 'agy-mini-win' + (extraClass ? ' ' + extraClass : '') }, [
@@ -1876,8 +2444,24 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    const makePresetCard = preset => {
-      const sw = preset.swatches || {};
+    const handlePresetClick = preset => {
+      const isDualMode = Boolean(preset.lightSwatches || preset.darkSwatches);
+      const curMode = state.config.themeMode;
+      const patch = { preset: preset.id, paused: false };
+      if (isDualMode && (curMode === 'light' || curMode === 'dark')) {
+        patch.themeMode = curMode;
+      }
+      sendPatch(patch, true);
+    };
+
+    const getDynamicSwatches = (preset, isDark) => {
+      if (isDark && preset.darkSwatches) return preset.darkSwatches;
+      if (!isDark && preset.lightSwatches) return preset.lightSwatches;
+      return preset.swatches || {};
+    };
+
+    const makePresetCard = (preset, isDark) => {
+      const sw = getDynamicSwatches(preset, isDark);
       const mini = makeMiniWin(sw);
 
       const tagNode = preset.seasonTag
@@ -1895,7 +2479,7 @@ export function buildDrawerExpression({
         type: 'button',
         className: 'agy-swatch-card',
         attrs: { 'aria-pressed': 'false', title: preset.tagline || preset.label },
-        onClick: () => sendPatch({ preset: preset.id, paused: false }),
+        onClick: () => handlePresetClick(preset),
       }, [
         mini,
         el('div', { className: 'agy-swatch-meta' }, [
@@ -1905,8 +2489,8 @@ export function buildDrawerExpression({
       ]);
     };
 
-    const makeSpecialCard = preset => {
-      const sw = preset.swatches || {};
+    const makeSpecialCard = (preset, isDark) => {
+      const sw = getDynamicSwatches(preset, isDark);
       const mini = makeMiniWin(sw, 'agy-featured-mini');
       const starBadge = preset.glyph === 'quill'
         ? svgEl('0 0 24 24', 15, [
@@ -1935,7 +2519,7 @@ export function buildDrawerExpression({
         type: 'button',
         className: 'agy-featured-card',
         attrs: { 'aria-pressed': 'false', title: preset.tagline || preset.label },
-        onClick: () => sendPatch({ preset: preset.id, paused: false }),
+        onClick: () => handlePresetClick(preset),
       }, [
         mini,
         el('div', { className: 'agy-featured-info' }, [
@@ -1948,65 +2532,402 @@ export function buildDrawerExpression({
       ]);
     };
 
+    const syncThemeFilterVisibility = () => {
+      const f = state.themeFilter;
+      for (const [id, btn] of filterButtons.entries()) {
+        btn.setAttribute('aria-pressed', String(id === f));
+      }
+      const savedCount = Array.isArray(state.config.savedThemes) ? state.config.savedThemes.length : 0;
+      const savedBtn = filterButtons.get('saved');
+      if (savedBtn) savedBtn.textContent = savedCount > 0 ? ('我的方案 (' + savedCount + ')') : '我的方案';
+
+      classicBlock.hidden = !(f === 'all' || f === 'classic');
+      seasonBlock.hidden = !(f === 'all' || f === 'season');
+      specialBlock.hidden = !(f === 'all' || f === 'special');
+      savedBlock.hidden = !(f === 'saved' || (f === 'all' && savedCount > 0));
+      renderSavedChipsInto(themesSavedListEl, { showEmpty: f === 'saved' });
+    };
+
     const buildGallery = () => {
+      const isDark = detectDarkTone();
+      state.lastGalleryTone = isDark;
       galleryEl.replaceChildren();
       seasonGalleryEl.replaceChildren();
       specialGalleryEl.replaceChildren();
       presetButtons.clear();
-      let seasonCount = 0;
-      let specialCount = 0;
       for (const preset of state.presets) {
         if (preset.group === 'special') {
-          const btn = makeSpecialCard(preset);
+          const btn = makeSpecialCard(preset, isDark);
           presetButtons.set(preset.id, btn);
-          specialCount += 1;
           specialGalleryEl.appendChild(btn);
         } else if (preset.group === 'season') {
-          const btn = makePresetCard(preset);
+          const btn = makePresetCard(preset, isDark);
           presetButtons.set(preset.id, btn);
-          seasonCount += 1;
           seasonGalleryEl.appendChild(btn);
         } else {
-          const btn = makePresetCard(preset);
+          const btn = makePresetCard(preset, isDark);
           presetButtons.set(preset.id, btn);
           galleryEl.appendChild(btn);
         }
       }
-      seasonHeaderEl.hidden = seasonCount === 0;
-      seasonGalleryEl.hidden = seasonCount === 0;
-      specialHeaderEl.hidden = specialCount === 0;
-      specialGalleryEl.hidden = specialCount === 0;
+      syncThemeFilterVisibility();
     };
 
-    const modeButtons = new Map();
-    const modeSeg = el('div', { className: 'agy-seg' });
-    for (const [val, label] of [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']]) {
+    paneThemes.appendChild(el('div', { className: 'agy-section' }, [
+      filterBar,
+      classicBlock,
+      seasonBlock,
+      specialBlock,
+      savedBlock,
+    ]));
+
+    // ==================== TAB 2: MATERIAL (WALLPAPER/PATTERN + 11 SOFT-LIGHT GLASS PANELS) ====================
+
+    // Section 2.1: Mutually Exclusive Canvas Background (Pure Pattern vs Custom Image)
+    const bgModeSeg = el('div', { className: 'agy-seg agy-seg-compact' });
+    const bgModeBtns = new Map();
+    const patternSubPane = el('div');
+    const customImgSubPane = el('div', { hidden: true });
+
+    const syncBgModeView = () => {
+      const isCustom = state.bgMode === 'custom';
+      bgModeBtns.get('pattern')?.setAttribute('aria-pressed', String(!isCustom));
+      bgModeBtns.get('custom')?.setAttribute('aria-pressed', String(isCustom));
+      patternSubPane.hidden = isCustom;
+      customImgSubPane.hidden = !isCustom;
+    };
+
+    for (const [id, label] of [['pattern', '纯色底纹'], ['custom', '自定义图片']]) {
       const b = el('button', {
         type: 'button',
         className: 'agy-seg-btn',
         text: label,
-        attrs: { 'aria-pressed': 'false' },
-        onClick: () => sendPatch({ themeMode: val, paused: false }),
+        attrs: { 'aria-pressed': String(id === state.bgMode) },
+        onClick: () => {
+          state.bgMode = id;
+          syncBgModeView();
+          if (id === 'pattern') {
+            if (state.config.wallpaper !== 'none') sendPatch({ wallpaper: 'none' }, true);
+          } else {
+            const targetWp = state.config.wallpaperPath || state.wallpapers[0]?.name || '';
+            if (targetWp) {
+              sendPatch({ wallpaper: 'custom', wallpaperPath: targetWp, paused: false }, true);
+            }
+          }
+        },
       });
-      modeButtons.set(val, b);
-      modeSeg.appendChild(b);
+      bgModeBtns.set(id, b);
+      bgModeSeg.appendChild(b);
     }
 
-    const presetsSection = el('div', { className: 'agy-section' }, [
+    // 2.1a Pattern Sub-pane
+    const patternGrid = el('div', { className: 'agy-pattern-grid' });
+    const patternButtons = new Map();
+    for (const pat of state.patterns) {
+      const btn = el('button', {
+        type: 'button',
+        className: 'agy-pattern-card',
+        attrs: { 'aria-pressed': 'false', title: pat.desc || pat.label },
+        onClick: () => sendPatch({ wallpaper: 'none', canvasPattern: pat.id, paused: false }),
+      }, [
+        el('div', { className: 'agy-pattern-thumb' }, [makePatternPreviewSvg(pat.id)]),
+        el('span', { className: 'agy-pattern-name', text: pat.label }),
+      ]);
+      patternButtons.set(pat.id, btn);
+      patternGrid.appendChild(btn);
+    }
+    const patternOpacitySlider = makeSlider({
+      label: '底纹浓度',
+      min: 0.03,
+      max: 0.20,
+      step: 0.01,
+      format: v => Math.round(v * 100) + '%',
+      getDefault: () => getCurrentPresetMeta().patternOpacity ?? 0.08,
+      onInput: (v, imm) => sendPatch({ patternOpacity: Number(v.toFixed(2)) }, imm),
+    });
+    patternSubPane.appendChild(patternGrid);
+    patternSubPane.appendChild(el('div', { style: { marginTop: '8px' } }, [patternOpacitySlider.row]));
+
+    // 2.1b Custom Image Sub-pane (A1: Scrim + Blur only — redundant Opacity slider removed)
+    const wpFileInput = el('input', {
+      type: 'file',
+      className: 'agy-wp-file-input',
+      attrs: { accept: 'image/png,image/jpeg,image/webp' },
+      onChange: () => {
+        const file = wpFileInput.files?.[0];
+        wpFileInput.value = '';
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          setStatus('图片体积超过 10 MB 限制', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUri = typeof reader.result === 'string' ? reader.result : '';
+          if (!dataUri) return;
+          setStatus('正在导入本地背景图...', 'ok');
+          try {
+            const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri }, 25000);
+            if (res?.ok && res.state) {
+              state.bgMode = 'custom';
+              applyIncomingState(res.state);
+              setStatus('已应用自定义背景图', 'ok');
+            } else if (res?.error) {
+              setStatus(formatFriendlyError(res.error), 'error');
+            }
+          } catch (err) {
+            setStatus(formatFriendlyError(err), 'error');
+          }
+        };
+        reader.onerror = () => setStatus('读取本地图片失败', 'error');
+        reader.readAsDataURL(file);
+      },
+    });
+    const uploadWpBtn = el('button', {
+      type: 'button',
+      className: 'agy-btn agy-btn-primary',
+      text: '选择本地图片...',
+      onClick: () => wpFileInput.click(),
+    });
+    const wpHintEl = el('span', { className: 'agy-swatch-tag', text: 'PNG / JPG / WEBP ≤ 10 MB' });
+    const wpListEl = el('div', { className: 'agy-saved-list' });
+    const renderWallpapersList = () => {
+      wpListEl.replaceChildren();
+      const list = Array.isArray(state.wallpapers) ? state.wallpapers : [];
+      if (!list.length) {
+        wpListEl.hidden = true;
+        return;
+      }
+      wpListEl.hidden = false;
+      const curActive = state.config.wallpaper === 'custom' ? state.config.wallpaperPath : '';
+      for (const item of list) {
+        const isCurrent = Boolean(curActive && curActive === item.name);
+        const chip = el('div', {
+          className: 'agy-saved-chip',
+          attrs: {
+            role: 'button',
+            tabindex: '0',
+            'data-active': String(isCurrent),
+            title: '点击设为背景图：' + item.name,
+          },
+          onClick: () => sendPatch({ wallpaper: 'custom', wallpaperPath: item.name, paused: false }),
+          onKeydown: e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              sendPatch({ wallpaper: 'custom', wallpaperPath: item.name, paused: false });
+            }
+          },
+        }, [
+          el('span', { className: 'agy-chip-name', text: item.name }),
+          el('button', {
+            type: 'button',
+            className: 'agy-saved-del',
+            text: '×',
+            attrs: { 'aria-label': '删除背景图 ' + item.name },
+            onClick: async e => {
+              e.stopPropagation();
+              try {
+                const res = await callRpc('deleteWallpaper', { filename: item.name });
+                if (res?.ok && res.state) {
+                  applyIncomingState(res.state);
+                  setStatus('已移除本地背景图', 'ok');
+                }
+              } catch (err) {
+                setStatus(formatFriendlyError(err), 'error');
+              }
+            },
+          }),
+        ]);
+        wpListEl.appendChild(chip);
+      }
+    };
+
+    const wpScrimSlider = makeSlider({
+      label: '背景遮罩浓度（0% 原图 ~ 100% 纯底色）',
+      min: 0,
+      max: 1,
+      step: 0.02,
+      format: v => Math.round(v * 100) + '%',
+      getDefault: () => 0.62,
+      onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
+    });
+    const wpBlurSlider = makeSlider({
+      label: '背景图片柔焦',
+      min: 0,
+      max: 20,
+      step: 1,
+      format: v => Math.round(v) + ' px',
+      getDefault: () => 0,
+      onInput: (v, imm) => sendPatch({ wallpaperBlur: Math.round(v) }, imm),
+    });
+
+    customImgSubPane.appendChild(el('div', { className: 'agy-wp-actions' }, [wpFileInput, uploadWpBtn, wpHintEl]));
+    customImgSubPane.appendChild(wpListEl);
+    customImgSubPane.appendChild(el('div', { className: 'agy-slider-group', style: { marginTop: '9px' } }, [
+      wpScrimSlider.row,
+      wpBlurSlider.row,
+    ]));
+
+    const bgSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '精选纯色主题' }),
-        el('span', { className: 'agy-badge-hint', text: '语义绿代码' }),
+        el('span', { className: 'agy-section-title', text: '画布背景' }),
+        bgModeSeg,
       ]),
-      galleryEl,
-      seasonHeaderEl,
-      seasonGalleryEl,
-      specialHeaderEl,
-      specialGalleryEl,
-      el('div', { className: 'agy-control-row', style: { marginTop: '9px' } }, [
-        el('span', { className: 'agy-control-label', text: '明暗模式' }),
-        modeSeg,
-      ]),
+      patternSubPane,
+      customImgSubPane,
     ]);
+
+    // Section 2.2: Soft-Light Glass Master Scenes + 3 Spatial Panel Groups (11 Panels)
+    const GLASS_GROUPS = [
+      {
+        id: 'chrome',
+        title: '界面框架',
+        items: [
+          { key: 'glassTitlebarOpacity', panelId: 'titlebar', label: '顶部标题栏', title: '窗口最顶部菜单与标题栏' },
+          { key: 'glassToolbarOpacity', panelId: 'toolbar', label: '工作区工具栏', title: '对话顶部面包屑与文档工具栏' },
+          { key: 'glassSidebarOpacity', panelId: 'sidebar', label: '左侧边栏', title: '左侧对话列表与工作区导航栏' },
+          { key: 'glassRightPanelOpacity', panelId: 'rightPanel', label: '右侧概览面板', title: '右侧 Overview 与辅助分栏' },
+        ],
+      },
+      {
+        id: 'chat',
+        title: '对话与内容',
+        items: [
+          { key: 'glassBubbleOpacity', panelId: 'bubble', label: '我发的消息框', title: '用户发送的聊天消息气泡' },
+          { key: 'glassComposerOpacity', panelId: 'composer', label: '底部输入栏', title: '底部悬浮消息输入框卡片' },
+          { key: 'glassCardsOpacity', panelId: 'cards', label: '回复卡片引用', title: '步骤计划、变更文件卡、引用块与提示块' },
+          { key: 'glassCodeOpacity', panelId: 'code', label: '代码块与表格', title: 'Markdown 代码块与数据表格' },
+        ],
+      },
+      {
+        id: 'overlay',
+        title: '终端与浮层',
+        items: [
+          { key: 'glassTerminalOpacity', panelId: 'terminal', label: '底部终端面板', title: '底部内嵌终端与后台运行任务面板' },
+          { key: 'glassOverlayOpacity', panelId: 'overlay', label: '悬浮菜单弹窗', title: '斜杠 / 指令弹窗、模型选择、右键菜单与弹窗' },
+          { key: 'glassDrawerOpacity', panelId: 'drawer', label: '本设置面板（配色工坊抽屉）', title: '当前 AGY Pure Theme 设置抽屉', wide: true },
+        ],
+      },
+    ];
+    const ALL_GLASS_ITEMS = GLASS_GROUPS.flatMap(g => g.items);
+
+    const GLASS_SCENES = [
+      { id: 'airy', name: '清透', pct: 0.45 },
+      { id: 'balanced', name: '均衡', pct: 0.65 },
+      { id: 'steady', name: '稳重', pct: 0.88 },
+      { id: 'solid', name: '实底', pct: 1.0 },
+    ];
+    const sceneRow = el('div', { className: 'agy-scene-row' });
+    const sceneButtons = new Map();
+    for (const sc of GLASS_SCENES) {
+      const b = el('button', {
+        type: 'button',
+        className: 'agy-scene-btn',
+        attrs: { 'aria-pressed': 'false', title: '一键将全部 11 面板设为 ' + Math.round(sc.pct * 100) + '%' },
+        onClick: () => {
+          const patch = {};
+          for (const def of ALL_GLASS_ITEMS) patch[def.key] = sc.pct;
+          sendPatch(patch, true);
+        },
+      }, [
+        el('span', { className: 'agy-scene-name', text: sc.name }),
+        el('span', { className: 'agy-scene-pct', text: Math.round(sc.pct * 100) + '%' }),
+      ]);
+      sceneButtons.set(sc.id, b);
+      sceneRow.appendChild(b);
+    }
+
+    const glassResetBtn = el('button', {
+      type: 'button',
+      className: 'agy-pill-toggle',
+      text: '恢复默认',
+      attrs: { title: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 88% / 0 px）' },
+      onClick: () => {
+        const patch = { glassBlur: 0 };
+        for (const def of ALL_GLASS_ITEMS) patch[def.key] = getDefaultGlassVal(def.key);
+        sendPatch(patch, true);
+      },
+    });
+
+    const glassBlurSlider = makeSlider({
+      label: '全局柔光模糊（0 px 清透基准，全 11 面板同步）',
+      min: 0,
+      max: 20,
+      step: 1,
+      format: v => Math.round(v) + ' px',
+      getDefault: () => 0,
+      onInput: (v, imm) => sendPatch({ glassBlur: Math.round(v) }, imm),
+    });
+
+    const glassPanelSliders = new Map();
+    const groupRefs = new Map();
+    const groupsContainer = el('div', { style: { marginTop: '10px' } });
+
+    for (const grp of GLASS_GROUPS) {
+      const grid = el('div', { className: 'agy-glass-grid' });
+      for (const def of grp.items) {
+        const slider = makeSlider({
+          label: def.label,
+          min: 0,
+          max: 1,
+          step: 0.02,
+          format: v => Math.round(v * 100) + '%',
+          getDefault: () => getDefaultGlassVal(def.key),
+          onInput: (v, imm) => sendPatch({ [def.key]: Number(v.toFixed(2)) }, imm),
+        });
+        const tile = el('div', {
+          className: 'agy-glass-tile' + (def.wide ? ' agy-glass-tile-wide' : ''),
+          attrs: { title: def.title + '（双击滑块恢复默认）', 'data-glass-key': def.key, 'data-panel-id': def.panelId },
+          onPointerenter: () => setHighlightPanel(def.panelId),
+          onPointerleave: () => setHighlightPanel(''),
+          onFocusin: () => setHighlightPanel(def.panelId),
+          onFocusout: () => setHighlightPanel(''),
+        }, [slider.row]);
+        glassPanelSliders.set(def.key, slider);
+        grid.appendChild(tile);
+      }
+
+      const arrow = el('span', { text: '▾', style: { color: 'var(--d-ink-3)' } });
+      const body = el('div', { className: 'agy-group-body' }, [grid]);
+      const head = el('button', {
+        type: 'button',
+        className: 'agy-group-head',
+        attrs: { 'aria-expanded': 'true', 'data-modified': 'false' },
+        onClick: () => {
+          state.groupOpen[grp.id] = !state.groupOpen[grp.id];
+          const open = state.groupOpen[grp.id];
+          body.hidden = !open;
+          head.setAttribute('aria-expanded', String(open));
+          arrow.textContent = open ? '▾' : '▸';
+        },
+      }, [
+        el('span', { className: 'agy-group-head-left' }, [
+          el('span', { text: grp.title }),
+          el('span', { className: 'agy-group-count', text: '(' + grp.items.length + ')' }),
+          el('span', { className: 'agy-mod-dot', attrs: { title: '此分组有自定义浓度' } }),
+        ]),
+        arrow,
+      ]);
+
+      groupRefs.set(grp.id, { head, items: grp.items });
+      groupsContainer.appendChild(el('div', { className: 'agy-group-card' }, [head, body]));
+    }
+
+    const softGlassSection = el('div', { className: 'agy-section' }, [
+      el('div', { className: 'agy-section-head' }, [
+        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃（11 面板独立调节）' }),
+        glassResetBtn,
+      ]),
+      el('div', { className: 'agy-section-desc', text: '悬停滑块可高亮定位界面面板 · 双击滑块恢复默认 · 支持 0% 全透 ~ 100% 完全不透' }),
+      sceneRow,
+      glassBlurSlider.row,
+      groupsContainer,
+    ]);
+
+    paneMaterial.appendChild(bgSection);
+    paneMaterial.appendChild(softGlassSection);
+
+    // ==================== TAB 3: COLORS (MERGED ACCENTS + 6 WORKING CHANNELS + SAVE SNAPSHOT) ====================
 
     const accentDotsRow = el('div', { className: 'agy-accent-row' });
     const buildQuickAccents = () => {
@@ -2032,20 +2953,13 @@ export function buildDrawerExpression({
       }
     };
 
-    const quickAccentSection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '一键切换强调色' }),
-      ]),
-      accentDotsRow,
-    ]);
-
     const colorControls = new Map();
     const colorGrid = el('div', { className: 'agy-color-grid' });
     const COLOR_FIELDS = [
       ['canvas', '主画布背景'],
       ['sidebar', '左侧边栏'],
       ['accent', '强调主题色'],
-      ['surface', '卡片与气泡'],
+      ['surface', '气泡与面板'],
       ['codeColor', '行内代码色'],
       ['foreground', '主文字颜色'],
     ];
@@ -2088,426 +3002,72 @@ export function buildDrawerExpression({
           }
         },
       });
+      const resetOneBtn = el('button', {
+        type: 'button',
+        className: 'agy-color-reset',
+        text: '×',
+        attrs: { 'aria-label': '还原' + label + '默认色', title: '还原此项默认色' },
+        onClick: () => sendPatch({ customColors: { [key]: '' } }, true),
+      });
       const tile = el('div', { className: 'agy-color-tile', attrs: { 'data-custom': 'false' } }, [
         el('div', { className: 'agy-color-well' }, [picker]),
         el('div', { className: 'agy-color-meta' }, [
           el('span', { className: 'agy-color-name', text: label }),
           hexInput,
         ]),
+        resetOneBtn,
       ]);
       colorControls.set(key, { tile, picker, hexInput });
       colorGrid.appendChild(tile);
     }
 
+    const clearCustomColorsBtn = el('button', {
+      type: 'button',
+      className: 'agy-pill-toggle',
+      text: '清除自定义色',
+      onClick: () => sendPatch({ customColors: null }),
+    });
+
     const themeNameInput = el('input', {
       type: 'text',
       className: 'agy-text-input',
-      attrs: { placeholder: '命名并保存当前配色...', maxlength: '24' },
+      attrs: { placeholder: '命名并保存当前完整方案...', maxlength: '24' },
     });
     const saveThemeBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-primary',
       text: '保存方案',
-      onClick: async () => {
-        try {
-          const res = await callRpc('saveCustomTheme', { name: themeNameInput.value });
-          if (res?.ok && res.state) {
-            themeNameInput.value = '';
-            applyIncomingState(res.state);
-            setStatus('已保存到我的配色方案', 'ok');
-          } else if (res?.error) {
-            setStatus(formatFriendlyError(res.error), 'error');
-          }
-        } catch (err) {
-          setStatus(formatFriendlyError(err), 'error');
-        }
-      },
+      onClick: () => void doSaveSnapshot(themeNameInput),
     });
-    const clearCustomColorsBtn = el('button', {
-      type: 'button',
-      className: 'agy-btn',
-      text: '清除自定义色',
-      onClick: () => sendPatch({ customColors: null }),
-    });
+    const colorsSavedListEl = el('div', { className: 'agy-saved-list' });
 
-    const savedListEl = el('div', { className: 'agy-saved-list' });
-    const renderSavedThemes = () => {
-      savedListEl.replaceChildren();
-      const list = Array.isArray(state.config.savedThemes) ? state.config.savedThemes : [];
-      if (!list.length) {
-        savedListEl.hidden = true;
-        return;
-      }
-      savedListEl.hidden = false;
-      for (const item of list) {
-        const base = state.presets.find(p => p.id === item.preset) || state.presets[0] || {};
-        const sw = base.swatches || {};
-        const cc = item.customColors || {};
-        const c1 = cc.sidebar || sw.sidebar || '#E4F2FE';
-        const c2 = cc.canvas || sw.canvas || '#F8FCFF';
-        const c3 = cc.accent || sw.accent || '#0EA5E9';
-
-        const chip = el('div', {
-          className: 'agy-saved-chip',
-          attrs: { role: 'button', tabindex: '0', title: '点击应用「' + item.name + '」' },
-          onClick: () => sendPatch({
-            preset: item.preset,
-            themeMode: item.themeMode,
-            customColors: Object.keys(cc).length ? cc : null,
-            canvasPattern: item.canvasPattern,
-            decorPack: item.decorPack,
-            paused: false,
-          }),
-        }, [
-          el('span', { className: 'agy-saved-dots' }, [
-            el('span', { className: 'agy-saved-dot', style: { background: c1 } }),
-            el('span', { className: 'agy-saved-dot', style: { background: c2 } }),
-            el('span', { className: 'agy-saved-dot', style: { background: c3 } }),
-          ]),
-          el('span', { className: 'agy-chip-name', text: item.name }),
-          el('button', {
-            type: 'button',
-            className: 'agy-saved-del',
-            text: '×',
-            attrs: { 'aria-label': '删除方案 ' + item.name },
-            onClick: async e => {
-              e.stopPropagation();
-              try {
-                const res = await callRpc('deleteCustomTheme', { id: item.id });
-                if (res?.ok && res.state) {
-                  applyIncomingState(res.state);
-                  setStatus('已删除配色方案', 'ok');
-                }
-              } catch (err) {
-                setStatus(formatFriendlyError(err), 'error');
-              }
-            },
-          }),
-        ]);
-        savedListEl.appendChild(chip);
-      }
-    };
-
-    const customSection = el('div', { className: 'agy-section' }, [
+    paneColors.appendChild(el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '自定义主题颜色' }),
+        el('span', { className: 'agy-section-title', text: '快捷强调色与 6 通道精调' }),
         clearCustomColorsBtn,
       ]),
+      el('div', { className: 'agy-section-desc', text: '全部 6 个颜色通道均实时生效（含左侧边栏玻璃底色），单项右侧 × 可单独还原' }),
+      accentDotsRow,
       colorGrid,
-      el('div', { className: 'agy-save-row' }, [
-        themeNameInput,
-        saveThemeBtn,
-      ]),
-      savedListEl,
-    ]);
+    ]));
 
-    paneColors.appendChild(presetsSection);
-    paneColors.appendChild(quickAccentSection);
-    paneColors.appendChild(customSection);
-
-    // ---------------- TAB 2: CUSTOM WALLPAPER, READING CANVASES & DECOR ----------------
-
-    const makeSwitchRow = (title, sub, onToggle) => {
-      const btn = el('button', {
-        type: 'button',
-        className: 'agy-switch',
-        attrs: { role: 'switch', 'aria-checked': 'false', 'aria-label': title },
-        onClick: () => onToggle(btn.getAttribute('aria-checked') !== 'true'),
-      }, [el('span', { className: 'agy-switch-knob' })]);
-      const row = el('div', { className: 'agy-switch-row' }, [
-        el('div', { className: 'agy-switch-text' }, [
-          el('span', { className: 'agy-control-label', text: title }),
-          sub ? el('span', { className: 'agy-switch-sub', text: sub }) : null,
-        ]),
-        btn,
-      ]);
-      return { row, btn };
-    };
-
-    const makeSlider = ({ label, min, max, step, format, onInput }) => {
-      const valEl = el('span', { className: 'agy-slider-val', text: '' });
-      const input = el('input', {
-        type: 'range',
-        className: 'agy-range',
-        attrs: { min, max, step },
-        onInput: () => {
-          const n = Number(input.value);
-          valEl.textContent = format(n);
-          onInput(n, false);
-        },
-        onChange: () => onInput(Number(input.value), true),
-      });
-      const row = el('div', { className: 'agy-slider-row' }, [
-        el('div', { className: 'agy-slider-head' }, [
-          el('span', { className: 'agy-control-label', text: label }),
-          valEl,
-        ]),
-        input,
-      ]);
-      return { row, input, valEl, format };
-    };
-
-    // 1. Custom Background Image (Restored, crisp tinted panels)
-    const wpBadge = el('span', { className: 'agy-badge-hint', text: '未启用' });
-    const wpFileInput = el('input', {
-      type: 'file',
-      className: 'agy-wp-file-input',
-      attrs: { accept: 'image/png,image/jpeg,image/webp' },
-      onChange: () => {
-        const file = wpFileInput.files?.[0];
-        wpFileInput.value = '';
-        if (!file) return;
-        if (file.size > 10 * 1024 * 1024) {
-          setStatus('图片体积超过 10 MB 限制', 'error');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const dataUri = typeof reader.result === 'string' ? reader.result : '';
-          if (!dataUri) return;
-          setStatus('正在导入本地背景图...', 'ok');
-          try {
-            const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri }, 25000);
-            if (res?.ok && res.state) {
-              applyIncomingState(res.state);
-              setStatus('已应用自定义背景图', 'ok');
-            } else if (res?.error) {
-              setStatus(formatFriendlyError(res.error), 'error');
-            }
-          } catch (err) {
-            setStatus(formatFriendlyError(err), 'error');
-          }
-        };
-        reader.onerror = () => setStatus('读取本地图片失败', 'error');
-        reader.readAsDataURL(file);
-      },
-    });
-
-    const uploadWpBtn = el('button', {
-      type: 'button',
-      className: 'agy-btn agy-btn-primary',
-      text: '选择本地图片...',
-      onClick: () => wpFileInput.click(),
-    });
-    const disableWpBtn = el('button', {
-      type: 'button',
-      className: 'agy-btn',
-      text: '关闭图片背景',
-      onClick: () => sendPatch({ wallpaper: 'none' }),
-    });
-
-    const wpListEl = el('div', { className: 'agy-saved-list' });
-    const renderWallpapersList = () => {
-      wpListEl.replaceChildren();
-      const list = Array.isArray(state.wallpapers) ? state.wallpapers : [];
-      if (!list.length) {
-        wpListEl.hidden = true;
-        return;
-      }
-      wpListEl.hidden = false;
-      const curActive = state.config.wallpaper === 'custom' ? state.config.wallpaperPath : '';
-      for (const item of list) {
-        const isCurrent = Boolean(curActive && curActive === item.name);
-        const chip = el('div', {
-          className: 'agy-saved-chip',
-          attrs: {
-            role: 'button',
-            tabindex: '0',
-            'data-active': String(isCurrent),
-            title: '点击设为背景图：' + item.name,
-          },
-          onClick: () => sendPatch({ wallpaper: 'custom', wallpaperPath: item.name, paused: false }),
-        }, [
-          el('span', { className: 'agy-chip-name', text: item.name }),
-          el('button', {
-            type: 'button',
-            className: 'agy-saved-del',
-            text: '×',
-            attrs: { 'aria-label': '删除背景图 ' + item.name },
-            onClick: async e => {
-              e.stopPropagation();
-              try {
-                const res = await callRpc('deleteWallpaper', { filename: item.name });
-                if (res?.ok && res.state) {
-                  applyIncomingState(res.state);
-                  setStatus('已移除本地背景图', 'ok');
-                }
-              } catch (err) {
-                setStatus(formatFriendlyError(err), 'error');
-              }
-            },
-          }),
-        ]);
-        wpListEl.appendChild(chip);
-      }
-    };
-
-    const wpScrimSlider = makeSlider({
-      label: '护眼遮罩浓度（0% 全透 ~ 100% 完全不透）',
-      min: 0,
-      max: 1,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ wallpaperScrim: Number(v.toFixed(2)) }, imm),
-    });
-    const wpOpacitySlider = makeSlider({
-      label: '背景图片可见度',
-      min: 0.15,
-      max: 1.0,
-      step: 0.05,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ wallpaperOpacity: Number(v.toFixed(2)) }, imm),
-    });
-    const wpBlurSlider = makeSlider({
-      label: '图片自身柔焦',
-      min: 0,
-      max: 20,
-      step: 1,
-      format: v => Math.round(v) + ' px',
-      onInput: (v, imm) => sendPatch({ wallpaperBlur: Math.round(v) }, imm),
-    });
-
-    const wallpaperSection = el('div', { className: 'agy-section' }, [
+    paneColors.appendChild(el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '自定义图片背景' }),
-        wpBadge,
+        el('span', { className: 'agy-section-title', text: '保存完整外观方案' }),
       ]),
-      el('div', { className: 'agy-section-desc', text: '支持本地 PNG / JPG / WEBP（≤10 MB），自动叠加主题护眼遮罩保持阅读清晰' }),
-      el('div', { className: 'agy-wp-actions' }, [wpFileInput, uploadWpBtn, disableWpBtn]),
-      wpListEl,
-      el('div', { className: 'agy-slider-group', style: { marginTop: '9px' } }, [
-        wpScrimSlider.row,
-        wpOpacitySlider.row,
-        wpBlurSlider.row,
-      ]),
-    ]);
+      el('div', { className: 'agy-section-desc', text: '同时记住配色、壁纸、11 面板透明度、装饰与字体，随时一键切换' }),
+      el('div', { className: 'agy-save-row' }, [themeNameInput, saveThemeBtn]),
+      colorsSavedListEl,
+    ]));
 
-    // 1.5 HyperOS 4 Soft-Light Glass — Individual Per-Panel Controls (11 panels + global blur, unified 52% / 0px clarity standard)
-    const GLASS_PANEL_DEFS = [
-      { key: 'glassTitlebarOpacity', label: '顶部标题栏', title: '窗口最顶部的菜单与标题栏' },
-      { key: 'glassToolbarOpacity', label: '工作区工具栏', title: '对话顶部面包屑工具栏、文档与 PDF 工具栏' },
-      { key: 'glassSidebarOpacity', label: '左侧边栏', title: '左侧对话列表与工作区导航栏' },
-      { key: 'glassRightPanelOpacity', label: '右侧概览面板', title: '右侧 Overview、辅助分栏与浮层侧栏' },
-      { key: 'glassBubbleOpacity', label: '我发的消息框', title: '用户发送的聊天消息气泡（清透基准）' },
-      { key: 'glassComposerOpacity', label: '底部输入栏', title: '底部悬浮消息输入框卡片' },
-      { key: 'glassCardsOpacity', label: '回复卡片引用', title: '步骤计划、变更文件卡、引用块、提示块与思考胶囊' },
-      { key: 'glassCodeOpacity', label: '代码块与表格', title: 'Markdown 代码块与数据表格' },
-      { key: 'glassTerminalOpacity', label: '底部终端面板', title: '底部内嵌终端与后台运行任务面板' },
-      { key: 'glassOverlayOpacity', label: '悬浮菜单弹窗', title: '斜杠 / 指令弹窗、模型选择、权限菜单、右键菜单、快捷面板与原生设置弹窗' },
-      { key: 'glassDrawerOpacity', label: '主题配色工坊抽屉（本设置面板）', title: '当前 AGY Pure Theme 主题配色工坊设置面板', wide: true },
-    ];
+    // ==================== TAB 4: APPEARANCE (DECOR, TYPOGRAPHY & ADVANCED) ====================
 
-    const glassPanelSliders = new Map();
-    const glassGrid = el('div', { className: 'agy-glass-grid' });
-    for (const def of GLASS_PANEL_DEFS) {
-      const slider = makeSlider({
-        label: def.label,
-        min: 0,
-        max: 1,
-        step: 0.02,
-        format: v => Math.round(v * 100) + '%',
-        onInput: (v, imm) => sendPatch({ [def.key]: Number(v.toFixed(2)) }, imm),
-      });
-      const tile = el('div', {
-        className: 'agy-glass-tile' + (def.wide ? ' agy-glass-tile-wide' : ''),
-        attrs: { title: def.title, 'data-glass-key': def.key },
-      }, [slider.row]);
-      glassPanelSliders.set(def.key, slider);
-      glassGrid.appendChild(tile);
-    }
-
-    const glassBlurSlider = makeSlider({
-      label: '全局柔光模糊强度（0 px 清透基准，全 11 面板同步）',
-      min: 0,
-      max: 20,
-      step: 1,
-      format: v => Math.round(v) + ' px',
-      onInput: (v, imm) => sendPatch({ glassBlur: Math.round(v) }, imm),
-    });
-    const glassSyncBtn = el('button', {
-      type: 'button',
-      className: 'agy-pill-toggle',
-      text: '全部同步',
-      attrs: { title: '将全部 11 个面板同步为当前消息框浓度（已全部一致时恢复默认 52% / 0 px）' },
-      onClick: () => {
-        const c = state.config || {};
-        const bb = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
-        const alreadySynced = GLASS_PANEL_DEFS.every(def => {
-          const val = Number.isFinite(Number(c[def.key])) ? Number(c[def.key]) : 0.52;
-          return val === bb;
-        });
-        const target = alreadySynced ? 0.52 : bb;
-        const patch = {};
-        for (const def of GLASS_PANEL_DEFS) {
-          patch[def.key] = target;
-        }
-        if (alreadySynced) patch.glassBlur = 0;
-        sendPatch(patch, true);
-      },
-    });
-    const softGlassSection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃材质（11 面板独立调节）' }),
-        glassSyncBtn,
-      ]),
-      el('div', { className: 'agy-section-desc', text: '所有面板 1:1 对齐消息框清透标准（0 px 无隐藏模糊），每个面板支持 0% 全透 ~ 100% 完全不透独立调节' }),
-      glassGrid,
-      el('div', { className: 'agy-slider-group', style: { marginTop: '8px' } }, [
-        glassBlurSlider.row,
-      ]),
-    ]);
-
-    // 2. Reading-Friendly Canvas Patterns (2x3 Visual Tiles)
-    const patternHintBadge = el('span', { className: 'agy-badge-hint', text: '阅读友好' });
-    const patternGrid = el('div', { className: 'agy-pattern-grid' });
-    const patternButtons = new Map();
-    for (const pat of state.patterns) {
-      const btn = el('button', {
-        type: 'button',
-        className: 'agy-pattern-card',
-        attrs: { 'aria-pressed': 'false', title: pat.desc || pat.label },
-        onClick: () => sendPatch({ canvasPattern: pat.id, paused: false }),
-      }, [
-        el('div', { className: 'agy-pattern-thumb' }, [makePatternPreviewSvg(pat.id)]),
-        el('span', { className: 'agy-pattern-name', text: pat.label }),
-      ]);
-      patternButtons.set(pat.id, btn);
-      patternGrid.appendChild(btn);
-    }
-
-    const patternOpacitySlider = makeSlider({
-      label: '纸纹浓度',
-      min: 0.03,
-      max: 0.20,
-      step: 0.01,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ patternOpacity: Number(v.toFixed(2)) }, imm),
-    });
-
-    const patternSection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '阅读友好画布底纹' }),
-        patternHintBadge,
-      ]),
-      patternGrid,
-      el('div', { style: { marginTop: '8px' } }, [patternOpacitySlider.row]),
-    ]);
-
-    // 3. Vector Decorative Pattern Components (4x2 Symmetrical Grid + Wide Special Stellar Card)
+    // 4.1 Vector Decor Pack with Master Toggle
+    const decorBodyWrap = el('div', { style: { marginTop: '8px' } });
     const decorGrid = el('div', { className: 'agy-decor-grid' });
     const decorWideList = el('div', { className: 'agy-decor-wide-list' });
     const decorButtons = new Map();
-    const decorNonePack = state.decorPacks.find(p => p.id === 'none') || { id: 'none', label: '关闭装饰', desc: '关闭所有装饰线稿' };
-    const decorOffBtn = el('button', {
-      type: 'button',
-      className: 'agy-pill-toggle',
-      text: decorNonePack.label,
-      attrs: { 'aria-pressed': 'false', title: decorNonePack.desc || decorNonePack.label },
-      onClick: () => sendPatch({ decorPack: 'none', paused: false }),
-    });
-    decorButtons.set('none', decorOffBtn);
 
-    let wideDecorCount = 0;
     for (const pack of state.decorPacks) {
       if (pack.id === 'none') continue;
       if (pack.group === 'special') {
@@ -2515,7 +3075,10 @@ export function buildDrawerExpression({
           type: 'button',
           className: 'agy-decor-wide-card',
           attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
-          onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
+          onClick: () => {
+            state.lastDecorPack = pack.id;
+            sendPatch({ decorPack: pack.id, paused: false });
+          },
         }, [
           el('div', { className: 'agy-decor-wide-thumb' }, [makeDecorPreviewSvg(pack.id)]),
           el('div', { className: 'agy-decor-wide-meta' }, [
@@ -2525,13 +3088,15 @@ export function buildDrawerExpression({
         ]);
         decorButtons.set(pack.id, btn);
         decorWideList.appendChild(btn);
-        wideDecorCount += 1;
       } else {
         const btn = el('button', {
           type: 'button',
           className: 'agy-pattern-card',
           attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
-          onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
+          onClick: () => {
+            state.lastDecorPack = pack.id;
+            sendPatch({ decorPack: pack.id, paused: false });
+          },
         }, [
           el('div', { className: 'agy-pattern-thumb' }, [makeDecorPreviewSvg(pack.id)]),
           el('span', { className: 'agy-pattern-name', text: pack.label }),
@@ -2540,38 +3105,41 @@ export function buildDrawerExpression({
         decorGrid.appendChild(btn);
       }
     }
-    decorWideList.hidden = wideDecorCount === 0;
+    decorBodyWrap.appendChild(decorGrid);
+    decorBodyWrap.appendChild(decorWideList);
+
+    const decorMasterSwitch = makeSwitchRow(
+      '装饰图案组件',
+      '画布左上角、输入框角标、侧栏与分隔线轻线稿点缀',
+      enabled => {
+        if (!enabled) {
+          sendPatch({ decorPack: 'none' }, true);
+        } else {
+          const fallback = getCurrentPresetMeta().decorPack || 'botanical';
+          const restore = (state.lastDecorPack && state.lastDecorPack !== 'none') ? state.lastDecorPack : fallback;
+          sendPatch({ decorPack: restore, paused: false }, true);
+        }
+      },
+    );
 
     const decorSection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '装饰图案组件' }),
-        decorOffBtn,
-      ]),
-      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季、墨羽书笺或星辰轻线稿点缀' }),
-      decorGrid,
-      decorWideList,
+      decorMasterSwitch.row,
+      decorBodyWrap,
     ]);
 
-    // 4. Sidebar Distinction Toggle
+    // 4.2 Readability, Geometry & Typography
     const sidebarAccentsSwitch = makeSwitchRow(
       '侧边栏与面板分色图标',
-      '区分新建、自动化、置顶、5色项目组、运行态及标题层次',
+      '区分新建、自动化、置顶、5 色项目组、运行态及标题层次',
       val => sendPatch({ sidebarAccents: val }),
     );
-    const readabilitySection = el('div', { className: 'agy-section' }, [
-      el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '可读性与分区高亮' }),
-      ]),
-      sidebarAccentsSwitch.row,
-    ]);
-
-    // 5. Geometry & Typography
     const radiusSlider = makeSlider({
       label: '圆角弧度',
       min: 6,
       max: 18,
       step: 1,
       format: v => Math.round(v) + ' px',
+      getDefault: () => getCurrentPresetMeta().cornerRadius ?? 11,
       onInput: (v, imm) => sendPatch({ cornerRadius: Math.round(v) }, imm),
     });
     const lhSlider = makeSlider({
@@ -2580,6 +3148,7 @@ export function buildDrawerExpression({
       max: 1.85,
       step: 0.02,
       format: v => Number(v).toFixed(2),
+      getDefault: () => getCurrentPresetMeta().proseLineHeight ?? 1.66,
       onInput: (v, imm) => sendPatch({ proseLineHeight: Number(v.toFixed(2)) }, imm),
     });
 
@@ -2606,9 +3175,10 @@ export function buildDrawerExpression({
 
     const typoSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '圆角与字体排版' }),
+        el('span', { className: 'agy-section-title', text: '可读性与排版字体' }),
       ]),
-      el('div', { className: 'agy-slider-group' }, [
+      sidebarAccentsSwitch.row,
+      el('div', { className: 'agy-slider-group', style: { marginTop: '10px' } }, [
         radiusSlider.row,
         lhSlider.row,
       ]),
@@ -2624,7 +3194,7 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 6. Advanced Fold
+    // 4.3 Advanced Fold with Two-Step Reset Confirmation (B5)
     const triggerSwitch = makeSwitchRow('显示顶栏主题按钮', '隐藏后仍可用 Alt+Shift+T 打开', val => {
       sendPatch({ showTriggerButton: val });
     });
@@ -2652,16 +3222,35 @@ export function buildDrawerExpression({
         }
       },
     });
+
+    let resetConfirmTimer = null;
+    const clearResetConfirm = () => {
+      clearTimeout(resetConfirmTimer);
+      state.resetConfirm = false;
+      resetBtn.textContent = '恢复全部默认';
+      resetBtn.setAttribute('data-confirm', 'false');
+    };
     const resetBtn = el('button', {
       type: 'button',
       className: 'agy-btn agy-btn-danger',
       text: '恢复全部默认',
+      attrs: { 'data-confirm': 'false', title: '恢复出厂默认外观（已保存的方案与本地壁纸文件会保留）' },
       onClick: async () => {
+        if (!state.resetConfirm) {
+          state.resetConfirm = true;
+          resetBtn.textContent = '再次点击确认重置';
+          resetBtn.setAttribute('data-confirm', 'true');
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(clearResetConfirm, 3000);
+          return;
+        }
+        clearResetConfirm();
         try {
           const res = await callRpc('resetConfig', {});
           if (res?.ok && res.state) {
+            state.bgMode = 'pattern';
             applyIncomingState(res.state);
-            setStatus('已恢复默认晴空浅蓝主题', 'ok');
+            setStatus('已恢复默认外观（已保存方案已保留）', 'ok');
           }
         } catch (err) {
           setStatus(formatFriendlyError(err), 'error');
@@ -2694,15 +3283,18 @@ export function buildDrawerExpression({
     ]);
     const advancedSection = el('div', { className: 'agy-section' }, [foldBtn, foldBody]);
 
-    paneDecor.appendChild(wallpaperSection);
-    paneDecor.appendChild(softGlassSection);
-    paneDecor.appendChild(patternSection);
-    paneDecor.appendChild(decorSection);
-    paneDecor.appendChild(readabilitySection);
-    paneDecor.appendChild(typoSection);
-    paneDecor.appendChild(advancedSection);
+    paneAppearance.appendChild(decorSection);
+    paneAppearance.appendChild(typoSection);
+    paneAppearance.appendChild(advancedSection);
 
-    const bodyWrap = el('div', { className: 'agy-body' }, [paneColors, paneDecor]);
+    // ==================== ASSEMBLE PANEL ====================
+
+    const bodyWrap = el('div', { className: 'agy-body' }, [
+      paneThemes,
+      paneMaterial,
+      paneColors,
+      paneAppearance,
+    ]);
     const footer = el('div', { className: 'agy-footer' }, [
       statusEl,
       el('span', { text: 'Alt+Shift+T' }),
@@ -2711,7 +3303,7 @@ export function buildDrawerExpression({
     const panel = el('aside', {
       className: 'agy-panel',
       attrs: { 'data-open': 'false', role: 'dialog', 'aria-label': 'AGY Pure Theme 主题配色工坊' },
-    }, [header, tabsBar, bodyWrap, footer]);
+    }, [header, modeStrip, tabsBar, bodyWrap, footer]);
 
     rootWrap.appendChild(fallbackTriggerBtn);
     rootWrap.appendChild(panel);
@@ -2740,6 +3332,16 @@ export function buildDrawerExpression({
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
       syncDrawerGlassVars(isDark);
 
+      if (state.lastGalleryTone !== isDark) {
+        buildGallery();
+      }
+
+      const curPreset = getCurrentPresetMeta();
+      brandPresetPill.textContent = curPreset.label || '晴空浅蓝';
+      if (statusEl.getAttribute('data-kind') === 'idle' || !statusEl.getAttribute('data-kind')) {
+        statusEl.textContent = getIdleStatusText();
+      }
+
       const paused = Boolean(c.paused);
       compareBtn.setAttribute('aria-pressed', String(paused));
       compareBtn.textContent = paused ? '恢复主题' : '对比原版';
@@ -2758,8 +3360,7 @@ export function buildDrawerExpression({
       const activeAccentHex = normalizeHex(cc.accent) || normalizeHex(defs.accent) || (isDark ? '#38BDF8' : '#0EA5E9');
       rootWrap.style.setProperty('--d-accent', activeAccentHex);
       rootWrap.style.setProperty('--d-accent-soft', 'color-mix(in srgb, ' + activeAccentHex + ' ' + (isDark ? '17%' : '12%') + ', transparent)');
-      const hasCustom = Object.keys(cc).length > 0;
-      clearCustomColorsBtn.disabled = !hasCustom;
+      clearCustomColorsBtn.disabled = Object.keys(cc).length === 0;
 
       for (const [key] of COLOR_FIELDS) {
         const ctrl = colorControls.get(key);
@@ -2771,75 +3372,70 @@ export function buildDrawerExpression({
         if (document.activeElement !== ctrl.hexInput) ctrl.hexInput.value = effectiveHex;
       }
 
-      renderSavedThemes();
+      syncThemeFilterVisibility();
+      renderSavedChipsInto(colorsSavedListEl, { showEmpty: false });
 
-      // Custom Wallpaper UI sync
+      // Material Tab — Canvas Background sync
       const wpActive = c.wallpaper === 'custom' && Boolean(c.wallpaperPath);
-      wpBadge.textContent = wpActive ? '已启用' : '未启用';
-      disableWpBtn.disabled = c.wallpaper !== 'custom';
+      if (wpActive) state.bgMode = 'custom';
+      syncBgModeView();
       renderWallpapersList();
 
       const scrimVal = Number.isFinite(Number(c.wallpaperScrim)) ? Number(c.wallpaperScrim) : 0.62;
-      wpScrimSlider.input.value = String(scrimVal);
-      wpScrimSlider.valEl.textContent = wpScrimSlider.format(scrimVal);
+      wpScrimSlider.setVal(scrimVal);
       wpScrimSlider.input.disabled = !wpActive;
       wpScrimSlider.row.setAttribute('data-muted', String(!wpActive));
 
-      const glassBbVal = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
-      let allGlassMatched = true;
-      for (const def of GLASS_PANEL_DEFS) {
-        const slider = glassPanelSliders.get(def.key);
-        const val = Number.isFinite(Number(c[def.key])) ? Number(c[def.key]) : 0.52;
-        if (slider) {
-          slider.input.value = String(val);
-          slider.valEl.textContent = slider.format(val);
-        }
-        if (val !== glassBbVal) allGlassMatched = false;
-      }
-
-      const glassBlurVal = Number.isFinite(Number(c.glassBlur)) ? Number(c.glassBlur) : 0;
-      glassBlurSlider.input.value = String(glassBlurVal);
-      glassBlurSlider.valEl.textContent = glassBlurSlider.format(glassBlurVal);
-
-      glassSyncBtn.textContent = allGlassMatched ? '恢复默认' : '全部同步';
-
-      const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
-      wpOpacitySlider.input.value = String(opVal);
-      wpOpacitySlider.valEl.textContent = wpOpacitySlider.format(opVal);
-      wpOpacitySlider.input.disabled = !wpActive;
-      wpOpacitySlider.row.setAttribute('data-muted', String(!wpActive));
-
       const blurVal = Number.isFinite(Number(c.wallpaperBlur)) ? Number(c.wallpaperBlur) : 0;
-      wpBlurSlider.input.value = String(blurVal);
-      wpBlurSlider.valEl.textContent = wpBlurSlider.format(blurVal);
+      wpBlurSlider.setVal(blurVal);
       wpBlurSlider.input.disabled = !wpActive;
       wpBlurSlider.row.setAttribute('data-muted', String(!wpActive));
 
-      sidebarAccentsSwitch.btn.setAttribute('aria-checked', String(c.sidebarAccents !== false));
-
-      patternHintBadge.textContent = wpActive ? '图片背景优先' : '阅读友好';
       const activePattern = c.canvasPattern || 'none';
       for (const [id, btn] of patternButtons.entries()) {
         btn.setAttribute('aria-pressed', String(activePattern === id));
       }
       const patOp = Number.isFinite(Number(c.patternOpacity)) ? Number(c.patternOpacity) : 0.08;
-      patternOpacitySlider.input.value = String(patOp);
-      patternOpacitySlider.valEl.textContent = patternOpacitySlider.format(patOp);
-      patternOpacitySlider.input.disabled = activePattern === 'none' || wpActive;
-      patternOpacitySlider.row.setAttribute('data-muted', String(activePattern === 'none' || wpActive));
+      patternOpacitySlider.setVal(patOp);
+      patternOpacitySlider.input.disabled = activePattern === 'none';
+      patternOpacitySlider.row.setAttribute('data-muted', String(activePattern === 'none'));
 
+      // Material Tab — Soft-Light Glass 11 panels + scenes + group modified indicators
+      const vals = {};
+      for (const def of ALL_GLASS_ITEMS) {
+        const val = Number.isFinite(Number(c[def.key])) ? Number(c[def.key]) : getDefaultGlassVal(def.key);
+        vals[def.key] = val;
+        glassPanelSliders.get(def.key)?.setVal(val);
+      }
+      for (const sc of GLASS_SCENES) {
+        const matched = ALL_GLASS_ITEMS.every(def => Math.abs(vals[def.key] - sc.pct) < 0.005);
+        sceneButtons.get(sc.id)?.setAttribute('aria-pressed', String(matched));
+      }
+      for (const [, ref] of groupRefs.entries()) {
+        const hasMod = ref.items.some(def => Math.abs(vals[def.key] - getDefaultGlassVal(def.key)) > 0.005);
+        ref.head.setAttribute('data-modified', String(hasMod));
+      }
+
+      const glassBlurVal = Number.isFinite(Number(c.glassBlur)) ? Number(c.glassBlur) : 0;
+      glassBlurSlider.setVal(glassBlurVal);
+
+      // Appearance Tab — Decor master switch + Typography
       const activeDecor = c.decorPack || 'none';
+      const decorEnabled = activeDecor !== 'none';
+      if (decorEnabled) state.lastDecorPack = activeDecor;
+      decorMasterSwitch.btn.setAttribute('aria-checked', String(decorEnabled));
+      decorBodyWrap.hidden = !decorEnabled;
       for (const [id, btn] of decorButtons.entries()) {
         btn.setAttribute('aria-pressed', String(activeDecor === id));
       }
 
+      sidebarAccentsSwitch.btn.setAttribute('aria-checked', String(c.sidebarAccents !== false));
+
       const rad = Number.isFinite(Number(c.cornerRadius)) ? Number(c.cornerRadius) : 11;
-      radiusSlider.input.value = String(rad);
-      radiusSlider.valEl.textContent = radiusSlider.format(rad);
+      radiusSlider.setVal(rad);
 
       const lh = Number.isFinite(Number(c.proseLineHeight)) ? Number(c.proseLineHeight) : 1.66;
-      lhSlider.input.value = String(lh);
-      lhSlider.valEl.textContent = lhSlider.format(lh);
+      lhSlider.setVal(lh);
 
       populateSelect(uiFontSelect, state.uiFonts, c.uiFont || '');
       populateSelect(monoFontSelect, state.monoFonts, c.monoFont || '');
@@ -2920,12 +3516,17 @@ export function buildDrawerExpression({
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
       syncDrawerGlassVars(Boolean(isDark));
       if (typeof isPaused === 'boolean') state.config.paused = isPaused;
+      if (state.lastGalleryTone !== Boolean(isDark)) {
+        buildGallery();
+      }
       syncTriggerStates();
     };
     window.__agyPureThemeDrawerCleanup = () => {
       clearTimeout(patchTimer);
       clearTimeout(statusTimer);
       clearTimeout(anchorSyncTimer);
+      clearTimeout(resetConfirmTimer);
+      setHighlightPanel('');
       if (domObserver) {
         try { domObserver.disconnect(); } catch {}
         domObserver = null;

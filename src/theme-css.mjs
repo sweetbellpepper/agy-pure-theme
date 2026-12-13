@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import { DEFAULT_GLASS_OPACITY, NATIVE_MONO_FALLBACK, NATIVE_SANS_FALLBACK } from './config.mjs';
+import {
+  DEFAULT_GLASS_OPACITY,
+  DEFAULT_WALLPAPER_OPACITY,
+  getDefaultGlassOpacity,
+  LEGACY_SPLIT_PANEL_KEYS,
+  NATIVE_MONO_FALLBACK,
+  NATIVE_SANS_FALLBACK,
+} from './config.mjs';
 import {
   buildCanvasPatternDataUri,
   buildComposerBadgeDataUri,
@@ -57,24 +64,26 @@ function resolveGlassAlpha(rawOpacity, dark) {
 }
 
 function resolveAllGlassAlphas(config = {}, dark = false) {
-  const legacyPanel = config?.glassPanelOpacity !== undefined
-    ? config.glassPanelOpacity
-    : DEFAULT_GLASS_OPACITY;
+  const hasLegacyPanel = config?.glassPanelOpacity !== undefined;
+  const legacyPanel = hasLegacyPanel ? config.glassPanelOpacity : null;
   const rawSidebar = config?.glassSidebarOpacity !== undefined
     ? config.glassSidebarOpacity
     : config?.wallpaperSidebarOpacity;
-  const pick = (key, fallback = legacyPanel) => resolveGlassAlpha(
-    config?.[key] !== undefined ? config[key] : fallback,
-    dark,
-  );
+  const pick = key => {
+    const rawVal = key === 'glassSidebarOpacity' ? rawSidebar : config?.[key];
+    const fallback = rawVal === undefined && hasLegacyPanel && LEGACY_SPLIT_PANEL_KEYS.includes(key)
+      ? legacyPanel
+      : getDefaultGlassOpacity(key);
+    return resolveGlassAlpha(rawVal !== undefined ? rawVal : fallback, dark);
+  };
   return {
     titlebar: pick('glassTitlebarOpacity'),
     toolbar: pick('glassToolbarOpacity'),
-    sidebar: resolveGlassAlpha(rawSidebar, dark),
+    sidebar: pick('glassSidebarOpacity'),
     rightPanel: pick('glassRightPanelOpacity'),
     terminal: pick('glassTerminalOpacity'),
-    bubble: resolveGlassAlpha(config?.glassBubbleOpacity, dark),
-    composer: resolveGlassAlpha(config?.glassComposerOpacity, dark),
+    bubble: pick('glassBubbleOpacity'),
+    composer: pick('glassComposerOpacity'),
     cards: pick('glassCardsOpacity'),
     code: pick('glassCodeOpacity'),
     overlay: pick('glassOverlayOpacity'),
@@ -195,6 +204,7 @@ function buildSoftGlassSystem(t, {
 
   const cardsBaseHex = deriveLuminanceMatchedGlassBase(t.cardBg, t.bubbleBg, t.surface, dark, 'cards');
   const codeBaseHex = deriveLuminanceMatchedGlassBase(t.codeBg, t.bubbleBg, t.surface, dark, 'code');
+  const sidebarBaseHex = t.customSidebarTint || t.bubbleBg;
 
   return {
     bubbleAccent,
@@ -212,7 +222,7 @@ function buildSoftGlassSystem(t, {
     softGlassBottomPanelShadow,
     titlebarGlass: makeSoftGlassFill(a.titlebar, t.bubbleBg, { accentSheen: true }),
     toolbarGlass: makeSoftGlassFill(a.toolbar, t.bubbleBg, { accentSheen: true }),
-    sidebarGlass: makeSoftGlassFill(a.sidebar, t.bubbleBg, { accentSheen: true }),
+    sidebarGlass: makeSoftGlassFill(a.sidebar, sidebarBaseHex, { accentSheen: true }),
     rightPanelGlass: makeSoftGlassFill(a.rightPanel, t.bubbleBg, { accentSheen: true }),
     terminalGlass: makeSoftGlassFill(a.terminal, t.bubbleBg, { accentSheen: true }),
     bubbleGlass: makeSoftGlassFill(a.bubble, t.bubbleBg, { accentSheen: true }),
@@ -1679,6 +1689,27 @@ pre, pre code, kbd, samp, .font-mono,
 `;
 }
 
+function buildPanelHighlightCss(t) {
+  const hlShadow = `inset 0 0 0 2px ${t.primary}, 0 0 0 3px ${t.primarySoft}`;
+  return `
+/* Interactive Drawer Hover Highlight — pinpoints the exact live panel while hovering its opacity slider */
+html[data-agy-highlight-panel="titlebar"] :is(header[data-testid="title-menu-bar"]:not(.shrink-0.flex.bg-sidebar *), .shrink-0.flex.bg-sidebar:has([data-testid="title-menu-bar"])),
+html[data-agy-highlight-panel="toolbar"] :is([data-testid="pane-titlebar-toolbar"], [data-testid="artifact-editor-header"], .pdf-toolbar),
+html[data-agy-highlight-panel="sidebar"] [data-testid="sidebar-split"] > :is(aside, div:first-child),
+html[data-agy-highlight-panel="rightPanel"] :is([data-testid="overview-panel-host-sibling"], [data-side-panel-body]:not([data-testid="overview-panel-host-sibling"] *), .animate-overview-panel, .aux-drawer-popup),
+html[data-agy-highlight-panel="terminal"] :is([data-testid="bottom-terminal-panel"], [data-testid="running-items-panel"]:not([data-side-panel-body] *)),
+html[data-agy-highlight-panel="bubble"] :is([data-testid="user-message-bubble"], .agy-user-bubble),
+html[data-agy-highlight-panel="composer"] .surface-composer-card,
+html[data-agy-highlight-panel="cards"] :is(.artifact-card, [data-testid="artifact-card"], [data-testid="step-plan"], [data-testid="changed-files-card-header"], .agy-callout, .agy-tip-card, [data-testid="planner-response-text"] blockquote, [data-testid="planner-response-text"] .markdown-alert),
+html[data-agy-highlight-panel="code"] :is([data-testid="planner-response-text"] pre, [data-testid="agent-response"] pre, [data-testid="planner-response-text"] .agy-md-table),
+html[data-agy-highlight-panel="overlay"] :is(.agy-overlay, [role="dialog"], [role="listbox"], [data-testid="slash-command-menu"]) {
+  outline: 2px solid ${t.primary} !important;
+  outline-offset: -2px !important;
+  box-shadow: ${hlShadow} !important;
+}
+`;
+}
+
 export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpaper = false } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const requestedDark = typeof dark === 'boolean' ? dark : basePreset.themeMode === 'dark';
@@ -1760,64 +1791,20 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, glass }),
     buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, glass }),
+    buildPanelHighlightCss(t),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
 }
 
-function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '' }) {
+function buildSingleVariant(config, { dark, customCss = '', hasWallpaper = false }) {
   const { preset, dark: activeDark, tokens: t } = resolveEffectivePresetAndTokens(config, dark);
-  const decorPack = config?.decorPack || preset.decorPack;
-  const wpMode = config?.wallpaper === 'custom' ? 'custom' : 'none';
-  const resolvedWpUri = wpMode === 'custom' ? (wallpaperDataUri || '') : '';
-  const hasWallpaper = Boolean(resolvedWpUri);
 
   const css = buildVariantCss(config, { dark, customCss, hasWallpaper });
 
-  const cornerArtUri = buildCornerArtDataUri(decorPack, {
-    accentColor: t.primary,
-    codeColor: t.codeForeground,
-    inkColor: t.foreground,
-    highlightColor: t.warning,
-    secondaryColor: t.secondaryAccent || t.link,
-    dark: activeDark,
-  });
-
-  const decor = cornerArtUri
-    ? {
-        pack: decorPack,
-        cornerArtUri,
-        accentColor: t.primary,
-        codeColor: t.codeForeground,
-      }
-    : null;
-
-  const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
+  const wallpaperOpacity = Number(clamp(config?.wallpaperOpacity, 0.15, 1.0, DEFAULT_WALLPAPER_OPACITY).toFixed(2));
   const wallpaperScrim = Number(clamp(config?.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
   const effectiveScrim = resolveEffectiveWallpaperScrim(wallpaperScrim, activeDark);
-  const legacyPanelOp = config?.glassPanelOpacity !== undefined
-    ? clamp(config.glassPanelOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY)
-    : DEFAULT_GLASS_OPACITY;
-  const rawSidebarOp = config?.glassSidebarOpacity !== undefined
-    ? config.glassSidebarOpacity
-    : config?.wallpaperSidebarOpacity;
-  const pickOp = (key, fallback = legacyPanelOp) => Number(
-    clamp(config?.[key] !== undefined ? config[key] : fallback, 0.0, 1.0, fallback).toFixed(2),
-  );
-  const glassOpacities = {
-    titlebar: pickOp('glassTitlebarOpacity'),
-    toolbar: pickOp('glassToolbarOpacity'),
-    sidebar: Number(clamp(rawSidebarOp, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2)),
-    rightPanel: pickOp('glassRightPanelOpacity'),
-    terminal: pickOp('glassTerminalOpacity'),
-    bubble: pickOp('glassBubbleOpacity', DEFAULT_GLASS_OPACITY),
-    composer: pickOp('glassComposerOpacity', DEFAULT_GLASS_OPACITY),
-    cards: pickOp('glassCardsOpacity'),
-    code: pickOp('glassCodeOpacity'),
-    overlay: pickOp('glassOverlayOpacity'),
-    drawer: pickOp('glassDrawerOpacity'),
-  };
-  const glassBlur = Math.round(clamp(config?.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
 
   // Subtle contrast & saturation pre-compensation in light mode counters white-veil haze
@@ -1827,15 +1814,8 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
 
   const wallpaper = hasWallpaper
     ? {
-        dataUri: resolvedWpUri,
         opacity: wallpaperOpacity,
-        scrim: wallpaperScrim,
         effectiveScrim,
-        sidebarOpacity: glassOpacities.sidebar,
-        bubbleOpacity: glassOpacities.bubble,
-        composerOpacity: glassOpacities.composer,
-        glassOpacities,
-        glassBlur,
         blur: wallpaperBlur,
         imageFilter: lightDehazeFilter,
         baseColor: t.canvas,
@@ -1856,7 +1836,6 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
     dark: Boolean(activeDark),
     presetId: preset.id,
     css,
-    decor,
     wallpaper,
     titleBar,
     effectivePalette: {
@@ -1876,34 +1855,44 @@ export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri
     ? config.themeMode
     : basePreset.themeMode;
   const paused = Boolean(config?.paused);
+  const resolvedWpUri = config?.wallpaper === 'custom' && wallpaperDataUri ? wallpaperDataUri : '';
+  const hasWallpaper = Boolean(resolvedWpUri);
+  const wallpaperHash = hasWallpaper
+    ? createHash('sha256').update(resolvedWpUri).digest('hex').slice(0, 16)
+    : '';
 
   const variants = {
-    light: buildSingleVariant(config, { dark: false, customCss, wallpaperDataUri }),
-    dark: buildSingleVariant(config, { dark: true, customCss, wallpaperDataUri }),
+    light: buildSingleVariant(config, { dark: false, customCss, hasWallpaper }),
+    dark: buildSingleVariant(config, { dark: true, customCss, hasWallpaper }),
   };
 
-  const payload = {
+  const hashPayload = {
     preset: basePreset.id,
     themeMode,
     paused,
     hasCustomColors: hasCustomColors(config?.customColors),
-    hasWallpaper: Boolean(variants.light.wallpaper || variants.dark.wallpaper),
+    hasWallpaper,
+    wallpaperHash,
     variants,
   };
 
   const hash = createHash('sha256')
-    .update(JSON.stringify(payload))
+    .update(JSON.stringify(hashPayload))
     .digest('hex')
     .slice(0, 16);
 
   return {
     hash,
-    ...payload,
+    ...hashPayload,
+    wallpaperDataUri: resolvedWpUri,
   };
 }
 
-export function buildApplyExpression(bundle) {
-  const serialized = JSON.stringify(bundle);
+export function buildApplyExpression(bundle, { omitWallpaperData = false } = {}) {
+  const wireBundle = omitWallpaperData && bundle?.wallpaperDataUri
+    ? { ...bundle, wallpaperDataUri: '' }
+    : bundle;
+  const serialized = JSON.stringify(wireBundle);
   return `(() => {
   const B = ${serialized};
   const STYLE_ID = ${JSON.stringify(STYLE_ELEMENT_ID)};
@@ -2014,6 +2003,21 @@ export function buildApplyExpression(bundle) {
     }
   };
 
+  // Cache single-copy wallpaper Data URI in page memory so live slider/color drags never retransmit multi-MB images
+  if (B.wallpaperHash && B.wallpaperDataUri) {
+    window.__agyPureThemeWpCache = { hash: B.wallpaperHash, dataUri: B.wallpaperDataUri };
+  } else if (!B.wallpaperHash) {
+    delete window.__agyPureThemeWpCache;
+  }
+
+  const resolveCachedWallpaperUri = () => {
+    if (!B.wallpaperHash) return '';
+    if (B.wallpaperDataUri) return B.wallpaperDataUri;
+    const cached = window.__agyPureThemeWpCache;
+    if (cached && cached.hash === B.wallpaperHash && cached.dataUri) return cached.dataUri;
+    return '';
+  };
+
   // Handle Compare-Original paused mode without tearing down the Settings Drawer
   if (B.paused) {
     stopMediaListener();
@@ -2028,6 +2032,7 @@ export function buildApplyExpression(bundle) {
       restoreTitleBar();
     }
     root.removeAttribute('data-agy-pure-theme');
+    root.removeAttribute('data-agy-highlight-panel');
     root.setAttribute('data-agy-pure-theme-paused', 'true');
     root.dataset.agyPureThemeHash = B.hash;
     root.dataset.agyPureThemePreset = B.preset || '';
@@ -2052,48 +2057,54 @@ export function buildApplyExpression(bundle) {
     const isDark = Boolean(variant.dark);
     applyClasses(body, isDark);
 
-    // Custom Image Background Layer (optional, zero backdrop-filter)
+    // Clean up any legacy v3.x empty decor marker
+    document.getElementById(DECOR_ID)?.remove();
+
+    // Custom Image Background Layer — in-place DOM reuse (zero image re-decode on slider drags)
     const existingWp = document.getElementById(WP_ID);
-    if (variant.wallpaper && variant.wallpaper.dataUri) {
+    const wpUri = resolveCachedWallpaperUri();
+    if (variant.wallpaper && wpUri) {
       const wp = existingWp || document.createElement('div');
       wp.id = WP_ID;
       wp.setAttribute('aria-hidden', 'true');
+      wp.dataset.wpHash = B.wallpaperHash || '';
       wp.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:' + variant.wallpaper.baseColor + ';';
 
-      const img = document.createElement('div');
+      let img = wp.querySelector ? wp.querySelector('[data-agy-wp-img]') : (wp.children?.[0] || null);
+      let veil = wp.querySelector ? wp.querySelector('[data-agy-wp-veil]') : (wp.children?.[1] || null);
+      const needsCreate = !img || !veil || img.getAttribute?.('data-agy-wp-img') !== '1';
+      if (needsCreate) {
+        img = document.createElement('div');
+        img.setAttribute('data-agy-wp-img', '1');
+        veil = document.createElement('div');
+        veil.setAttribute('data-agy-wp-veil', '1');
+        wp.replaceChildren(img, veil);
+      }
+
       const blur = Number(variant.wallpaper.blur || 0);
       const scale = blur > 0 ? ' scale(1.05)' : '';
       const filterParts = [];
       if (blur > 0) filterParts.push('blur(' + blur + 'px)');
       if (variant.wallpaper.imageFilter) filterParts.push(variant.wallpaper.imageFilter);
-      const filterStr = filterParts.length ? 'filter:' + filterParts.join(' ') + ';' : '';
-      img.style.cssText = 'position:absolute;inset:0;background-image:url("' + variant.wallpaper.dataUri + '");background-size:cover;background-position:center;opacity:' + variant.wallpaper.opacity + ';transform:translateZ(0)' + scale + ';' + filterStr;
+      const filterStr = filterParts.length ? filterParts.join(' ') : 'none';
 
-      const veil = document.createElement('div');
+      if (needsCreate || img.dataset.wpHash !== B.wallpaperHash) {
+        img.style.cssText = 'position:absolute;inset:0;background-size:cover;background-position:center;background-image:url("' + wpUri + '");opacity:' + variant.wallpaper.opacity + ';transform:translateZ(0)' + scale + ';filter:' + filterStr + ';';
+        img.dataset.wpHash = B.wallpaperHash || '';
+      } else {
+        img.style.opacity = String(variant.wallpaper.opacity);
+        img.style.transform = 'translateZ(0)' + scale;
+        img.style.filter = filterStr;
+      }
+
       veil.style.cssText = 'position:absolute;inset:0;background:' + variant.wallpaper.veil + ';';
 
-      wp.replaceChildren(img, veil);
       if (!existingWp) {
         if (typeof body.prepend === 'function') body.prepend(wp);
         else body.appendChild(wp);
       }
     } else if (existingWp) {
       existingWp.remove();
-    }
-
-    // Lightweight decor status marker
-    const existingDecor = document.getElementById(DECOR_ID);
-    if (variant.decor && variant.decor.cornerArtUri) {
-      const host = existingDecor || document.createElement('div');
-      host.id = DECOR_ID;
-      host.setAttribute('aria-hidden', 'true');
-      host.setAttribute('data-agy-decor-pack', variant.decor.pack || '');
-      host.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;z-index:0;';
-      if (!existingDecor) {
-        body.appendChild(host);
-      }
-    } else if (existingDecor) {
-      existingDecor.remove();
     }
 
     if (variant.titleBar) {
@@ -2115,7 +2126,6 @@ export function buildApplyExpression(bundle) {
     const isDark = Boolean(variant.dark);
     const modeLabel = isDark ? 'dark' : 'light';
     const existingStyle = document.getElementById(STYLE_ID);
-    const existingDecor = document.getElementById(DECOR_ID);
     const existingWp = document.getElementById(WP_ID);
     const body = document.body;
 
@@ -2125,7 +2135,6 @@ export function buildApplyExpression(bundle) {
       root.getAttribute('data-agy-pure-theme') === modeLabel &&
       !root.getAttribute('data-agy-pure-theme-paused') &&
       existingStyle &&
-      (!variant.decor || !body || existingDecor) &&
       (!variant.wallpaper || !body || existingWp)
     ) {
       return { applied: false, reason: 'unchanged', paused: false, deferredBody: !body, dark: isDark, hash: B.hash };
@@ -2147,6 +2156,7 @@ export function buildApplyExpression(bundle) {
     root.removeAttribute('data-agy-pure-theme-paused');
     root.dataset.agyPureThemeHash = B.hash;
     root.dataset.agyPureThemePreset = variant.presetId || B.preset || '';
+    root.dataset.agyPureThemeWpHash = B.wallpaperHash || '';
 
     let deferredBody = false;
     stopBodyWait();
@@ -2242,9 +2252,12 @@ export const REMOVE_EXPRESSION = `(() => {
     root.removeAttribute('data-agy-pure-theme-paused');
     root.removeAttribute('data-agy-pure-theme-hash');
     root.removeAttribute('data-agy-pure-theme-preset');
+    root.removeAttribute('data-agy-pure-theme-wp-hash');
+    root.removeAttribute('data-agy-highlight-panel');
     if (root.dataset) {
       delete root.dataset.agyPureThemeHash;
       delete root.dataset.agyPureThemePreset;
+      delete root.dataset.agyPureThemeWpHash;
     }
   }
 
@@ -2276,6 +2289,7 @@ export const REMOVE_EXPRESSION = `(() => {
   } catch {}
 
   delete window.__agyPureThemeSaved;
+  delete window.__agyPureThemeWpCache;
   delete window.__agyPureThemeTitleOverridden;
   delete window.__agyPureThemeUpdateDrawer;
   delete window.__agyPureThemeOnToneChange;

@@ -45,9 +45,12 @@ export const SIDECAR_KEY = 'agy-pure-theme/theme_daemon';
 export const BINDING_NAME = '__agyPureThemeCall';
 export const MAX_CUSTOM_CSS_BYTES = 64 * 1024;
 export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
-export const MAX_SAVED_THEMES = 6;
+export const MAX_SAVED_THEMES = 12;
 
 export const DEFAULT_GLASS_OPACITY = 0.52;
+export const DEFAULT_OVERLAY_GLASS_OPACITY = 0.88;
+export const DEFAULT_DRAWER_GLASS_OPACITY = 0.88;
+export const DEFAULT_WALLPAPER_OPACITY = 1.0;
 
 export const GLASS_PANEL_OPACITY_KEYS = Object.freeze([
   'glassTitlebarOpacity',
@@ -62,6 +65,12 @@ export const GLASS_PANEL_OPACITY_KEYS = Object.freeze([
   'glassOverlayOpacity',
   'glassDrawerOpacity',
 ]);
+
+export function getDefaultGlassOpacity(key) {
+  if (key === 'glassOverlayOpacity') return DEFAULT_OVERLAY_GLASS_OPACITY;
+  if (key === 'glassDrawerOpacity') return DEFAULT_DRAWER_GLASS_OPACITY;
+  return DEFAULT_GLASS_OPACITY;
+}
 
 export const LEGACY_SPLIT_PANEL_KEYS = Object.freeze([
   'glassTitlebarOpacity',
@@ -121,36 +130,6 @@ export const PRESET_CONTROLLED_KEYS = Object.freeze([
   'decorPack',
 ]);
 
-const LEGACY_PRESET_ALIASES = Object.freeze({
-  'nordic-paper': 'sky-breeze',
-  'crystal-glass': 'sky-breeze',
-  'porcelain-daylight': 'sky-breeze',
-  'porcelain-minimal': 'sky-breeze',
-  'nordic-frost': 'glacier-mist',
-  'liquid-light': 'sky-breeze',
-  'native-optical': 'sky-breeze',
-  'blossom-ivory': 'apricot-cream',
-  'kyoto-paper': 'apricot-cream',
-  'slate-midnight': 'graphite-ink',
-  'tokyo-indigo': 'graphite-ink',
-  'obsidian-prism': 'graphite-ink',
-  'obsidian-ceramic': 'graphite-ink',
-  'obsidian-minimal': 'graphite-ink',
-  'tokyo-night': 'graphite-ink',
-  'midnight-mist': 'graphite-ink',
-  'liquid-dark': 'graphite-ink',
-  'velvet-mocha': 'forest-velvet',
-  'sage-dusk': 'forest-velvet',
-});
-
-const LEGACY_PATTERN_ALIASES = Object.freeze({
-  dots: 'paper-grain',
-  grid: 'soft-grid',
-  topo: 'linen-weave',
-  waves: 'notebook-lines',
-  botanical: 'margin-folio',
-});
-
 const VALID_THEME_MODES = Object.freeze(new Set(['light', 'dark', 'system']));
 const VALID_PATTERNS = Object.freeze(new Set(CANVAS_PATTERN_ORDER));
 const VALID_DECOR_PACKS = Object.freeze(new Set(DECOR_PACK_ORDER));
@@ -175,16 +154,14 @@ export function resolvePresetId(rawPreset) {
   if (typeof rawPreset !== 'string') return '';
   const trimmed = rawPreset.trim().toLowerCase();
   if (!trimmed) return '';
-  const mapped = LEGACY_PRESET_ALIASES[trimmed] || trimmed;
-  return THEME_PRESETS[mapped] ? mapped : '';
+  return THEME_PRESETS[trimmed] ? trimmed : '';
 }
 
 export function resolvePatternId(rawPattern) {
   if (typeof rawPattern !== 'string') return '';
   const trimmed = rawPattern.trim().toLowerCase();
   if (!trimmed) return '';
-  const mapped = LEGACY_PATTERN_ALIASES[trimmed] || trimmed;
-  return VALID_PATTERNS.has(mapped) ? mapped : '';
+  return VALID_PATTERNS.has(trimmed) ? trimmed : '';
 }
 
 export function resolveDecorPackId(rawPack) {
@@ -241,12 +218,13 @@ export function sanitizeSavedThemes(rawList) {
     seen.add(id);
 
     const preset = resolvePresetId(item.preset) || DEFAULT_PRESET_ID;
-    const themeMode = VALID_THEME_MODES.has(item.themeMode) ? item.themeMode : THEME_PRESETS[preset].themeMode;
+    const base = THEME_PRESETS[preset];
+    const themeMode = VALID_THEME_MODES.has(item.themeMode) ? item.themeMode : base.themeMode;
     const customColors = sanitizeCustomColors(item.customColors);
-    const canvasPattern = resolvePatternId(item.canvasPattern) || THEME_PRESETS[preset].canvasPattern;
-    const decorPack = resolveDecorPackId(item.decorPack) || THEME_PRESETS[preset].decorPack;
+    const canvasPattern = resolvePatternId(item.canvasPattern) || base.canvasPattern;
+    const decorPack = resolveDecorPackId(item.decorPack) || base.decorPack;
 
-    out.push({
+    const entry = {
       id,
       name: sanitizeThemeName(item.name, `方案 ${out.length + 1}`),
       preset,
@@ -254,7 +232,52 @@ export function sanitizeSavedThemes(rawList) {
       customColors,
       canvasPattern,
       decorPack,
-    });
+    };
+
+    if (item.patternOpacity !== undefined) {
+      entry.patternOpacity = Number(clampNumber(item.patternOpacity, 0.03, 0.20, base.patternOpacity).toFixed(2));
+    }
+    if (VALID_WALLPAPERS.has(item.wallpaper)) {
+      entry.wallpaper = item.wallpaper;
+    }
+    if (typeof item.wallpaperPath === 'string') {
+      entry.wallpaperPath = item.wallpaperPath.trim().slice(0, 512);
+    }
+    if (item.wallpaperScrim !== undefined) {
+      entry.wallpaperScrim = Number(clampNumber(item.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
+    }
+    if (item.wallpaperBlur !== undefined) {
+      entry.wallpaperBlur = Math.round(clampNumber(item.wallpaperBlur, 0, 20, 0));
+    }
+    if (item.glassOpacities && typeof item.glassOpacities === 'object' && !Array.isArray(item.glassOpacities)) {
+      const go = {};
+      for (const k of GLASS_PANEL_OPACITY_KEYS) {
+        if (item.glassOpacities[k] !== undefined) {
+          go[k] = Number(clampNumber(item.glassOpacities[k], 0.0, 1.0, getDefaultGlassOpacity(k)).toFixed(2));
+        }
+      }
+      if (Object.keys(go).length > 0) entry.glassOpacities = go;
+    }
+    if (item.glassBlur !== undefined) {
+      entry.glassBlur = Math.round(clampNumber(item.glassBlur, 0, 20, 0));
+    }
+    if (typeof item.sidebarAccents === 'boolean') {
+      entry.sidebarAccents = item.sidebarAccents;
+    }
+    if (item.cornerRadius !== undefined) {
+      entry.cornerRadius = Math.round(clampNumber(item.cornerRadius, 6, 18, base.cornerRadius));
+    }
+    if (item.proseLineHeight !== undefined) {
+      entry.proseLineHeight = Number(clampNumber(item.proseLineHeight, 1.45, 1.85, base.proseLineHeight).toFixed(2));
+    }
+    if (typeof item.uiFont === 'string') {
+      entry.uiFont = sanitizeFontFamily(item.uiFont);
+    }
+    if (typeof item.monoFont === 'string') {
+      entry.monoFont = sanitizeFontFamily(item.monoFont);
+    }
+
+    out.push(entry);
     if (out.length >= MAX_SAVED_THEMES) break;
   }
   return out;
@@ -426,25 +449,33 @@ export function normalizeThemeConfig(raw = {}) {
   const wallpaper = VALID_WALLPAPERS.has(merged.wallpaper) ? merged.wallpaper : 'none';
   const wallpaperPath =
     typeof merged.wallpaperPath === 'string' ? merged.wallpaperPath.trim().slice(0, 512) : '';
-  const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, 0.88).toFixed(2));
+  const wallpaperOpacity = Number(clampNumber(merged.wallpaperOpacity, 0.15, 1.0, DEFAULT_WALLPAPER_OPACITY).toFixed(2));
   const wallpaperScrim = Number(clampNumber(merged.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
-  const legacyPanelFallback = merged.glassPanelOpacity !== undefined
+  const hasLegacyPanel = merged.glassPanelOpacity !== undefined;
+  const legacyPanelFallback = hasLegacyPanel
     ? clampNumber(merged.glassPanelOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY)
-    : DEFAULT_GLASS_OPACITY;
+    : null;
   const rawGlassSidebar = merged.glassSidebarOpacity !== undefined
     ? merged.glassSidebarOpacity
     : merged.wallpaperSidebarOpacity;
-  const glassTitlebarOpacity = Number(clampNumber(merged.glassTitlebarOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassToolbarOpacity = Number(clampNumber(merged.glassToolbarOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassSidebarOpacity = Number(clampNumber(rawGlassSidebar, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassRightPanelOpacity = Number(clampNumber(merged.glassRightPanelOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassTerminalOpacity = Number(clampNumber(merged.glassTerminalOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassBubbleOpacity = Number(clampNumber(merged.glassBubbleOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassComposerOpacity = Number(clampNumber(merged.glassComposerOpacity, 0.0, 1.0, DEFAULT_GLASS_OPACITY).toFixed(2));
-  const glassCardsOpacity = Number(clampNumber(merged.glassCardsOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassCodeOpacity = Number(clampNumber(merged.glassCodeOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassOverlayOpacity = Number(clampNumber(merged.glassOverlayOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
-  const glassDrawerOpacity = Number(clampNumber(merged.glassDrawerOpacity, 0.0, 1.0, legacyPanelFallback).toFixed(2));
+  const pickGlass = key => {
+    const rawVal = key === 'glassSidebarOpacity' ? rawGlassSidebar : merged[key];
+    const fallback = rawVal === undefined && hasLegacyPanel && LEGACY_SPLIT_PANEL_KEYS.includes(key)
+      ? legacyPanelFallback
+      : getDefaultGlassOpacity(key);
+    return Number(clampNumber(rawVal, 0.0, 1.0, fallback).toFixed(2));
+  };
+  const glassTitlebarOpacity = pickGlass('glassTitlebarOpacity');
+  const glassToolbarOpacity = pickGlass('glassToolbarOpacity');
+  const glassSidebarOpacity = pickGlass('glassSidebarOpacity');
+  const glassRightPanelOpacity = pickGlass('glassRightPanelOpacity');
+  const glassTerminalOpacity = pickGlass('glassTerminalOpacity');
+  const glassBubbleOpacity = pickGlass('glassBubbleOpacity');
+  const glassComposerOpacity = pickGlass('glassComposerOpacity');
+  const glassCardsOpacity = pickGlass('glassCardsOpacity');
+  const glassCodeOpacity = pickGlass('glassCodeOpacity');
+  const glassOverlayOpacity = pickGlass('glassOverlayOpacity');
+  const glassDrawerOpacity = pickGlass('glassDrawerOpacity');
   const glassBlur = Math.round(clampNumber(merged.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 
@@ -573,10 +604,10 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   }
   if (nextNorm.wallpaper !== 'none') minimized.wallpaper = nextNorm.wallpaper;
   if (nextNorm.wallpaperPath) minimized.wallpaperPath = nextNorm.wallpaperPath;
-  if (nextNorm.wallpaperOpacity !== 0.88) minimized.wallpaperOpacity = nextNorm.wallpaperOpacity;
+  if (nextNorm.wallpaperOpacity !== DEFAULT_WALLPAPER_OPACITY) minimized.wallpaperOpacity = nextNorm.wallpaperOpacity;
   if (nextNorm.wallpaperScrim !== 0.62) minimized.wallpaperScrim = nextNorm.wallpaperScrim;
   for (const key of GLASS_PANEL_OPACITY_KEYS) {
-    if (nextNorm[key] !== DEFAULT_GLASS_OPACITY) {
+    if (nextNorm[key] !== getDefaultGlassOpacity(key)) {
       minimized[key] = nextNorm[key];
     }
   }
@@ -603,6 +634,11 @@ export function saveUserCustomTheme(currentRaw = {}, { name = '' } = {}) {
   const cleanName = sanitizeThemeName(name, `${baseLabel} · 方案 ${existing.length + 1}`);
   const id = `ut-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
+  const glassOpacities = {};
+  for (const key of GLASS_PANEL_OPACITY_KEYS) {
+    glassOpacities[key] = curNorm[key];
+  }
+
   const entry = {
     id,
     name: cleanName,
@@ -610,10 +646,22 @@ export function saveUserCustomTheme(currentRaw = {}, { name = '' } = {}) {
     themeMode: curNorm.themeMode,
     customColors: { ...curNorm.customColors },
     canvasPattern: curNorm.canvasPattern,
+    patternOpacity: curNorm.patternOpacity,
     decorPack: curNorm.decorPack,
+    wallpaper: curNorm.wallpaper,
+    wallpaperPath: curNorm.wallpaperPath,
+    wallpaperScrim: curNorm.wallpaperScrim,
+    wallpaperBlur: curNorm.wallpaperBlur,
+    glassOpacities,
+    glassBlur: curNorm.glassBlur,
+    sidebarAccents: curNorm.sidebarAccents,
+    cornerRadius: curNorm.cornerRadius,
+    proseLineHeight: curNorm.proseLineHeight,
+    uiFont: curNorm.uiFont,
+    monoFont: curNorm.monoFont,
   };
 
-  const nextList = [entry, ...existing].slice(0, MAX_SAVED_THEMES);
+  const nextList = [entry, ...existing.filter(item => item.name !== cleanName)].slice(0, MAX_SAVED_THEMES);
   const nextRaw = patchRawConfig(currentRaw, { savedThemes: nextList });
   return { raw: nextRaw, saved: entry };
 }
