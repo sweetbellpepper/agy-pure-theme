@@ -88,23 +88,23 @@ const DRAWER_CSS = `
 
 .agy-root {
   --d-bg: #ffffff;
-  --d-bg-subtle: rgba(255, 255, 255, 0.46);
-  --d-track: rgba(15, 23, 42, 0.075);
-  --d-pill: rgba(255, 255, 255, 0.84);
+  --d-bg-subtle: rgba(255, 255, 255, 0.34);
+  --d-track: rgba(15, 23, 42, 0.085);
+  --d-pill: rgba(255, 255, 255, 0.72);
   --d-pill-shadow: 0 1px 2px rgba(14, 70, 110, 0.08), 0 0 0 1px rgba(14, 70, 110, 0.06);
-  --d-border: rgba(15, 23, 42, 0.13);
-  --d-divider: rgba(15, 23, 42, 0.085);
+  --d-border: rgba(15, 23, 42, 0.14);
+  --d-divider: rgba(15, 23, 42, 0.09);
   --d-ink: #172530;
   --d-ink-2: #3d5668;
   --d-ink-3: #577184;
-  --d-hover: rgba(255, 255, 255, 0.72);
-  --d-input-bg: rgba(255, 255, 255, 0.68);
+  --d-hover: rgba(255, 255, 255, 0.58);
+  --d-input-bg: rgba(255, 255, 255, 0.54);
   --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
-  --d-glass-bg: rgba(203, 233, 252, 0.76);
-  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(14, 165, 233, 0.10) 100%);
+  --d-glass-bg: rgba(203, 233, 252, 0.493);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.459) 0%, rgba(255, 255, 255, 0.131) 45%, rgba(14, 165, 233, 0.082) 100%);
   --d-glass-rim: rgba(255, 255, 255, 0.80);
   --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(14, 165, 233, 0.12), 0 18px 46px -10px rgba(14, 165, 233, 0.20), 0 4px 14px rgba(15, 23, 42, 0.09);
-  --d-glass-backdrop: blur(18px) saturate(1.35) brightness(1.03);
+  --d-glass-backdrop: none;
   --d-accent: #0ea5e9;
   --d-accent-soft: rgba(14, 165, 233, 0.14);
   --d-accent-fg: #ffffff;
@@ -135,11 +135,11 @@ const DRAWER_CSS = `
   --d-hover: rgba(255, 255, 255, 0.11);
   --d-input-bg: rgba(0, 0, 0, 0.24);
   --d-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 22px 52px rgba(0, 0, 0, 0.62);
-  --d-glass-bg: rgba(46, 49, 53, 0.76);
-  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.025) 46%, rgba(56, 189, 248, 0.11) 100%);
+  --d-glass-bg: rgba(46, 49, 53, 0.52);
+  --d-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.118) 0%, rgba(255, 255, 255, 0.021) 46%, rgba(56, 189, 248, 0.093) 100%);
   --d-glass-rim: rgba(255, 255, 255, 0.18);
-  --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 20px 52px -12px rgba(0, 0, 0, 0.64), 0 4px 14px rgba(0, 0, 0, 0.36);
-  --d-glass-backdrop: blur(18px) saturate(1.35) brightness(1.04);
+  --d-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 20px 52px -12px rgba(0, 0, 0, 0.60), 0 4px 14px rgba(0, 0, 0, 0.34);
+  --d-glass-backdrop: none;
   --d-accent: #38bdf8;
   --d-accent-soft: rgba(56, 189, 248, 0.18);
   --d-accent-fg: #081a24;
@@ -984,6 +984,34 @@ const DRAWER_CSS = `
   white-space: nowrap;
 }
 
+/* Per-Panel Soft-Light Glass 2-Column Micro-Card Grid */
+.agy-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.agy-glass-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+}
+.agy-glass-tile-wide {
+  grid-column: 1 / -1;
+}
+.agy-glass-tile .agy-control-label {
+  font-size: 10.5px;
+}
+.agy-glass-tile .agy-slider-val {
+  font-size: 10.5px;
+}
+.agy-glass-tile .agy-range {
+  margin: 2px 0 0;
+}
+
 /* Sliders */
 .agy-slider-group {
   display: flex;
@@ -1259,7 +1287,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.7.0';
+  const DRAWER_VER = '3.8.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1544,14 +1572,14 @@ export function buildDrawerExpression({
     shadow.appendChild(rootWrap);
 
     let statusTimer = null;
-    const statusEl = el('span', { className: 'agy-status', text: '全界面柔光玻璃 · 实时生效' });
+    const statusEl = el('span', { className: 'agy-status', text: '全界面 11 面板独立柔光玻璃 · 实时生效' });
     const setStatus = (msg, kind = 'idle') => {
       clearTimeout(statusTimer);
       statusEl.textContent = msg;
       statusEl.setAttribute('data-kind', kind);
       if (kind !== 'idle') {
         statusTimer = setTimeout(() => {
-          statusEl.textContent = '全界面柔光玻璃 · 实时生效';
+          statusEl.textContent = '全界面 11 面板独立柔光玻璃 · 实时生效';
           statusEl.setAttribute('data-kind', 'idle');
         }, 2800);
       }
@@ -2354,41 +2382,42 @@ export function buildDrawerExpression({
       ]),
     ]);
 
-    // 1.5 HyperOS 4 Soft-Light Glass — All Panels Unified Controls
-    const glassSidebarSlider = makeSlider({
-      label: '左侧边栏玻璃浓度（越低越透）',
-      min: 0,
-      max: 0.95,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ glassSidebarOpacity: Number(v.toFixed(2)) }, imm),
-    });
-    const glassBubbleSlider = makeSlider({
-      label: '我发的消息框玻璃浓度',
-      min: 0,
-      max: 0.95,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ glassBubbleOpacity: Number(v.toFixed(2)) }, imm),
-    });
-    const glassComposerSlider = makeSlider({
-      label: '底部输入栏玻璃浓度',
-      min: 0,
-      max: 0.95,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ glassComposerOpacity: Number(v.toFixed(2)) }, imm),
-    });
-    const glassPanelSlider = makeSlider({
-      label: '其余面板与卡片玻璃浓度',
-      min: 0,
-      max: 0.95,
-      step: 0.02,
-      format: v => Math.round(v * 100) + '%',
-      onInput: (v, imm) => sendPatch({ glassPanelOpacity: Number(v.toFixed(2)) }, imm),
-    });
+    // 1.5 HyperOS 4 Soft-Light Glass — Individual Per-Panel Controls (11 panels + global blur, unified 52% / 0px clarity standard)
+    const GLASS_PANEL_DEFS = [
+      { key: 'glassTitlebarOpacity', label: '顶部标题栏', title: '窗口最顶部的菜单与标题栏' },
+      { key: 'glassToolbarOpacity', label: '工作区工具栏', title: '对话顶部面包屑工具栏、文档与 PDF 工具栏' },
+      { key: 'glassSidebarOpacity', label: '左侧边栏', title: '左侧对话列表与工作区导航栏' },
+      { key: 'glassRightPanelOpacity', label: '右侧概览面板', title: '右侧 Overview、辅助分栏与浮层侧栏' },
+      { key: 'glassBubbleOpacity', label: '我发的消息框', title: '用户发送的聊天消息气泡（清透基准）' },
+      { key: 'glassComposerOpacity', label: '底部输入栏', title: '底部悬浮消息输入框卡片' },
+      { key: 'glassCardsOpacity', label: '回复卡片引用', title: '步骤计划、变更文件卡、引用块、提示块与思考胶囊' },
+      { key: 'glassCodeOpacity', label: '代码块与表格', title: 'Markdown 代码块与数据表格' },
+      { key: 'glassTerminalOpacity', label: '底部终端面板', title: '底部内嵌终端与后台运行任务面板' },
+      { key: 'glassOverlayOpacity', label: '悬浮菜单弹窗', title: '模型选择、权限菜单、右键菜单、快捷面板与原生设置弹窗' },
+      { key: 'glassDrawerOpacity', label: '主题配色工坊抽屉（本设置面板）', title: '当前 AGY Pure Theme 主题配色工坊设置面板', wide: true },
+    ];
+
+    const glassPanelSliders = new Map();
+    const glassGrid = el('div', { className: 'agy-glass-grid' });
+    for (const def of GLASS_PANEL_DEFS) {
+      const slider = makeSlider({
+        label: def.label,
+        min: 0,
+        max: 0.95,
+        step: 0.02,
+        format: v => Math.round(v * 100) + '%',
+        onInput: (v, imm) => sendPatch({ [def.key]: Number(v.toFixed(2)) }, imm),
+      });
+      const tile = el('div', {
+        className: 'agy-glass-tile' + (def.wide ? ' agy-glass-tile-wide' : ''),
+        attrs: { title: def.title, 'data-glass-key': def.key },
+      }, [slider.row]);
+      glassPanelSliders.set(def.key, slider);
+      glassGrid.appendChild(tile);
+    }
+
     const glassBlurSlider = makeSlider({
-      label: '全局柔光模糊强度（0 px 保持清透）',
+      label: '全局柔光模糊强度（0 px 清透基准，全 11 面板同步）',
       min: 0,
       max: 20,
       step: 1,
@@ -2399,36 +2428,31 @@ export function buildDrawerExpression({
       type: 'button',
       className: 'agy-pill-toggle',
       text: '全部同步',
-      attrs: { title: '将所有面板与卡片同步为当前消息框浓度（已全部一致时恢复默认 52% / 0 px）' },
+      attrs: { title: '将全部 11 个面板同步为当前消息框浓度（已全部一致时恢复默认 52% / 0 px）' },
       onClick: () => {
         const c = state.config || {};
         const bb = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
-        const sb = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
-        const cp = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
-        const pn = Number.isFinite(Number(c.glassPanelOpacity)) ? Number(c.glassPanelOpacity) : 0.52;
-        const alreadySynced = sb === bb && cp === bb && pn === bb;
+        const alreadySynced = GLASS_PANEL_DEFS.every(def => {
+          const val = Number.isFinite(Number(c[def.key])) ? Number(c[def.key]) : 0.52;
+          return val === bb;
+        });
         const target = alreadySynced ? 0.52 : bb;
-        const patch = {
-          glassSidebarOpacity: target,
-          glassBubbleOpacity: target,
-          glassComposerOpacity: target,
-          glassPanelOpacity: target,
-        };
+        const patch = {};
+        for (const def of GLASS_PANEL_DEFS) {
+          patch[def.key] = target;
+        }
         if (alreadySynced) patch.glassBlur = 0;
         sendPatch(patch, true);
       },
     });
     const softGlassSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
-        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃材质' }),
+        el('span', { className: 'agy-section-title', text: '全界面柔光玻璃材质（11 面板独立调节）' }),
         glassSyncBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '顶栏、左右侧栏、输入栏、消息卡片、弹窗与本工坊抽屉全部采用统一柔光玻璃，默认 52% / 0 px 清透' }),
-      el('div', { className: 'agy-slider-group', style: { marginTop: '6px' } }, [
-        glassSidebarSlider.row,
-        glassBubbleSlider.row,
-        glassComposerSlider.row,
-        glassPanelSlider.row,
+      el('div', { className: 'agy-section-desc', text: '所有面板 1:1 对齐消息框清透标准（0 px 无隐藏模糊、无隐式提浓），每个面板均可单独调节浓度' }),
+      glassGrid,
+      el('div', { className: 'agy-slider-group', style: { marginTop: '8px' } }, [
         glassBlurSlider.row,
       ]),
     ]);
@@ -2761,27 +2785,22 @@ export function buildDrawerExpression({
       wpScrimSlider.input.disabled = !wpActive;
       wpScrimSlider.row.setAttribute('data-muted', String(!wpActive));
 
-      const glassSbVal = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
-      glassSidebarSlider.input.value = String(glassSbVal);
-      glassSidebarSlider.valEl.textContent = glassSidebarSlider.format(glassSbVal);
-
       const glassBbVal = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
-      glassBubbleSlider.input.value = String(glassBbVal);
-      glassBubbleSlider.valEl.textContent = glassBubbleSlider.format(glassBbVal);
-
-      const glassCpVal = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
-      glassComposerSlider.input.value = String(glassCpVal);
-      glassComposerSlider.valEl.textContent = glassComposerSlider.format(glassCpVal);
-
-      const glassPnVal = Number.isFinite(Number(c.glassPanelOpacity)) ? Number(c.glassPanelOpacity) : 0.52;
-      glassPanelSlider.input.value = String(glassPnVal);
-      glassPanelSlider.valEl.textContent = glassPanelSlider.format(glassPnVal);
+      let allGlassMatched = true;
+      for (const def of GLASS_PANEL_DEFS) {
+        const slider = glassPanelSliders.get(def.key);
+        const val = Number.isFinite(Number(c[def.key])) ? Number(c[def.key]) : 0.52;
+        if (slider) {
+          slider.input.value = String(val);
+          slider.valEl.textContent = slider.format(val);
+        }
+        if (val !== glassBbVal) allGlassMatched = false;
+      }
 
       const glassBlurVal = Number.isFinite(Number(c.glassBlur)) ? Number(c.glassBlur) : 0;
       glassBlurSlider.input.value = String(glassBlurVal);
       glassBlurSlider.valEl.textContent = glassBlurSlider.format(glassBlurVal);
 
-      const allGlassMatched = glassSbVal === glassBbVal && glassCpVal === glassBbVal && glassPnVal === glassBbVal;
       glassSyncBtn.textContent = allGlassMatched ? '恢复默认' : '全部同步';
 
       const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;

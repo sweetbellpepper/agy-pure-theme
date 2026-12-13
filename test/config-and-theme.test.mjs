@@ -11,6 +11,7 @@ import {
   DEFAULT_PRESET_ID,
   deleteUserCustomTheme,
   deleteWallpaper,
+  GLASS_PANEL_OPACITY_KEYS,
   isPluginEnabledInHostConfig,
   listWallpapers,
   MAX_CUSTOM_CSS_BYTES,
@@ -41,6 +42,7 @@ import {
   buildThemeBundle,
   DECOR_ELEMENT_ID,
   REMOVE_EXPRESSION,
+  resolveDrawerGlassVariants,
   STYLE_ELEMENT_ID,
   WALLPAPER_ELEMENT_ID,
 } from '../src/theme-css.mjs';
@@ -59,10 +61,10 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
   if (!expectBlur) {
-    assert.equal(activeBlurSelectors.length, 1, `${label}: at default glassBlur=0 only floating overlays should carry anti-ghosting frost blur`);
-    assert.ok(activeBlurSelectors[0].includes('.agy-overlay'), `${label}: unexpected default blur selector ${activeBlurSelectors[0]}`);
+    assert.equal(activeBlurSelectors.length, 0, `${label}: at default glassBlur=0 ZERO panels (including floating overlays) may inject hidden backdrop-filter blur, found: ${activeBlurSelectors.join(', ')}`);
+    assert.ok(css.includes('[class*="backdrop-blur"]'), `${label}: at default glassBlur=0 must neutralize native Antigravity Tailwind backdrop-blur-* utilities`);
   } else {
-    assert.ok(activeBlurSelectors.length >= 10, `${label}: expected all panel glass rules to carry synchronized blur when glassBlur>0, got ${activeBlurSelectors.length}`);
+    assert.ok(activeBlurSelectors.length >= 11, `${label}: expected all panel glass rules to carry synchronized blur when glassBlur>0, got ${activeBlurSelectors.length}`);
   }
 
   const extractGlassBody = needle => {
@@ -93,8 +95,8 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
   const expectedShellBg = pickProp(bbBody, 'background-color');
   assert.ok(bbBody, `${label}: missing user message bubble glass rule`);
 
-  // Every shell panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal)
-  // must match the user message bubble's exact backdrop-filter & default glass background-color
+  // Every chrome & floating panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal, floating overlays)
+  // must match the user message bubble's EXACT backdrop-filter & default glass background-color (zero silent inflation!)
   for (const [name, body] of [
     ['sidebar', sbBody],
     ['composer', cpBody],
@@ -102,15 +104,17 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     ['toolbar', toolbarBody],
     ['right-overview-panel', rightBody],
     ['bottom-terminal-panel', termBody],
+    ['floating-overlays', overlayBody],
   ]) {
     assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
-    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble`);
-    assert.equal(pickProp(body, 'background-color'), expectedShellBg, `${label}: ${name} default glass bg must match bubble`);
+    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble 1:1`);
+    assert.equal(pickProp(body, 'background-color'), expectedShellBg, `${label}: ${name} default glass bg must match bubble 1:1`);
     assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg 2.5D soft-light sheen`);
+    assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
   }
 
-  // Assistant cards, code blocks, tables, blockquotes & alerts must also be
-  // soft-light glass with synchronized backdrop-filter & 135deg sheen, while keeping tonal separation from user bubble
+  // Assistant cards, code blocks, tables, blockquotes & alerts must also share exact backdrop-filter & 135deg sheen
+  // while keeping luminance-matched tonal separation from user bubble
   for (const [name, body] of [
     ['assistant-cards', cardBody],
     ['code-blocks', codeBody],
@@ -119,14 +123,10 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     ['alerts', alertBody],
   ]) {
     assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
-    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble`);
+    assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble 1:1`);
     assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg soft-light sheen`);
     assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
   }
-  assert.ok(overlayBody, `${label}: missing floating-overlays soft-light glass rule`);
-  assert.ok(pickProp(overlayBody, 'background-image').includes('linear-gradient(135deg,'), `${label}: floating-overlays must carry 135deg soft-light sheen`);
-  assert.ok(pickProp(overlayBody, 'backdrop-filter').includes('blur('), `${label}: floating-overlays must carry anti-ghosting soft frost blur`);
-  assert.equal(overlayBody.includes('1.5px'), false, `${label}: floating-overlays must never use uneven 1.5px border`);
   assert.notEqual(pickProp(cardBody, 'background-color'), expectedShellBg, `${label}: assistant cards must retain distinct glass tint from user bubble`);
   assert.notEqual(pickProp(codeBody, 'background-color'), expectedShellBg, `${label}: code blocks must retain distinct glass tint from user bubble`);
 
@@ -136,13 +136,14 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
     assert.ok(css.includes('[data-testid="autoscroll-viewport"]'), `${label}: glassBlur>0 must clear autoscroll-viewport mask-image Backdrop Root`);
   }
 
-  // Verify real Antigravity nested wrappers & bottom scroll-fade band are explicitly cleared
+  // Verify real Antigravity nested wrappers & bottom scroll-fade band are explicitly cleared against double-stacking
   assert.ok(css.includes('[data-testid="sidebar-split"] > :is(aside, div:first-child) *'));
   assert.ok(css.includes('#antigravity\\.agentSidePanelInputBox'));
   assert.ok(css.includes('.surface-composer-card div.relative.w-full:not([data-testid])'));
   assert.ok(css.includes('.absolute.bottom-0.z-10.pointer-events-none'));
   assert.ok(css.includes('.agy-overlay [data-testid="model-selector-panel"]'));
-  assert.ok(css.includes('[data-testid="overview-panel-host-sibling"] > [data-testid="overview-panel"]'));
+  assert.ok(css.includes(':is([data-testid="overview-panel-host-sibling"], [data-side-panel-body], .animate-overview-panel, .aux-drawer-popup, .pdf-sidebar) *'));
+  assert.ok(css.includes('.shrink-0.flex.bg-sidebar:has([data-testid="title-menu-bar"])'));
 }
 
 test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stellar Cosmos themes (zero dark blue), HyperOS 4 soft-light glass on bubble/composer, semantic green inline code, and reading-friendly canvases', () => {
@@ -294,57 +295,93 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     decorPack: 'constellation',
     wallpaper: 'custom',
     wallpaperPath: 'sky.png',
+    glassTitlebarOpacity: 0.16,
+    glassToolbarOpacity: 0.20,
     glassSidebarOpacity: 0.24,
+    glassRightPanelOpacity: 0.28,
+    glassTerminalOpacity: 0.32,
     glassBubbleOpacity: 0.44,
     glassComposerOpacity: 0.60,
-    glassPanelOpacity: 0.36,
+    glassCardsOpacity: 0.36,
+    glassCodeOpacity: 0.48,
+    glassOverlayOpacity: 0.66,
+    glassDrawerOpacity: 0.72,
   });
+  assert.equal(GLASS_PANEL_OPACITY_KEYS.length, 11);
   assert.equal(raw.customColors.accent, '#7DD3FC');
   assert.equal(raw.wallpaper, 'custom');
+  assert.equal(raw.glassTitlebarOpacity, 0.16);
+  assert.equal(raw.glassToolbarOpacity, 0.20);
   assert.equal(raw.glassSidebarOpacity, 0.24);
+  assert.equal(raw.glassRightPanelOpacity, 0.28);
+  assert.equal(raw.glassTerminalOpacity, 0.32);
   assert.equal(raw.glassBubbleOpacity, 0.44);
   assert.equal(raw.glassComposerOpacity, 0.60);
-  assert.equal(raw.glassPanelOpacity, 0.36);
+  assert.equal(raw.glassCardsOpacity, 0.36);
+  assert.equal(raw.glassCodeOpacity, 0.48);
+  assert.equal(raw.glassOverlayOpacity, 0.66);
+  assert.equal(raw.glassDrawerOpacity, 0.72);
 
   const { raw: withSaved, saved } = saveUserCustomTheme(raw, { name: '浅蓝炭黑' });
   assert.equal(saved.name, '浅蓝炭黑');
   assert.equal(withSaved.savedThemes.length, 1);
 
-  // Switching presets clears customColors overrides while preserving savedThemes, fonts, wallpaper & glass opacities
+  // Switching presets clears customColors overrides while preserving savedThemes, fonts, wallpaper & all 11 glass opacities
   const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter' }, { preset: 'glacier-mist' });
   assert.equal(switched.preset, 'glacier-mist');
   assert.equal(switched.customColors, undefined);
   assert.equal(switched.uiFont, 'Inter');
   assert.equal(switched.wallpaper, 'custom');
   assert.equal(switched.wallpaperPath, 'sky.png');
-  assert.equal(switched.glassSidebarOpacity, 0.24);
-  assert.equal(switched.glassBubbleOpacity, 0.44);
-  assert.equal(switched.glassComposerOpacity, 0.60);
-  assert.equal(switched.glassPanelOpacity, 0.36);
+  for (const key of GLASS_PANEL_OPACITY_KEYS) {
+    assert.equal(switched[key], raw[key], `Preset switch must preserve ${key}`);
+  }
   assert.equal(switched.savedThemes.length, 1);
 
-  // Legacy wallpaperSidebarOpacity migrates smoothly into glassSidebarOpacity
+  // Legacy wallpaperSidebarOpacity & legacy glassPanelOpacity migrate smoothly into individual panel keys
   assert.equal(normalizeThemeConfig({ wallpaperSidebarOpacity: 0.34 }).glassSidebarOpacity, 0.34);
+  const legacyNorm = normalizeThemeConfig({ glassPanelOpacity: 0.38 });
+  assert.equal(legacyNorm.glassTitlebarOpacity, 0.38);
+  assert.equal(legacyNorm.glassToolbarOpacity, 0.38);
+  assert.equal(legacyNorm.glassRightPanelOpacity, 0.38);
+  assert.equal(legacyNorm.glassTerminalOpacity, 0.38);
+  assert.equal(legacyNorm.glassCardsOpacity, 0.38);
+  assert.equal(legacyNorm.glassCodeOpacity, 0.38);
+  assert.equal(legacyNorm.glassOverlayOpacity, 0.38);
+  assert.equal(legacyNorm.glassDrawerOpacity, 0.38);
+  assert.equal(legacyNorm.glassBubbleOpacity, 0.52);
 
-  // Verify light-mode de-haze perceptual scrim calibration + 4 independent soft-light glass opacities
-  const wpBundle = buildThemeBundle(
-    normalizeThemeConfig({
-      preset: 'warm-manuscript',
-      wallpaper: 'custom',
-      wallpaperPath: 'sky.png',
-      wallpaperScrim: 0.70,
-      glassSidebarOpacity: 0.28,
-      glassBubbleOpacity: 0.46,
-      glassComposerOpacity: 0.62,
-      glassPanelOpacity: 0.38,
-    }),
-    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
-  );
+  // Verify light-mode de-haze perceptual scrim calibration + all 11 independent soft-light glass opacities
+  const perPanelConfig = normalizeThemeConfig({
+    preset: 'warm-manuscript',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
+    wallpaperScrim: 0.70,
+    glassTitlebarOpacity: 0.16,
+    glassToolbarOpacity: 0.22,
+    glassSidebarOpacity: 0.28,
+    glassRightPanelOpacity: 0.34,
+    glassTerminalOpacity: 0.40,
+    glassBubbleOpacity: 0.46,
+    glassComposerOpacity: 0.62,
+    glassCardsOpacity: 0.38,
+    glassCodeOpacity: 0.54,
+    glassOverlayOpacity: 0.68,
+    glassDrawerOpacity: 0.74,
+  });
+  const wpBundle = buildThemeBundle(perPanelConfig, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
   assert.equal(wpBundle.variants.dark.wallpaper.effectiveScrim, 0.70);
   assert.equal(wpBundle.variants.dark.wallpaper.sidebarOpacity, 0.28);
   assert.equal(wpBundle.variants.dark.wallpaper.bubbleOpacity, 0.46);
   assert.equal(wpBundle.variants.dark.wallpaper.composerOpacity, 0.62);
-  assert.equal(wpBundle.variants.dark.wallpaper.panelOpacity, 0.38);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.titlebar, 0.16);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.toolbar, 0.22);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.rightPanel, 0.34);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.terminal, 0.40);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.cards, 0.38);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.code, 0.54);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.overlay, 0.68);
+  assert.equal(wpBundle.variants.dark.wallpaper.glassOpacities.drawer, 0.74);
   assert.ok(
     wpBundle.variants.light.wallpaper.effectiveScrim < wpBundle.variants.dark.wallpaper.effectiveScrim,
     'Light mode must apply perceptual de-haze scrim calibration lower than dark mode',
@@ -352,41 +389,44 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('contrast('));
   assert.ok(wpBundle.variants.light.wallpaper.imageFilter.includes('saturate('));
   assert.equal(wpBundle.variants.dark.wallpaper.imageFilter, '');
-  assert.ok(wpBundle.variants.dark.css.includes(', 0.28)'));
-  assert.ok(wpBundle.variants.dark.css.includes(', 0.46)'));
-  assert.ok(wpBundle.variants.dark.css.includes(', 0.62)'));
-  assert.ok(wpBundle.variants.dark.css.includes(', 0.38)'));
+  for (const alpha of [0.16, 0.22, 0.28, 0.34, 0.4, 0.46, 0.62, 0.38, 0.54, 0.68]) {
+    assert.ok(wpBundle.variants.dark.css.includes(`, ${alpha})`), `Expected independent panel alpha ${alpha} in CSS`);
+  }
+  const customDrawerGlass = resolveDrawerGlassVariants(perPanelConfig, { hasWallpaper: true });
+  assert.ok(customDrawerGlass.dark.bg.includes(', 0.74)'), 'Drawer must obey dedicated glassDrawerOpacity without silent inflation');
+  assert.equal(customDrawerGlass.dark.backdrop, 'none', 'Drawer must have zero hidden blur when glassBlur=0');
+  const defaultDrawerGlass = resolveDrawerGlassVariants(normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' }), { hasWallpaper: true });
+  assert.ok(defaultDrawerGlass.dark.bg.includes(', 0.52)'), 'Default Drawer glass alpha must match bubble 0.52 1:1');
+  assert.equal(defaultDrawerGlass.dark.backdrop, 'none', 'Default Drawer glass backdrop must be none at 0px blur');
 
+  const zeroAllPatch = {
+    preset: 'warm-manuscript',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
+    wallpaperScrim: 0.65,
+  };
+  for (const key of GLASS_PANEL_OPACITY_KEYS) zeroAllPatch[key] = 0;
   const zeroGlassBundle = buildThemeBundle(
-    normalizeThemeConfig({
-      preset: 'warm-manuscript',
-      wallpaper: 'custom',
-      wallpaperPath: 'sky.png',
-      wallpaperScrim: 0.65,
-      glassSidebarOpacity: 0,
-      glassBubbleOpacity: 0,
-      glassComposerOpacity: 0,
-      glassPanelOpacity: 0,
-    }),
+    normalizeThemeConfig(zeroAllPatch),
     { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
   );
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
   assert.ok(zeroGlassBundle.variants.light.css.includes('--sidebar: transparent !important;'));
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--card: transparent !important;'));
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--glass: transparent !important;'));
+  assert.equal(resolveDrawerGlassVariants(normalizeThemeConfig(zeroAllPatch), { hasWallpaper: true }).dark.bg, 'transparent');
 
-  const blurredGlassBundle = buildThemeBundle(
-    normalizeThemeConfig({
-      preset: 'summer-breeze',
-      themeMode: 'dark',
-      wallpaper: 'custom',
-      wallpaperPath: 'sky.png',
-      glassBlur: 10,
-    }),
-    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
-  );
+  const blurredCfg = normalizeThemeConfig({
+    preset: 'summer-breeze',
+    themeMode: 'dark',
+    wallpaper: 'custom',
+    wallpaperPath: 'sky.png',
+    glassBlur: 10,
+  });
+  const blurredGlassBundle = buildThemeBundle(blurredCfg, { wallpaperDataUri: VALID_PNG_1X1_DATA_URI });
   assertAllPanelsSoftLightGlass(blurredGlassBundle.variants.dark.css, 'summer-breeze:blur10', { expectBlur: true });
   assert.equal(blurredGlassBundle.variants.dark.wallpaper.glassBlur, 10);
+  assert.ok(resolveDrawerGlassVariants(blurredCfg, { hasWallpaper: true }).dark.backdrop.includes('blur(10px)'));
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
   assert.equal(deleted, true);

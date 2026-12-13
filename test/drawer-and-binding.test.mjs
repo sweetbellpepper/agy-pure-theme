@@ -7,6 +7,7 @@ import {
   BINDING_NAME,
   CURATED_MONO_FONTS,
   CURATED_UI_FONTS,
+  GLASS_PANEL_OPACITY_KEYS,
   getDecorCatalog,
   getPatternCatalog,
   getPresetCatalog,
@@ -41,10 +42,13 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with unified 
   const expr = buildDrawerExpression({ bindingName: BINDING_NAME, initialState });
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.equal(expr.includes('innerHTML'), false, 'Drawer must remain Trusted-Types safe without innerHTML');
-  assert.ok(expr.includes('--d-glass-bg'), 'v3.7 Drawer must render with soft-light glass tokens');
-  assert.ok(expr.includes('--d-glass-sheen'), 'v3.7 Drawer must apply 135deg soft-light sheen');
-  assert.ok(expr.includes('--d-glass-backdrop: blur(18px)'), 'v3.7 Drawer must apply soft optical frost diffusion to prevent underlying text ghosting');
-  assert.ok(expr.includes('glassPanelOpacity'), 'v3.7 Drawer must expose global panels & cards glass opacity slider');
+  assert.ok(expr.includes('--d-glass-bg'), 'v3.8 Drawer must render with soft-light glass tokens');
+  assert.ok(expr.includes('--d-glass-sheen'), 'v3.8 Drawer must apply 135deg soft-light sheen');
+  assert.ok(expr.includes('--d-glass-backdrop: none'), 'v3.8 Drawer default glassBlur=0 must use zero hidden blur matching bubble standard');
+  assert.equal(expr.includes('blur(18px)'), false, 'v3.8 Drawer must NOT hardcode hidden 18px blur');
+  for (const key of GLASS_PANEL_OPACITY_KEYS) {
+    assert.ok(expr.includes(key), `v3.8 Drawer must expose dedicated per-panel slider for ${key}`);
+  }
   assert.ok(expr.includes(DRAWER_HOST_ID));
   assert.ok(expr.includes(TRIGGER_ATTR));
   assert.ok(expr.includes('pane-titlebar-toolbar'));

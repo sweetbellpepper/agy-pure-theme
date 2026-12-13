@@ -7,6 +7,7 @@ import {
   CURATED_UI_FONTS,
   DECOR_PACK_ORDER,
   DEFAULT_RAW_CONFIG,
+  GLASS_PANEL_OPACITY_KEYS,
   getDecorCatalog,
   getPatternCatalog,
   getPresetCatalog,
@@ -57,9 +58,18 @@ export function parseThemeCliArgs(argv = process.argv.slice(2)) {
     else if (arg === '--wallpaper-scrim' && argv[i + 1] !== undefined) opts.wallpaperScrim = argv[++i];
     else if (arg === '--wallpaper-opacity' && argv[i + 1] !== undefined) opts.wallpaperOpacity = argv[++i];
     else if (arg === '--wallpaper-blur' && argv[i + 1] !== undefined) opts.wallpaperBlur = argv[++i];
+    else if (arg === '--titlebar-opacity' && argv[i + 1] !== undefined) opts.glassTitlebarOpacity = argv[++i];
+    else if (arg === '--toolbar-opacity' && argv[i + 1] !== undefined) opts.glassToolbarOpacity = argv[++i];
     else if (arg === '--sidebar-opacity' && argv[i + 1] !== undefined) opts.glassSidebarOpacity = argv[++i];
+    else if (arg === '--right-panel-opacity' && argv[i + 1] !== undefined) opts.glassRightPanelOpacity = argv[++i];
+    else if (arg === '--terminal-opacity' && argv[i + 1] !== undefined) opts.glassTerminalOpacity = argv[++i];
     else if (arg === '--bubble-opacity' && argv[i + 1] !== undefined) opts.glassBubbleOpacity = argv[++i];
     else if (arg === '--composer-opacity' && argv[i + 1] !== undefined) opts.glassComposerOpacity = argv[++i];
+    else if (arg === '--cards-opacity' && argv[i + 1] !== undefined) opts.glassCardsOpacity = argv[++i];
+    else if (arg === '--code-opacity' && argv[i + 1] !== undefined) opts.glassCodeOpacity = argv[++i];
+    else if (arg === '--overlay-opacity' && argv[i + 1] !== undefined) opts.glassOverlayOpacity = argv[++i];
+    else if (arg === '--drawer-opacity' && argv[i + 1] !== undefined) opts.glassDrawerOpacity = argv[++i];
+    else if (arg === '--all-glass-opacity' && argv[i + 1] !== undefined) opts.allGlassOpacity = argv[++i];
     else if (arg === '--panel-opacity' && argv[i + 1] !== undefined) opts.glassPanelOpacity = argv[++i];
     else if (arg === '--glass-blur' && argv[i + 1] !== undefined) opts.glassBlur = argv[++i];
     else if (arg.startsWith('--')) {
@@ -147,17 +157,29 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
   if (opts.wallpaperBlur !== undefined) {
     patch.wallpaperBlur = parseBoundedNumber(opts.wallpaperBlur, 0, 20, '--wallpaper-blur');
   }
-  if (opts.glassSidebarOpacity !== undefined) {
-    patch.glassSidebarOpacity = parseBoundedNumber(opts.glassSidebarOpacity, 0, 0.95, '--sidebar-opacity');
-  }
-  if (opts.glassBubbleOpacity !== undefined) {
-    patch.glassBubbleOpacity = parseBoundedNumber(opts.glassBubbleOpacity, 0, 0.95, '--bubble-opacity');
-  }
-  if (opts.glassComposerOpacity !== undefined) {
-    patch.glassComposerOpacity = parseBoundedNumber(opts.glassComposerOpacity, 0, 0.95, '--composer-opacity');
+  if (opts.allGlassOpacity !== undefined) {
+    const val = parseBoundedNumber(opts.allGlassOpacity, 0, 0.95, '--all-glass-opacity');
+    for (const key of GLASS_PANEL_OPACITY_KEYS) patch[key] = val;
   }
   if (opts.glassPanelOpacity !== undefined) {
     patch.glassPanelOpacity = parseBoundedNumber(opts.glassPanelOpacity, 0, 0.95, '--panel-opacity');
+  }
+  for (const [optKey, flagName] of [
+    ['glassTitlebarOpacity', '--titlebar-opacity'],
+    ['glassToolbarOpacity', '--toolbar-opacity'],
+    ['glassSidebarOpacity', '--sidebar-opacity'],
+    ['glassRightPanelOpacity', '--right-panel-opacity'],
+    ['glassTerminalOpacity', '--terminal-opacity'],
+    ['glassBubbleOpacity', '--bubble-opacity'],
+    ['glassComposerOpacity', '--composer-opacity'],
+    ['glassCardsOpacity', '--cards-opacity'],
+    ['glassCodeOpacity', '--code-opacity'],
+    ['glassOverlayOpacity', '--overlay-opacity'],
+    ['glassDrawerOpacity', '--drawer-opacity'],
+  ]) {
+    if (opts[optKey] !== undefined) {
+      patch[optKey] = parseBoundedNumber(opts[optKey], 0, 0.95, flagName);
+    }
   }
   if (opts.glassBlur !== undefined) {
     patch.glassBlur = parseBoundedNumber(opts.glassBlur, 0, 20, '--glass-blur');
@@ -203,7 +225,7 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v3.7 CLI',
+      'AGY Pure Theme v3.8 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',
@@ -214,7 +236,10 @@ function printUsage() {
       `  npm run theme -- --pattern <${CANVAS_PATTERN_ORDER.join('|')}>`,
       `  npm run theme -- --decor <${DECOR_PACK_ORDER.join('|')}>`,
       '  npm run theme -- --wallpaper <none|custom> --wallpaper-path <filename> --wallpaper-scrim <0-0.92> --wallpaper-opacity <0.15-1> --wallpaper-blur <0-20>',
-      '  npm run theme -- --sidebar-opacity <0-0.95> --bubble-opacity <0-0.95> --composer-opacity <0-0.95> --panel-opacity <0-0.95> --glass-blur <0-20>',
+      '  npm run theme -- --all-glass-opacity <0-0.95> --glass-blur <0-20>',
+      '  npm run theme -- --titlebar-opacity <0-0.95> --toolbar-opacity <0-0.95> --sidebar-opacity <0-0.95> --right-panel-opacity <0-0.95>',
+      '  npm run theme -- --bubble-opacity <0-0.95> --composer-opacity <0-0.95> --cards-opacity <0-0.95> --code-opacity <0-0.95>',
+      '  npm run theme -- --terminal-opacity <0-0.95> --overlay-opacity <0-0.95> --drawer-opacity <0-0.95>',
       '  npm run theme -- --sidebar-accents | --no-sidebar-accents',
       '  npm run theme -- --radius <6-18> --ui-font <name|none> --mono-font <name|none>',
       '  npm run theme -- --pause | --resume | --reset',

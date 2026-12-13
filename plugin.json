@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agy-pure-theme",
   "displayName": "AGY Pure Theme",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "Pure-appearance color, Four Seasons, Stellar Cosmos, reading canvas & custom wallpaper studio for Google Antigravity: 6 curated solid themes + 4 seasonal themes + dual-mode Stellar Cosmos theme (zero dark blue), semantic green inline code, custom color studio, reading-friendly canvases, local background images, color-coded sidebar icons, and vector pattern components.",
   "logo": "assets/logo.svg"
 }

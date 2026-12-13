@@ -45,7 +45,7 @@ function buildDemoWallpaperUri() {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
 }
 
-export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'colors', wallpaperDemo = false } = {}) {
+export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'colors', wallpaperDemo = false, showOverlay = false, showTerminal = false } = {}) {
   const effectiveRaw = wallpaperDemo
     ? { ...rawConfig, wallpaper: 'custom', wallpaperPath: 'sky-clouds.png', wallpaperScrim: rawConfig.wallpaperScrim ?? 0.56 }
     : rawConfig;
@@ -80,7 +80,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v3.4 — Antigravity 2.38 Offline Preview Workbench</title>
+<title>AGY Pure Theme v3.8 — Antigravity 2.38 Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -377,6 +377,22 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
 }
 .ov-row:hover { background: var(--hover-wash); color: var(--foreground); }
 .ov-count { margin-left: auto; font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+[data-testid="bottom-terminal-panel"] {
+  height: 118px; flex-shrink: 0; padding: 8px 16px;
+  background: var(--sidebar); border-top: 1px solid var(--border);
+  font-family: ${NATIVE_MONO_FALLBACK}; font-size: 11.5px; color: var(--secondary-foreground);
+  display: flex; flex-direction: column; gap: 4px; position: relative; z-index: 16;
+}
+.term-head { font-family: ${NATIVE_SANS_FALLBACK}; font-size: 11px; font-weight: 600; color: var(--muted-foreground); display: flex; align-items: center; justify-content: space-between; }
+.preview-overlay-menu {
+  position: absolute; top: 48px; right: 252px; z-index: 60; width: 220px; padding: 6px;
+  border-radius: 12px; display: flex; flex-direction: column; gap: 3px;
+}
+.preview-overlay-item {
+  padding: 6px 9px; border-radius: 7px; font-size: 12px; color: var(--foreground);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.preview-overlay-item.is-active { background: var(--hover-wash); font-weight: 600; }
 </style>
 </head>
 <body data-agy-theme="${initialHostTheme}">
@@ -391,7 +407,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v3.4</div>
+    <div class="title-center">explore — AGY Pure Theme v3.8</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -490,7 +506,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v3.4 纯色、四季、暖光手稿与星辰主题 · 语义绿代码 · 阅读画布与装饰</span>
+          <span class="pane-crumb-cur">v3.8 全界面 11 面板统一柔光玻璃 · 语义绿代码 · 阅读画布与装饰</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">
@@ -601,20 +617,36 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         </aside>
       </div>
 
-      <div data-testid="agent-input-box">
+      ${showOverlay ? `
+      <div class="agy-overlay preview-overlay-menu" role="menu">
+        <div class="preview-overlay-item is-active"><span>Gemini 3.1 Pro</span><span>✓</span></div>
+        <div class="preview-overlay-item"><span>Claude Sonnet 4.6</span><span></span></div>
+        <div class="preview-overlay-item"><span>权限模式 · 自动批准</span><span></span></div>
+        <div class="preview-overlay-item"><span>模型设置与配额</span><span>⌘,</span></div>
+      </div>
+      ` : ''}
+
+      <div data-testid="agent-input-box" style="${showTerminal ? 'bottom: 118px;' : ''}">
         <div class="composer-wrap">
           <div class="surface-composer-card">
             <textarea class="composer-input" rows="1" placeholder="输入任意问题，@ 引用文件，/ 触发指令…"></textarea>
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Pure Solid v3.4</span>
+                <span class="chip">Soft-Light Glass v3.8</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
           </div>
         </div>
       </div>
+      ${showTerminal ? `
+      <div data-testid="bottom-terminal-panel">
+        <div class="term-head"><span>TERMINAL · powershell</span><span>11 panels · 0px blur</span></div>
+        <div class="xterm"><div class="xterm-viewport">PS e:\\AgentWorkSpace\\Antigravity\\explore\\agy-pure-theme&gt; npm test</div></div>
+        <div style="color: var(--success);">✓ 19/19 tests passed · All 11 panels unified crisp soft-light glass</div>
+      </div>
+      ` : ''}
     </main>
   </div>
 </div>
@@ -647,7 +679,7 @@ ${openDrawer ? `
 }
 
 function parsePreviewArgs(argv = process.argv.slice(2)) {
-  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'colors', wallpaperDemo: false, config: { preset: DEFAULT_PRESET_ID } };
+  const out = { outPath: DEFAULT_OUT, openDrawer: false, activeTab: 'colors', wallpaperDemo: false, showOverlay: false, showTerminal: false, config: { preset: DEFAULT_PRESET_ID } };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out' && argv[i + 1]) out.outPath = resolve(argv[++i]);
@@ -656,10 +688,20 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--pattern' && argv[i + 1]) out.config.canvasPattern = argv[++i];
     else if (a === '--decor' && argv[i + 1]) out.config.decorPack = argv[++i];
     else if (a === '--wallpaper-demo') out.wallpaperDemo = true;
+    else if (a === '--show-overlay') out.showOverlay = true;
+    else if (a === '--show-terminal') out.showTerminal = true;
     else if (a === '--scrim' && argv[i + 1]) out.config.wallpaperScrim = Number(argv[++i]);
+    else if (a === '--titlebar-opacity' && argv[i + 1]) out.config.glassTitlebarOpacity = Number(argv[++i]);
+    else if (a === '--toolbar-opacity' && argv[i + 1]) out.config.glassToolbarOpacity = Number(argv[++i]);
     else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.glassSidebarOpacity = Number(argv[++i]);
+    else if (a === '--right-panel-opacity' && argv[i + 1]) out.config.glassRightPanelOpacity = Number(argv[++i]);
+    else if (a === '--terminal-opacity' && argv[i + 1]) out.config.glassTerminalOpacity = Number(argv[++i]);
     else if (a === '--bubble-opacity' && argv[i + 1]) out.config.glassBubbleOpacity = Number(argv[++i]);
     else if (a === '--composer-opacity' && argv[i + 1]) out.config.glassComposerOpacity = Number(argv[++i]);
+    else if (a === '--cards-opacity' && argv[i + 1]) out.config.glassCardsOpacity = Number(argv[++i]);
+    else if (a === '--code-opacity' && argv[i + 1]) out.config.glassCodeOpacity = Number(argv[++i]);
+    else if (a === '--overlay-opacity' && argv[i + 1]) out.config.glassOverlayOpacity = Number(argv[++i]);
+    else if (a === '--drawer-opacity' && argv[i + 1]) out.config.glassDrawerOpacity = Number(argv[++i]);
     else if (a === '--panel-opacity' && argv[i + 1]) out.config.glassPanelOpacity = Number(argv[++i]);
     else if (a === '--glass-blur' && argv[i + 1]) out.config.glassBlur = Number(argv[++i]);
     else if (a === '--canvas' && argv[i + 1]) {
@@ -696,7 +738,9 @@ if (isMainEntry()) {
     openDrawer: opts.openDrawer,
     activeTab: opts.activeTab,
     wallpaperDemo: opts.wallpaperDemo,
+    showOverlay: opts.showOverlay,
+    showTerminal: opts.showTerminal,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v3.4 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v3.8 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }
