@@ -407,6 +407,7 @@ export function normalizeThemeConfig(raw = {}) {
   const glassSidebarOpacity = Number(clampNumber(rawGlassSidebar, 0.0, 0.95, 0.52).toFixed(2));
   const glassBubbleOpacity = Number(clampNumber(merged.glassBubbleOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const glassComposerOpacity = Number(clampNumber(merged.glassComposerOpacity, 0.0, 0.95, 0.52).toFixed(2));
+  const glassBlur = Math.round(clampNumber(merged.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
 
   const customColors = sanitizeCustomColors(merged.customColors);
@@ -434,6 +435,7 @@ export function normalizeThemeConfig(raw = {}) {
     glassSidebarOpacity,
     glassBubbleOpacity,
     glassComposerOpacity,
+    glassBlur,
     wallpaperBlur,
     customColors,
     savedThemes,
@@ -467,6 +469,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         glassSidebarOpacity: curNorm.glassSidebarOpacity,
         glassBubbleOpacity: curNorm.glassBubbleOpacity,
         glassComposerOpacity: curNorm.glassComposerOpacity,
+        glassBlur: curNorm.glassBlur,
         wallpaperBlur: curNorm.wallpaperBlur,
         paused: curNorm.paused,
         customColors: {},
@@ -525,6 +528,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   if (nextNorm.glassComposerOpacity !== 0.52) {
     minimized.glassComposerOpacity = nextNorm.glassComposerOpacity;
   }
+  if (nextNorm.glassBlur !== 0) minimized.glassBlur = nextNorm.glassBlur;
   if (nextNorm.wallpaperBlur !== 0) minimized.wallpaperBlur = nextNorm.wallpaperBlur;
   if (Object.keys(nextNorm.customColors).length > 0) {
     minimized.customColors = nextNorm.customColors;

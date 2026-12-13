@@ -1231,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.6.2';
+  const DRAWER_VER = '3.6.3';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -2350,22 +2350,33 @@ export function buildDrawerExpression({
       format: v => Math.round(v * 100) + '%',
       onInput: (v, imm) => sendPatch({ glassComposerOpacity: Number(v.toFixed(2)) }, imm),
     });
+    const glassBlurSlider = makeSlider({
+      label: '柔光模糊强度（0 px 保持清透）',
+      min: 0,
+      max: 20,
+      step: 1,
+      format: v => Math.round(v) + ' px',
+      onInput: (v, imm) => sendPatch({ glassBlur: Math.round(v) }, imm),
+    });
     const glassSyncBtn = el('button', {
       type: 'button',
       className: 'agy-pill-toggle',
       text: '同步同浓度',
-      attrs: { title: '将左侧栏与底部输入栏同步为当前消息框浓度（已一致时恢复默认 52%）' },
+      attrs: { title: '将左侧栏与底部输入栏同步为当前消息框浓度（已一致时恢复默认 52% / 0 px）' },
       onClick: () => {
         const c = state.config || {};
         const bb = Number.isFinite(Number(c.glassBubbleOpacity)) ? Number(c.glassBubbleOpacity) : 0.52;
         const sb = Number.isFinite(Number(c.glassSidebarOpacity)) ? Number(c.glassSidebarOpacity) : 0.52;
         const cp = Number.isFinite(Number(c.glassComposerOpacity)) ? Number(c.glassComposerOpacity) : 0.52;
-        const target = (sb === bb && cp === bb) ? 0.52 : bb;
-        sendPatch({
+        const alreadySynced = sb === bb && cp === bb;
+        const target = alreadySynced ? 0.52 : bb;
+        const patch = {
           glassSidebarOpacity: target,
           glassBubbleOpacity: target,
           glassComposerOpacity: target,
-        }, true);
+        };
+        if (alreadySynced) patch.glassBlur = 0;
+        sendPatch(patch, true);
       },
     });
     const softGlassSection = el('div', { className: 'agy-section' }, [
@@ -2373,11 +2384,12 @@ export function buildDrawerExpression({
         el('span', { className: 'agy-section-title', text: '柔光玻璃材质' }),
         glassSyncBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '作用于左侧边栏、我发的消息框与底部输入栏，三处默认同浓度（52%），可分别微调' }),
+      el('div', { className: 'agy-section-desc', text: '以聊天消息框清透柔光为标准，三处默认同浓度且 0 px 模糊，可分别微调' }),
       el('div', { className: 'agy-slider-group', style: { marginTop: '6px' } }, [
         glassSidebarSlider.row,
         glassBubbleSlider.row,
         glassComposerSlider.row,
+        glassBlurSlider.row,
       ]),
     ]);
 
@@ -2703,8 +2715,12 @@ export function buildDrawerExpression({
       glassComposerSlider.input.value = String(glassCpVal);
       glassComposerSlider.valEl.textContent = glassComposerSlider.format(glassCpVal);
 
+      const glassBlurVal = Number.isFinite(Number(c.glassBlur)) ? Number(c.glassBlur) : 0;
+      glassBlurSlider.input.value = String(glassBlurVal);
+      glassBlurSlider.valEl.textContent = glassBlurSlider.format(glassBlurVal);
+
       const allGlassMatched = glassSbVal === glassBbVal && glassCpVal === glassBbVal;
-      glassSyncBtn.textContent = allGlassMatched ? '恢复 52%' : '同步同浓度';
+      glassSyncBtn.textContent = allGlassMatched ? '恢复默认' : '同步同浓度';
 
       const opVal = Number.isFinite(Number(c.wallpaperOpacity)) ? Number(c.wallpaperOpacity) : 0.88;
       wpOpacitySlider.input.value = String(opVal);

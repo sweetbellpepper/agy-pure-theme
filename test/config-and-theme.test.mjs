@@ -48,16 +48,14 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-function assertSoftLightGlassScoped(css, label = 'theme') {
-  // Parse all CSS rule blocks applying active backdrop-filter blur and verify ONLY
-  // left sidebar, user message bubbles, and bottom composer card use soft-light glass.
+function assertSoftLightGlassScoped(css, label = 'theme', { expectBlur = false } = {}) {
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
-  const glassSelectors = [];
+  const activeBlurSelectors = [];
   for (const match of css.matchAll(ruleRegex)) {
     const selector = match[1].trim();
     const body = match[2];
     if (!/backdrop-filter\s*:\s*blur\(/i.test(body)) continue;
-    glassSelectors.push(selector);
+    activeBlurSelectors.push(selector);
     const allowed =
       selector.includes('[data-testid="sidebar-split"] > aside')
       || selector.includes('.surface-composer-card')
@@ -65,24 +63,36 @@ function assertSoftLightGlassScoped(css, label = 'theme') {
     assert.ok(allowed, `${label}: unexpected backdrop-filter blur outside sidebar/bubble/composer on selector: ${selector}`);
     assert.equal(body.includes('1.5px'), false, `${label}: soft-light glass must use crisp uniform 1px border, not uneven 1.5px`);
   }
-  assert.equal(glassSelectors.length, 3, `${label}: expected soft-light glass strictly on left sidebar + composer + user bubble`);
+  assert.equal(
+    activeBlurSelectors.length,
+    expectBlur ? 3 : 0,
+    `${label}: expected ${expectBlur ? '3 active blur rules' : '0 active blur rules at default glassBlur=0'}`,
+  );
 
-  // Verify default unified standard: when all 3 glass sliders are equal, left sidebar, composer,
-  // and user message bubble share the exact same background-color and backdrop-filter as the bubble.
-  const extractBody = needle => {
+  // Verify default unified standard: left sidebar, composer, and user message bubble share
+  // the exact same background-color and backdrop-filter as the bubble.
+  const extractGlassBody = needle => {
     for (const m of css.matchAll(ruleRegex)) {
-      if (m[1].includes(needle) && /backdrop-filter\s*:\s*blur\(/i.test(m[2])) return m[2];
+      if (m[1].includes(needle) && m[2].includes('backdrop-filter:') && m[2].includes('background-color:')) {
+        return m[2];
+      }
     }
     return '';
   };
-  const sbBody = extractBody('[data-testid="sidebar-split"] > aside');
-  const cpBody = extractBody('.surface-composer-card');
-  const bbBody = extractBody('[data-testid="user-message-bubble"]');
+  const sbBody = extractGlassBody('[data-testid="sidebar-split"] > aside');
+  const cpBody = extractGlassBody('.surface-composer-card');
+  const bbBody = extractGlassBody('[data-testid="user-message-bubble"]');
   const pickProp = (body, prop) => body.match(new RegExp(`${prop}:\\s*([^;]+);`))?.[1]?.trim() || '';
+  assert.ok(bbBody, `${label}: missing user message bubble glass rule`);
   assert.equal(pickProp(sbBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: sidebar backdrop-filter must match bubble`);
   assert.equal(pickProp(cpBody, 'backdrop-filter'), pickProp(bbBody, 'backdrop-filter'), `${label}: composer backdrop-filter must match bubble`);
   assert.equal(pickProp(sbBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: sidebar glass bg must match bubble`);
   assert.equal(pickProp(cpBody, 'background-color'), pickProp(bbBody, 'background-color'), `${label}: composer glass bg must match bubble`);
+  if (!expectBlur) {
+    assert.equal(pickProp(bbBody, 'backdrop-filter'), 'none !important', `${label}: default glassBlur=0 must explicitly set backdrop-filter: none !important`);
+  } else {
+    assert.ok(css.includes('[data-testid="autoscroll-viewport"]'), `${label}: glassBlur>0 must clear autoscroll-viewport mask-image Backdrop Root`);
+  }
 
   // Verify real Antigravity nested wrappers & bottom scroll-fade band are explicitly cleared
   assert.ok(css.includes('[data-testid="sidebar-split"] > :is(aside, div:first-child) *'));
@@ -311,6 +321,19 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   );
   assert.ok(zeroGlassBundle.variants.dark.css.includes('--sidebar: transparent !important;'));
   assert.ok(zeroGlassBundle.variants.light.css.includes('--sidebar: transparent !important;'));
+
+  const blurredGlassBundle = buildThemeBundle(
+    normalizeThemeConfig({
+      preset: 'summer-breeze',
+      themeMode: 'dark',
+      wallpaper: 'custom',
+      wallpaperPath: 'sky.png',
+      glassBlur: 10,
+    }),
+    { wallpaperDataUri: VALID_PNG_1X1_DATA_URI },
+  );
+  assertSoftLightGlassScoped(blurredGlassBundle.variants.dark.css, 'summer-breeze:blur10', { expectBlur: true });
+  assert.equal(blurredGlassBundle.variants.dark.wallpaper.glassBlur, 10);
 
   const { raw: afterDel, deleted } = deleteUserCustomTheme(switched, saved.id);
   assert.equal(deleted, true);

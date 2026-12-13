@@ -198,6 +198,7 @@ body[data-agy-theme] .agy-inset-shell,
 .agy-sheet[data-sheet-inset] [data-main-content-body],
 [data-main-content-body],
 [data-testid="main-content-body"],
+[data-testid="sidebar-split"],
 [data-testid="conversation-list-sidebar"],
 [data-testid="conversation-list-sidebar"] .bg-sidebar,
 .browser-hole-opaque > .flex-1.min-h-0.flex.flex-col {
@@ -227,6 +228,7 @@ function buildSolidChromeAndCanvasCss(t, {
   sidebarAlpha = 0.52,
   bubbleAlpha = 0.52,
   composerAlpha = 0.52,
+  glassBlurPx = 0,
 }) {
   const rCard = cornerRadius;
   const rAssistantCard = Math.max(7, cornerRadius - 2);
@@ -265,11 +267,13 @@ function buildSolidChromeAndCanvasCss(t, {
   const bubbleAccent = t.bubbleAccent || t.primary;
 
   // Single canonical Xiaomi HyperOS 4 Soft-Light Glass (柔光玻璃) standard —
-  // User Message Bubble is the reference standard; Left Sidebar & Bottom Composer share the
-  // exact same base glass color, backdrop blur, 135deg 2.5D sheen, and 1px specular rim.
-  const softGlassBackdrop = dark
-    ? 'blur(22px) saturate(1.52) brightness(1.10)'
-    : 'blur(20px) saturate(1.55) brightness(1.06)';
+  // User Message Bubble is the reference standard (crisp translucent glass by default at 0px blur);
+  // Left Sidebar & Bottom Composer share the exact same base glass color, backdrop-filter,
+  // 135deg 2.5D sheen, and 1px specular rim. When glassBlurPx > 0, autoscroll-viewport's
+  // mask-image Backdrop Root is also cleared so all 3 zones blur identically.
+  const softGlassBackdrop = glassBlurPx > 0
+    ? `blur(${glassBlurPx}px) saturate(1.25) brightness(${dark ? 1.04 : 1.03})`
+    : 'none';
   const softGlassRim = dark
     ? 'rgba(255, 255, 255, 0.18)'
     : (hasWallpaper ? 'rgba(255, 255, 255, 0.80)' : rgba(t.bubbleBorder, 0.58));
@@ -368,6 +372,13 @@ main[data-testid="main-content-body"] {
   background-color: ${hasWallpaper ? 'transparent' : t.canvas} !important;
   ${convBgCss}
 }
+${glassBlurPx > 0 ? `
+/* Clear Chromium Backdrop Root trigger (mask-image) on autoscroll-viewport so user bubbles blur identically to sidebar & composer */
+html[data-agy-pure-theme] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+` : ''}
 
 /* Left primary sidebar shell — single-layer HyperOS 4 Soft-Light Glass matching user bubble standard */
 html[data-agy-pure-theme] [data-testid="sidebar-split"] > aside,
@@ -1151,6 +1162,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
   const sidebarAlpha = resolveGlassAlpha(rawSidebarOp, activeDark);
   const bubbleAlpha = resolveGlassAlpha(config?.glassBubbleOpacity, activeDark);
   const composerAlpha = resolveGlassAlpha(config?.glassComposerOpacity, activeDark);
+  const glassBlurPx = Math.round(clamp(config?.glassBlur, 0, 20, 0));
 
   return [
     buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, sidebarAlpha),
@@ -1168,6 +1180,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       sidebarAlpha,
       bubbleAlpha,
       composerAlpha,
+      glassBlurPx,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
     buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
@@ -1212,6 +1225,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
   const glassSidebarOpacity = Number(clamp(rawSidebarOp, 0.0, 0.95, 0.52).toFixed(2));
   const glassBubbleOpacity = Number(clamp(config?.glassBubbleOpacity, 0.0, 0.95, 0.52).toFixed(2));
   const glassComposerOpacity = Number(clamp(config?.glassComposerOpacity, 0.0, 0.95, 0.52).toFixed(2));
+  const glassBlur = Math.round(clamp(config?.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clamp(config?.wallpaperBlur, 0, 20, 0));
 
   // Subtle contrast & saturation pre-compensation in light mode counters white-veil haze
@@ -1228,6 +1242,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
         sidebarOpacity: glassSidebarOpacity,
         bubbleOpacity: glassBubbleOpacity,
         composerOpacity: glassComposerOpacity,
+        glassBlur,
         blur: wallpaperBlur,
         imageFilter: lightDehazeFilter,
         baseColor: t.canvas,
