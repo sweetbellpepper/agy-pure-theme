@@ -522,8 +522,12 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
               <p>
                 原版界面中的绿色文字主要对应 <code>--code-foreground</code>（行内代码，例如 <code>src/palettes.mjs</code>、<code>npm test</code>、<code>Alt+Shift+T</code>）、
                 代码块字符串 <code>--syntax-string</code> 以及文件变更中的新增统计 <code>--success</code>。
-                v3.0 彻底分离了行内代码色与普通 <a href="#docs">超链接文字</a>，让关键标识符一眼可扫读。
+                v3.4 彻底分离了用户对话气泡、行内代码色与普通 <a href="#docs">超链接文字</a>，让关键标识符一眼可扫读。
               </p>
+
+              <blockquote>
+                引用块采用左竖线编辑样式，与右上角浮起的用户对话气泡保持清晰的视觉区分。
+              </blockquote>
 
               <hr />
 

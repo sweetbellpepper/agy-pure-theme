@@ -1231,7 +1231,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.4.1';
+  const DRAWER_VER = '3.4.2';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&

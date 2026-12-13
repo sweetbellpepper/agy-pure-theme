@@ -33,6 +33,7 @@ import {
   buildHeadingMarkDataUri,
   buildSidebarDecorDataUri,
   contrastRatio,
+  hexToRgb,
   resolveEffectiveTokens,
 } from '../src/palettes.mjs';
 import {
@@ -70,6 +71,30 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
     assert.ok(p.tokens.sidebarPalette.projects.length === 5, `${id} must define 5 sidebar project colors`);
     assert.ok(contrastRatio(p.tokens.foreground, p.tokens.canvas) >= 7.0, `${id} foreground contrast too low`);
     assert.ok(contrastRatio(p.tokens.codeForeground, p.tokens.canvas) >= 4.5, `${id} inline code contrast too low`);
+
+    // Verify strong user bubble vs assistant card/code/table separation across every preset variant
+    const variantsToCheck = [
+      { label: id, tk: p.tokens, dark: p.themeMode === 'dark' },
+      ...(p.darkTokens ? [{ label: `${id}:dark`, tk: p.darkTokens, dark: true }] : []),
+      ...(p.lightTokens ? [{ label: `${id}:light`, tk: p.lightTokens, dark: false }] : []),
+    ];
+    for (const v of variantsToCheck) {
+      assert.ok(contrastRatio(v.tk.foreground, v.tk.bubbleBg) >= 7.0, `${v.label} bubble ink contrast too low`);
+      assert.ok(v.tk.bubbleBgTop, `${v.label} must define bubbleBgTop`);
+      assert.ok(v.tk.bubbleAccent, `${v.label} must define bubbleAccent`);
+      const rgbDist = (a, b) => {
+        const ra = hexToRgb(a);
+        const rb = hexToRgb(b);
+        return Math.hypot(ra.r - rb.r, ra.g - rb.g, ra.b - rb.b);
+      };
+      assert.ok(rgbDist(v.tk.bubbleBg, v.tk.cardBg) >= 20, `${v.label} bubbleBg too close to cardBg`);
+      assert.ok(rgbDist(v.tk.bubbleBg, v.tk.codeBg) >= 24, `${v.label} bubbleBg too close to codeBg`);
+      assert.ok(rgbDist(v.tk.bubbleBg, v.tk.tableHeaderBg) >= 18, `${v.label} bubbleBg too close to tableHeaderBg`);
+      if (v.dark) {
+        const bb = hexToRgb(v.tk.bubbleBg);
+        assert.ok(!(bb.b > bb.g && bb.b - bb.r > 12), `${v.label} dark bubbleBg must not be dark blue (${v.tk.bubbleBg})`);
+      }
+    }
   }
   assert.equal(canvases.size, 12, 'All 12 presets must have distinct canvas colors');
   assert.equal(THEME_PRESETS['graphite-ink'].tokens.canvas, '#1A1A1D', 'Dark preset must be pure neutral graphite, not dark blue');
@@ -126,6 +151,8 @@ test('v3.4 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
     assert.ok(v.css.includes('li::marker'));
     assert.ok(v.css.includes('text-decoration-color'));
     assert.ok(v.css.includes('.surface-composer-card::after'));
+    assert.ok(v.css.includes('border: 1.5px solid'));
+    assert.ok(v.css.includes('inset 0 2px 0'));
   }
 
   for (const id of seasonalIds) {

@@ -200,6 +200,7 @@ body[data-agy-theme] .agy-inset-shell,
 }
 
 function buildSolidChromeAndCanvasCss(t, {
+  dark = false,
   cornerRadius,
   patternUri,
   patternMeta,
@@ -210,6 +211,7 @@ function buildSolidChromeAndCanvasCss(t, {
   hasWallpaper,
 }) {
   const rCard = cornerRadius;
+  const rAssistantCard = Math.max(7, cornerRadius - 2);
   const rComposer = cornerRadius + 3;
   const rBubble = cornerRadius + 2;
   const rControl = Math.max(6, Math.round(cornerRadius * 0.72));
@@ -241,8 +243,18 @@ function buildSolidChromeAndCanvasCss(t, {
   const sidebarBg = hasWallpaper ? rgba(t.sidebar, 0.88) : t.sidebar;
   const auxBg = hasWallpaper ? rgba(t.auxBg, 0.90) : t.auxBg;
   const composerBg = t.composerBg;
-  const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.94) : t.bubbleBg;
-  const cardBg = hasWallpaper ? rgba(t.cardBg, 0.95) : t.cardBg;
+  const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.97) : t.bubbleBg;
+  const bubbleTopRaw = t.bubbleBgTop || t.bubbleBg;
+  const bubbleTop = hasWallpaper ? rgba(bubbleTopRaw, 0.97) : bubbleTopRaw;
+  const bubbleAccent = t.bubbleAccent || t.primary;
+  const bubbleTopHighlight = dark ? rgba(bubbleAccent, 0.56) : rgba(bubbleAccent, 0.42);
+  const bubbleShadow = dark
+    ? `0 2px 6px rgba(0, 0, 0, 0.42), 0 8px 22px rgba(0, 0, 0, 0.34), 0 0 0 1px ${rgba(bubbleAccent, 0.14)}`
+    : `0 2px 6px ${rgba(bubbleAccent, 0.13)}, 0 8px 20px ${rgba(bubbleAccent, 0.08)}`;
+  const assistantCardShadow = dark
+    ? '0 1px 2px rgba(0, 0, 0, 0.26)'
+    : '0 1px 2px rgba(15, 23, 42, 0.035)';
+  const cardBg = hasWallpaper ? rgba(t.cardBg, 0.94) : t.cardBg;
   const isStellarDecor = decorPack === 'stellar-astrolabe';
   const isQuillDecor = decorPack === 'ink-quill';
   const quillSky = t.secondaryAccent || t.link;
@@ -394,18 +406,21 @@ ${composerBadgeUri ? `
   box-shadow: ${t.shadowComposerFocus} !important;
 }
 
-/* User message bubbles — unmistakable tonal separation from AI prose */
+/* User message bubbles — unmistakable tinted conversational pill-card vs neutral AI boxes */
 [data-testid="user-message-bubble"],
 .agy-user-bubble,
-[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])) {
+[data-testid="user-input-step"]:not(:has([data-testid="user-message-bubble"])),
+[data-testid="user-message"]:not(:has([data-testid="user-message-bubble"])) {
+  position: relative !important;
   background-color: ${bubbleBg} !important;
-  background-image: none !important;
-  border: 1px solid ${t.bubbleBorder} !important;
-  border-radius: ${rBubble}px !important;
-  box-shadow: ${t.shadowResting} !important;
+  background-image: linear-gradient(180deg, ${bubbleTop} 0%, ${bubbleBg} 100%) !important;
+  border: 1.5px solid ${t.bubbleBorder} !important;
+  border-radius: ${rBubble + 3}px ${rBubble + 3}px 5px ${rBubble + 3}px !important;
+  box-shadow: inset 0 2px 0 ${bubbleTopHighlight}, ${bubbleShadow} !important;
+  color: var(--foreground) !important;
 }
 
-/* Structured artifact, step-plan, and changed-files cards */
+/* Structured assistant artifact, step-plan, and changed-files cards — flat neutral architectural boxes */
 .artifact-card,
 [data-testid="artifact-card"],
 [data-testid="step-plan"],
@@ -414,8 +429,8 @@ ${composerBadgeUri ? `
   background-color: ${cardBg} !important;
   background-image: none !important;
   border: 1px solid ${t.borderHairline} !important;
-  border-radius: ${rCard}px !important;
-  box-shadow: ${t.shadowResting} !important;
+  border-radius: ${rAssistantCard}px !important;
+  box-shadow: ${assistantCardShadow} !important;
 }
 
 /* Floating dialogs, menus, popovers, and model selector */
@@ -709,11 +724,14 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }
 `;
 }
 
-function buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, headingMarkUri = '', sidebarAccents, hasWallpaper }) {
-  const rCode = Math.max(7, cornerRadius - 2);
-  const rTable = Math.max(7, cornerRadius - 2);
+function buildTypographyAndMarkdownCss(t, { dark = false, cornerRadius, proseLineHeight, dividerUri, headingMarkUri = '', sidebarAccents, hasWallpaper }) {
+  const rCode = Math.max(7, cornerRadius - 3);
+  const rTable = Math.max(7, cornerRadius - 3);
   const codeBg = hasWallpaper ? rgba(t.codeBg, 0.94) : t.codeBg;
   const tableBg = hasWallpaper ? rgba(t.tableBg, 0.94) : t.tableBg;
+  const codeInsetShadow = dark
+    ? 'inset 0 1px 3px rgba(0, 0, 0, 0.34)'
+    : 'inset 0 1px 2px rgba(15, 23, 42, 0.04)';
 
   return `
 /* Reading rhythm, semantic green inline code, syntax blocks, & structured headings */
@@ -765,34 +783,49 @@ ${t.secondaryAccent ? `
   color: var(--link);
   text-underline-offset: 3px !important;
 }
-[data-testid="planner-response-text"] blockquote {
+[data-testid="planner-response-text"] blockquote,
+[data-testid="agent-response"] blockquote {
   background: ${t.blockquoteBg} !important;
+  border: 0 !important;
   border-left: 3px solid ${t.blockquoteBorder} !important;
-  border-radius: 0 ${rCode}px ${rCode}px 0 !important;
+  border-radius: 0 7px 7px 0 !important;
   padding: 8px 14px !important;
+  box-shadow: none !important;
   color: var(--secondary-foreground);
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-tip {
+[data-testid="planner-response-text"] .markdown-alert,
+[data-testid="agent-response"] .markdown-alert {
+  border: 1px solid ${t.borderHairline} !important;
+  border-radius: ${rCode}px !important;
+  box-shadow: none !important;
+}
+[data-testid="planner-response-text"] .markdown-alert-tip,
+[data-testid="agent-response"] .markdown-alert-tip {
   border-left: 3px solid var(--success) !important;
   background: ${t.editor.diffInsertedLine} !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-tip .markdown-alert-title {
+[data-testid="planner-response-text"] .markdown-alert-tip .markdown-alert-title,
+[data-testid="agent-response"] .markdown-alert-tip .markdown-alert-title {
   color: var(--success) !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-warning {
+[data-testid="planner-response-text"] .markdown-alert-warning,
+[data-testid="agent-response"] .markdown-alert-warning {
   border-left: 3px solid var(--warning) !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-caution {
+[data-testid="planner-response-text"] .markdown-alert-caution,
+[data-testid="agent-response"] .markdown-alert-caution {
   border-left: 3px solid var(--error) !important;
 }
 
-/* Code blocks use neutral --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
-[data-testid="planner-response-text"] pre {
+/* Code blocks use recessed neutral well + --syntax-default-fg; inline code keeps native semantic GREEN --code-foreground */
+[data-testid="planner-response-text"] pre,
+[data-testid="agent-response"] pre {
   background: ${codeBg} !important;
   border: 1px solid ${t.codeBorder} !important;
   border-radius: ${rCode}px !important;
+  box-shadow: ${codeInsetShadow} !important;
   color: var(--syntax-default-fg);
   overflow-x: auto !important;
   max-width: 100% !important;
@@ -841,13 +874,16 @@ ${dividerUri ? `
   box-sizing: border-box !important;
   border-radius: ${rTable}px !important;
 }
-[data-testid="planner-response-text"] .agy-md-table {
+[data-testid="planner-response-text"] .agy-md-table,
+[data-testid="agent-response"] .agy-md-table {
   background: ${tableBg} !important;
   border: 1px solid ${t.tableBorder} !important;
   border-radius: ${rTable}px !important;
+  box-shadow: none !important;
   overflow: hidden !important;
 }
-[data-testid="planner-response-text"] table.md-table-el thead th {
+[data-testid="planner-response-text"] table.md-table-el thead th,
+[data-testid="agent-response"] table.md-table-el thead th {
   background: ${t.tableHeaderBg} !important;
   color: var(--foreground);
   border-bottom: 1px solid ${t.tableBorder} !important;
@@ -1014,6 +1050,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper),
     buildWallpaperCanvasCss(hasWallpaper, t.borderHairline),
     buildSolidChromeAndCanvasCss(t, {
+      dark: activeDark,
       cornerRadius,
       patternUri,
       patternMeta,
@@ -1024,7 +1061,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       hasWallpaper,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius }),
-    buildTypographyAndMarkdownCss(t, { cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
+    buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, hasWallpaper }),
     buildFontCss(config?.uiFont, config?.monoFont),
     customCss ? `/* User custom.css */\n${customCss}` : '',
   ].filter(Boolean).join('\n');
