@@ -76,7 +76,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v3.2 — Antigravity 2.38 Offline Preview Workbench</title>
+<title>AGY Pure Theme v3.3 — Antigravity 2.38 Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -387,7 +387,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v3.2</div>
+    <div class="title-center">explore — AGY Pure Theme v3.3</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -486,7 +486,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v3.2 纯色与四季主题 · 语义绿代码 · 阅读画布与装饰</span>
+          <span class="pane-crumb-cur">v3.3 纯色、四季与星辰主题 · 语义绿代码 · 阅读画布与装饰</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">
@@ -587,7 +587,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <button type="button" class="ov-row" data-testid="overview-panel-row-plugins">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
               <span>Plugins</span>
-              <span class="ov-count">v3.2</span>
+              <span class="ov-count">v3.3</span>
             </button>
           </div>
         </aside>
@@ -600,7 +600,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Pure Solid v3.2</span>
+                <span class="chip">Pure Solid v3.3</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
@@ -685,5 +685,5 @@ if (isMainEntry()) {
     wallpaperDemo: opts.wallpaperDemo,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v3.2 preview (${opts.config.preset}) -> ${opts.outPath}`);
+  console.log(`Generated v3.3 preview (${opts.config.preset}) -> ${opts.outPath}`);
 }

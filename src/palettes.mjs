@@ -11,6 +11,7 @@ export const PRESET_ORDER = Object.freeze([
   'summer-breeze',
   'autumn-maple',
   'winter-frost',
+  'stellar-cosmos',
 ]);
 
 export const CANVAS_PATTERN_ORDER = Object.freeze([
@@ -32,6 +33,7 @@ export const DECOR_PACK_ORDER = Object.freeze([
   'summer-ripple',
   'autumn-leaf',
   'winter-frost',
+  'stellar-astrolabe',
 ]);
 
 /* Luminous light blues & fresh accents — zero dark navy/indigo */
@@ -107,6 +109,7 @@ export const DECOR_PACKS = Object.freeze({
   'summer-ripple': Object.freeze({ id: 'summer-ripple', group: 'season', label: '夏荷清波', desc: '夏季轻柔水波荷叶线稿 + 晨露角标，清爽透气' }),
   'autumn-leaf': Object.freeze({ id: 'autumn-leaf', group: 'season', label: '秋枫银杏', desc: '秋季银杏扇叶与霜枫线稿 + 双叶分隔饰，雅致沉静' }),
   'winter-frost': Object.freeze({ id: 'winter-frost', group: 'season', label: '冬雪霜晶', desc: '冬季极简六角霜花晶格线稿 + 冰晶微徽，清冽通透' }),
+  'stellar-astrolabe': Object.freeze({ id: 'stellar-astrolabe', group: 'special', label: '星辰星轨', desc: '弯月、北极星芒与倾斜椭圆星轨线稿 + 浅蓝星金双色点缀' }),
 });
 
 function deepFreeze(obj) {
@@ -1400,6 +1403,254 @@ export const THEME_PRESETS = deepFreeze({
       scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
     },
   },
+
+  /* ============================================================================
+     Special Edition — Stellar Cosmos (Pure Obsidian Night + Starlight Daylight,
+     Luminous Light Ice-Blue & Champagne Star-Gold, ZERO dark blue)
+     ============================================================================ */
+
+  'stellar-cosmos': {
+    id: 'stellar-cosmos',
+    group: 'special',
+    badgeTag: '星辰 · 昼夜双态',
+    name: 'Stellar Cosmos',
+    label: '星辰曜夜',
+    tagline: '纯黑曜石夜空配浅冰蓝星芒与香槟星金，零深蓝压抑；切浅色自动转为星辉晴昼',
+    themeMode: 'dark',
+    cornerRadius: 11,
+    proseLineHeight: 1.66,
+    sidebarAccents: true,
+    canvasPattern: 'paper-grain',
+    patternOpacity: 0.06,
+    decorPack: 'stellar-astrolabe',
+    counterpart: 'stellar-cosmos',
+    swatches: {
+      canvas: '#131316',
+      sidebar: '#0C0C0E',
+      surface: '#1C1C20',
+      accent: '#68C8FF',
+      star: '#F4CB72',
+      ink: '#F3F3F5',
+      code: '#6EE7B7',
+    },
+    lightSwatches: {
+      canvas: '#FAFBFD',
+      sidebar: '#EAF2FA',
+      surface: '#F2F7FC',
+      accent: '#1DA1E6',
+      star: '#C98A1A',
+      ink: '#1A222B',
+      code: '#15803D',
+    },
+    tokens: {
+      shell: '#09090B',
+      sidebar: '#0C0C0E',
+      canvas: '#131316',
+      surface: '#1C1C20',
+      elevated: '#242429',
+
+      foreground: '#F3F3F5',
+      secondaryForeground: '#CBCBD3',
+      mutedForeground: '#91919C',
+      placeholder: '#65656F',
+
+      codeForeground: '#6EE7B7',
+      codeInlineBg: 'rgba(110, 231, 183, 0.11)',
+      codeInlineBorder: 'rgba(110, 231, 183, 0.24)',
+
+      primary: '#68C8FF',
+      primaryForeground: '#081620',
+      primarySoft: 'rgba(104, 200, 255, 0.14)',
+      primaryRing: 'rgba(104, 200, 255, 0.34)',
+      link: '#93DCFF',
+      success: '#4ADE80',
+      warning: '#F4CB72',
+      error: '#FB7185',
+
+      secondary: '#202025',
+      muted: '#1A1A1E',
+      sidebarSecondary: 'rgba(104, 200, 255, 0.14)',
+      sidebarMuted: 'rgba(255, 255, 255, 0.05)',
+      hoverWash: 'rgba(255, 255, 255, 0.07)',
+      onyxFrame: '#28282E',
+      onyxWell: '#151518',
+      onyxSelected: 'rgba(104, 200, 255, 0.16)',
+      homeGlow: 'rgba(244, 203, 114, 0.06)',
+
+      borderHairline: '#25252B',
+      borderSubtle: '#32323A',
+      borderStrong: '#4A4A54',
+      scrim: 'rgba(0, 0, 0, 0.66)',
+
+      titleBg: '#0C0C0E',
+      auxBg: '#101013',
+      bubbleBg: '#1D1D21',
+      bubbleBorder: 'rgba(125, 211, 252, 0.34)',
+      cardBg: '#1B1B1F',
+      composerBg: '#1B1B1F',
+      popoverBg: '#202025',
+
+      codeBg: '#0E0E11',
+      codeBorder: '#26262C',
+      tableBg: '#17171B',
+      tableHeaderBg: '#1F1F24',
+      tableRowHover: 'rgba(104, 200, 255, 0.06)',
+      tableBorder: '#25252B',
+      blockquoteBg: 'rgba(244, 203, 114, 0.065)',
+      blockquoteBorder: '#F4CB72',
+
+      shadowResting: '0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.30)',
+      shadowComposer: '0 3px 8px rgba(0, 0, 0, 0.48), 0 14px 34px rgba(0, 0, 0, 0.50)',
+      shadowComposerFocus: '0 0 0 2px rgba(104, 200, 255, 0.36), 0 14px 36px rgba(0, 0, 0, 0.58)',
+      shadowPopover: '0 6px 16px rgba(0, 0, 0, 0.54), 0 22px 48px rgba(0, 0, 0, 0.66)',
+
+      sidebarPalette: {
+        navNew: '#68C8FF',
+        navNewBg: 'rgba(104, 200, 255, 0.13)',
+        navNewBorder: 'rgba(104, 200, 255, 0.30)',
+        navAuto: '#F4CB72',
+        navAutoBg: 'rgba(244, 203, 114, 0.12)',
+        navCustom: '#D8B4FE',
+        navCustomBg: 'rgba(216, 180, 254, 0.12)',
+        navSearch: '#93DCFF',
+        navSettings: '#6EE7B7',
+        pinned: '#F4CB72',
+        pinnedBg: 'rgba(244, 203, 114, 0.12)',
+        running: '#4ADE80',
+        runningBg: 'rgba(74, 222, 128, 0.13)',
+        projects: ['#68C8FF', '#F4CB72', '#6EE7B7', '#D8B4FE', '#FDA4AF'],
+      },
+
+      syntax: {
+        comment: '#7A7A87',
+        punctuation: '#A5A5B2',
+        property: '#93DCFF',
+        string: '#6EE7B7',
+        keyword: '#F5B7D6',
+        function: '#68C8FF',
+        variable: '#F4CB72',
+        defaultFg: '#EAEAF0',
+      },
+      editor: {
+        selection: 'rgba(104, 200, 255, 0.24)',
+        commentSelection: 'rgba(244, 203, 114, 0.15)',
+        diffInsertedLine: 'rgba(74, 222, 128, 0.13)',
+        diffRemovedLine: 'rgba(251, 113, 133, 0.14)',
+        diffInsertedText: 'rgba(74, 222, 128, 0.25)',
+        diffRemovedText: 'rgba(251, 113, 133, 0.25)',
+      },
+      charts: ['#68C8FF', '#F4CB72', '#6EE7B7', '#D8B4FE', '#FDA4AF', '#93DCFF'],
+
+      titleBarSymbol: '#EAEAF0',
+      titleBarSolid: '#0C0C0E',
+      scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
+      scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
+    },
+    lightTokens: {
+      shell: '#E0ECF8',
+      sidebar: '#EAF2FA',
+      canvas: '#FAFBFD',
+      surface: '#F2F7FC',
+      elevated: '#FFFFFF',
+
+      foreground: '#1A222B',
+      secondaryForeground: '#3B4C5D',
+      mutedForeground: '#627689',
+      placeholder: '#90A3B5',
+
+      codeForeground: '#15803D',
+      codeInlineBg: 'rgba(21, 128, 61, 0.085)',
+      codeInlineBorder: 'rgba(21, 128, 61, 0.20)',
+
+      primary: '#1DA1E6',
+      primaryForeground: '#FFFFFF',
+      primarySoft: 'rgba(29, 161, 230, 0.11)',
+      primaryRing: 'rgba(29, 161, 230, 0.28)',
+      link: '#0284C7',
+      success: '#15803D',
+      warning: '#C98A1A',
+      error: '#DC2626',
+
+      secondary: '#ECF3FA',
+      muted: '#F3F8FC',
+      sidebarSecondary: 'rgba(29, 161, 230, 0.13)',
+      sidebarMuted: 'rgba(26, 34, 43, 0.05)',
+      hoverWash: 'rgba(29, 161, 230, 0.075)',
+      onyxFrame: '#D8E7F5',
+      onyxWell: '#EEF5FB',
+      onyxSelected: 'rgba(29, 161, 230, 0.14)',
+      homeGlow: 'rgba(201, 138, 26, 0.06)',
+
+      borderHairline: '#DDE9F5',
+      borderSubtle: '#C4DAEE',
+      borderStrong: '#96BCE0',
+      scrim: 'rgba(20, 32, 46, 0.22)',
+
+      titleBg: '#E4EEF8',
+      auxBg: '#F0F6FC',
+      bubbleBg: '#EDF6FD',
+      bubbleBorder: '#BBDDF8',
+      cardBg: '#FFFFFF',
+      composerBg: '#FFFFFF',
+      popoverBg: '#FFFFFF',
+
+      codeBg: '#F2F6FA',
+      codeBorder: '#DAE7F3',
+      tableBg: '#FFFFFF',
+      tableHeaderBg: '#ECF4FB',
+      tableRowHover: 'rgba(29, 161, 230, 0.045)',
+      tableBorder: '#DDE9F5',
+      blockquoteBg: 'rgba(201, 138, 26, 0.06)',
+      blockquoteBorder: '#D49B35',
+
+      shadowResting: '0 1px 2px rgba(20, 52, 84, 0.04), 0 3px 10px rgba(20, 52, 84, 0.03)',
+      shadowComposer: '0 2px 6px rgba(20, 52, 84, 0.05), 0 10px 26px rgba(20, 52, 84, 0.075)',
+      shadowComposerFocus: '0 0 0 2px rgba(56, 189, 248, 0.34), 0 12px 30px rgba(29, 161, 230, 0.14)',
+      shadowPopover: '0 4px 12px rgba(20, 52, 84, 0.08), 0 18px 40px rgba(20, 52, 84, 0.14)',
+
+      sidebarPalette: {
+        navNew: '#1DA1E6',
+        navNewBg: 'rgba(29, 161, 230, 0.10)',
+        navNewBorder: 'rgba(29, 161, 230, 0.27)',
+        navAuto: '#C98A1A',
+        navAutoBg: 'rgba(201, 138, 26, 0.10)',
+        navCustom: '#7C3AED',
+        navCustomBg: 'rgba(124, 58, 237, 0.09)',
+        navSearch: '#0EA5E9',
+        navSettings: '#15803D',
+        pinned: '#C98A1A',
+        pinnedBg: 'rgba(201, 138, 26, 0.10)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: ['#1DA1E6', '#C98A1A', '#15803D', '#7C3AED', '#EC4899'],
+      },
+
+      syntax: {
+        comment: '#687E93',
+        punctuation: '#4B6175',
+        property: '#0284C7',
+        string: '#15803D',
+        keyword: '#BE185D',
+        function: '#7C3AED',
+        variable: '#B45309',
+        defaultFg: '#1F2C38',
+      },
+      editor: {
+        selection: 'rgba(56, 189, 248, 0.23)',
+        commentSelection: 'rgba(201, 138, 26, 0.13)',
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: ['#1DA1E6', '#C98A1A', '#15803D', '#7C3AED', '#EC4899', '#06B6D4'],
+
+      titleBarSymbol: '#223344',
+      titleBarSolid: '#E4EEF8',
+      scrollbarThumb: 'rgba(20, 52, 84, 0.16)',
+      scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
+    },
+  },
 });
 
 export function sanitizeHexColor(raw) {
@@ -1481,10 +1732,19 @@ export function pickContrastInk(bgHex, darkInk = '#162028', lightInk = '#FFFFFF'
   return contrastRatio(bgHex, lightInk) >= contrastRatio(bgHex, darkInk) ? lightInk : darkInk;
 }
 
+function getPresetBaseTokens(preset, targetDark) {
+  if (!preset) return THEME_PRESETS[DEFAULT_PRESET_ID].tokens;
+  if (!targetDark && preset.lightTokens) return preset.lightTokens;
+  if (targetDark && preset.darkTokens) return preset.darkTokens;
+  return preset.tokens;
+}
+
 export function resolveCounterpartPresetId(presetId, targetDark) {
   const preset = THEME_PRESETS[presetId] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const isPresetDark = preset.themeMode === 'dark';
   if (Boolean(targetDark) === isPresetDark) return preset.id;
+  if (!targetDark && preset.lightTokens) return preset.id;
+  if (targetDark && preset.darkTokens) return preset.id;
   if (preset.counterpart && THEME_PRESETS[preset.counterpart]) {
     return preset.counterpart;
   }
@@ -1514,9 +1774,11 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
     customCanvas || customSidebar || customSurface || customAccent || customFg || customCode,
   );
   if (!hasAny) {
+    const resolvedDark = typeof targetDark === 'boolean' ? targetDark : preset.themeMode === 'dark';
+    const base = THEME_PRESETS[resolveCounterpartPresetId(preset.id, resolvedDark)] || preset;
     return {
-      dark: preset.themeMode === 'dark',
-      tokens: preset.tokens,
+      dark: resolvedDark,
+      tokens: getPresetBaseTokens(base, resolvedDark),
     };
   }
 
@@ -1527,7 +1789,7 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
       : preset.themeMode === 'dark';
 
   const base = THEME_PRESETS[resolveCounterpartPresetId(preset.id, dark)] || preset;
-  const bt = base.tokens;
+  const bt = getPresetBaseTokens(base, dark);
 
   const canvas = customCanvas || bt.canvas;
   const sidebar = customSidebar || (customCanvas ? mixHex(canvas, dark ? '#000000' : '#DCE9F5', dark ? 0.74 : 0.88) : bt.sidebar);
@@ -1738,16 +2000,18 @@ export function buildCanvasPatternDataUri(patternId, { inkColor = '#172530', acc
 }
 
 /* Top-left corner watermark art — ALWAYS visible even when right-hand Theme Studio drawer is open */
-export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', inkColor = '#172530', dark = false } = {}) {
+export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', inkColor = '#172530', highlightColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
   const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
   const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
   const ink = sanitizeHexColor(inkColor) || (dark ? '#E6E6EB' : '#172530');
+  const gold = sanitizeHexColor(highlightColor) || (dark ? '#F4CB72' : '#C98A1A');
   const lineOp = dark ? 0.28 : 0.22;
   const accentOp = dark ? 0.48 : 0.38;
   const grnOp = dark ? 0.42 : 0.34;
+  const goldOp = dark ? 0.56 : 0.46;
 
   if (id === 'geometric') {
     return encodeSvgUri(`
@@ -1895,15 +2159,37 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
     `);
   }
 
+  /* Bespoke Stellar Astrolabe — crescent moon, Polaris 4-point star & tilted celestial orbit */
+  if (id === 'stellar-astrolabe') {
+    const softGold = Number((goldOp * 0.36).toFixed(3));
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="54" cy="52" r="46" fill="none" stroke="${ink}" stroke-opacity="${Number((lineOp * 0.72).toFixed(3))}" stroke-width="0.8" stroke-dasharray="2 5"/>
+        <ellipse cx="54" cy="52" rx="48" ry="18" transform="rotate(-28 54 52)" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1"/>
+        <ellipse cx="54" cy="52" rx="34" ry="12" transform="rotate(24 54 52)" fill="none" stroke="${gold}" stroke-opacity="${Number((goldOp * 0.65).toFixed(3))}" stroke-width="0.85" stroke-dasharray="3 4"/>
+        <path d="M36 26 A16 16 0 1 0 51 49 A12.5 12.5 0 1 1 36 26 Z" fill="${gold}" fill-opacity="${softGold}" stroke="${gold}" stroke-opacity="${goldOp}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M72 20 L74.8 30.2 L85 33 L74.8 35.8 L72 46 L69.2 35.8 L59 33 L69.2 30.2 Z" fill="${acc}" fill-opacity="${accentOp}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.5"/>
+        <circle cx="72" cy="33" r="2.2" fill="${gold}" fill-opacity="${goldOp}"/>
+        <path d="M94 64 L95.8 69.2 L101 71 L95.8 72.8 L94 78 L92.2 72.8 L87 71 L92.2 69.2 Z" fill="${gold}" fill-opacity="${goldOp}"/>
+        <path d="M26 86 L27.4 90.2 L31.6 91.6 L27.4 93 L26 97.2 L24.6 93 L20.4 91.6 L24.6 90.2 Z" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="15" cy="70" r="2.3" fill="${acc}" fill-opacity="${accentOp}"/>
+        <circle cx="94" cy="30" r="1.9" fill="${grn}" fill-opacity="${grnOp}"/>
+        <circle cx="56" cy="94" r="1.7" fill="${grn}" fill-opacity="${grnOp}"/>
+        <circle cx="108" cy="48" r="1.5" fill="${gold}" fill-opacity="${goldOp}"/>
+      </svg>
+    `);
+  }
+
   return '';
 }
 
-export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', dark = false } = {}) {
+export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
   const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
   const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
+  const gold = sanitizeHexColor(highlightColor) || (dark ? '#F4CB72' : '#C98A1A');
   const op = dark ? 0.78 : 0.68;
 
   if (id === 'geometric') {
@@ -1976,6 +2262,15 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
       </svg>
     `);
   }
+  if (id === 'stellar-astrolabe') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+        <path d="M10.5 4.2 A6.8 6.8 0 1 0 16.4 14.5 A5.3 5.3 0 1 1 10.5 4.2 Z" fill="${gold}" fill-opacity="0.28" stroke="${gold}" stroke-opacity="${op}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M15.6 4.2 L16.5 6.8 L19.1 7.7 L16.5 8.6 L15.6 11.2 L14.7 8.6 L12.1 7.7 L14.7 6.8 Z" fill="${acc}" fill-opacity="${op}"/>
+        <circle cx="17.8" cy="12.2" r="1.1" fill="${grn}" fill-opacity="${op}"/>
+      </svg>
+    `);
+  }
   return encodeSvgUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
       <polygon points="11,3 19,11 11,19 3,11" fill="${acc}" fill-opacity="0.18" stroke="${acc}" stroke-opacity="${op}" stroke-width="1.15"/>
@@ -1984,12 +2279,13 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
   `);
 }
 
-export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', dark = false } = {}) {
+export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
 
   const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
   const grn = sanitizeHexColor(codeColor) || (dark ? '#6EE7B7' : '#15803D');
+  const gold = sanitizeHexColor(highlightColor) || (dark ? '#F4CB72' : '#C98A1A');
   const op1 = dark ? 0.42 : 0.34;
   const op2 = dark ? 0.30 : 0.24;
 
@@ -2096,14 +2392,30 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
     `);
   }
 
+  if (id === 'stellar-astrolabe') {
+    const goldOp = dark ? 0.56 : 0.46;
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
+        <path d="M22 21 Q110 11 198 21" fill="none" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <path d="M84 12.5 A5.5 5.5 0 1 0 90 21 A4.3 4.3 0 1 1 84 12.5 Z" fill="${gold}" fill-opacity="${goldOp}"/>
+        <path d="M110 7 L112.4 14.6 L120 17 L112.4 19.4 L110 27 L107.6 19.4 L100 17 L107.6 14.6 Z" fill="${acc}" fill-opacity="${goldOp}"/>
+        <circle cx="110" cy="17" r="1.7" fill="${gold}" fill-opacity="${goldOp}"/>
+        <path d="M134 12 L135.4 15.6 L139 17 L135.4 18.4 L134 22 L132.6 18.4 L129 17 L132.6 15.6 Z" fill="${gold}" fill-opacity="${goldOp}"/>
+        <circle cx="66" cy="18" r="1.5" fill="${grn}" fill-opacity="${op1}"/>
+        <circle cx="154" cy="18" r="1.5" fill="${grn}" fill-opacity="${op1}"/>
+      </svg>
+    `);
+  }
+
   return '';
 }
 
-export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D' } = {}) {
+export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', codeColor = '#15803D', highlightColor = '', dark = false } = {}) {
   const id = DECOR_PACKS[packId] ? packId : 'none';
   if (id === 'none') return '';
   const acc = sanitizeHexColor(accentColor) || '#0EA5E9';
   const grn = sanitizeHexColor(codeColor) || '#15803D';
+  const gold = sanitizeHexColor(highlightColor) || (dark ? '#F4CB72' : '#C98A1A');
 
   if (id === 'botanical') {
     return encodeSvgUri(`
@@ -2165,6 +2477,17 @@ export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', c
     `);
   }
 
+  if (id === 'stellar-astrolabe') {
+    return encodeSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
+        <path d="M10.5 3.6 A3.6 3.6 0 1 0 14 9.2 A2.9 2.9 0 1 1 10.5 3.6 Z" fill="${gold}" fill-opacity="0.76"/>
+        <path d="M22 1 L24 5.2 L28.2 7 L24 8.8 L22 13 L20 8.8 L15.8 7 L20 5.2 Z" fill="${acc}" fill-opacity="0.80"/>
+        <circle cx="22" cy="7" r="1.3" fill="${gold}" fill-opacity="0.88"/>
+        <circle cx="34" cy="7" r="1.5" fill="${grn}" fill-opacity="0.65"/>
+      </svg>
+    `);
+  }
+
   return encodeSvgUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
       <circle cx="8" cy="7" r="1.6" fill="${acc}" fill-opacity="0.55"/>
@@ -2181,6 +2504,7 @@ export function getPresetCatalog() {
       id: p.id,
       group: p.group || 'classic',
       seasonTag: p.seasonTag || '',
+      badgeTag: p.badgeTag || '',
       name: p.name,
       label: p.label,
       tagline: p.tagline,
@@ -2192,6 +2516,7 @@ export function getPresetCatalog() {
       patternOpacity: p.patternOpacity,
       decorPack: p.decorPack,
       swatches: p.swatches,
+      lightSwatches: p.lightSwatches || null,
     };
   });
 }

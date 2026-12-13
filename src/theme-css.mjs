@@ -242,6 +242,13 @@ function buildSolidChromeAndCanvasCss(t, {
   const composerBg = t.composerBg;
   const bubbleBg = hasWallpaper ? rgba(t.bubbleBg, 0.94) : t.bubbleBg;
   const cardBg = hasWallpaper ? rgba(t.cardBg, 0.95) : t.cardBg;
+  const isStellarDecor = decorPack === 'stellar-astrolabe';
+  const sidebarTopGrad = isStellarDecor
+    ? `linear-gradient(90deg, ${t.primary} 0%, ${t.warning} 50%, ${t.codeForeground} 82%, transparent 100%)`
+    : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
+  const composerTopGrad = isStellarDecor
+    ? `linear-gradient(90deg, transparent 0%, ${t.primary} 28%, ${t.warning} 52%, ${t.codeForeground} 74%, transparent 100%)`
+    : `linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%)`;
 
   return `
 /* Crisp solid top title bar (zero backdrop blur) */
@@ -295,7 +302,7 @@ ${hasDecor ? `
   left: 0 !important;
   right: 0 !important;
   height: 2.5px !important;
-  background: linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%) !important;
+  background: ${sidebarTopGrad} !important;
   opacity: 0.78 !important;
   pointer-events: none !important;
   z-index: 3 !important;
@@ -351,7 +358,7 @@ ${hasDecor ? `
   right: 24px !important;
   height: 2px !important;
   border-radius: 999px !important;
-  background: linear-gradient(90deg, transparent 0%, ${t.primary} 35%, ${t.codeForeground} 65%, transparent 100%) !important;
+  background: ${composerTopGrad} !important;
   opacity: 0.48 !important;
   pointer-events: none !important;
   transition: opacity 160ms ease, left 180ms ease, right 180ms ease !important;
@@ -944,21 +951,26 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     accentColor: t.primary,
     codeColor: t.codeForeground,
     inkColor: t.foreground,
+    highlightColor: t.warning,
     dark: activeDark,
   });
   const composerBadgeUri = buildComposerBadgeDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
+    highlightColor: t.warning,
     dark: activeDark,
   });
   const sidebarDecorUri = buildSidebarDecorDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
+    highlightColor: t.warning,
     dark: activeDark,
   });
   const dividerUri = buildDividerOrnamentDataUri(decorPack, {
     accentColor: t.primary,
     codeColor: t.codeForeground,
+    highlightColor: t.warning,
+    dark: activeDark,
   });
 
   return [
@@ -994,6 +1006,7 @@ function buildSingleVariant(config, { dark, customCss = '', wallpaperDataUri = '
     accentColor: t.primary,
     codeColor: t.codeForeground,
     inkColor: t.foreground,
+    highlightColor: t.warning,
     dark: activeDark,
   });
 

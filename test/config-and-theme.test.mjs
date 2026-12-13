@@ -46,9 +46,9 @@ import {
 const VALID_PNG_1X1_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-test('v3.2 ships 6 classic + 4 Four Seasons solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
+test('v3.3 ships 6 classic + 4 Four Seasons + dual-mode Stellar Cosmos solid themes (zero dark blue), semantic green inline code, and reading-friendly canvases', () => {
   assert.equal(DEFAULT_PRESET_ID, 'sky-breeze');
-  assert.equal(PRESET_ORDER.length, 10);
+  assert.equal(PRESET_ORDER.length, 11);
   assert.deepEqual([...CANVAS_PATTERN_ORDER], [
     'none',
     'paper-grain',
@@ -57,7 +57,7 @@ test('v3.2 ships 6 classic + 4 Four Seasons solid themes (zero dark blue), seman
     'linen-weave',
     'margin-folio',
   ]);
-  assert.equal(DECOR_PACK_ORDER.length, 9);
+  assert.equal(DECOR_PACK_ORDER.length, 10);
 
   const seasonalIds = ['spring-sakura', 'summer-breeze', 'autumn-maple', 'winter-frost'];
   const canvases = new Set();
@@ -70,8 +70,28 @@ test('v3.2 ships 6 classic + 4 Four Seasons solid themes (zero dark blue), seman
     assert.ok(contrastRatio(p.tokens.foreground, p.tokens.canvas) >= 7.0, `${id} foreground contrast too low`);
     assert.ok(contrastRatio(p.tokens.codeForeground, p.tokens.canvas) >= 4.5, `${id} inline code contrast too low`);
   }
-  assert.equal(canvases.size, 10, 'All 10 presets must have distinct canvas colors');
+  assert.equal(canvases.size, 11, 'All 11 presets must have distinct canvas colors');
   assert.equal(THEME_PRESETS['graphite-ink'].tokens.canvas, '#1A1A1D', 'Dark preset must be pure neutral graphite, not dark blue');
+
+  // Verify Stellar Cosmos dual-mode (Pure Obsidian Night + Starlight Pearl Daylight, zero dark blue)
+  const stellar = THEME_PRESETS['stellar-cosmos'];
+  assert.equal(stellar.group, 'special');
+  assert.equal(stellar.themeMode, 'dark');
+  assert.equal(stellar.tokens.canvas, '#131316', 'Stellar dark canvas must be pure neutral obsidian, zero dark blue');
+  assert.ok(stellar.lightTokens, 'Stellar Cosmos must provide built-in lightTokens for daylight mode');
+  assert.ok(contrastRatio(stellar.lightTokens.foreground, stellar.lightTokens.canvas) >= 7.0);
+  assert.ok(contrastRatio(stellar.lightTokens.codeForeground, stellar.lightTokens.canvas) >= 4.5);
+  assert.ok(buildCornerArtDataUri('stellar-astrolabe', { dark: true }).startsWith('data:image/svg+xml;utf8,'));
+  assert.ok(buildComposerBadgeDataUri('stellar-astrolabe', { dark: true }).startsWith('data:image/svg+xml;utf8,'));
+  assert.ok(buildSidebarDecorDataUri('stellar-astrolabe', { dark: true }).startsWith('data:image/svg+xml;utf8,'));
+  assert.ok(buildDividerOrnamentDataUri('stellar-astrolabe', { dark: true }).startsWith('data:image/svg+xml;utf8,'));
+  const stellarBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'stellar-cosmos' }));
+  assert.equal(stellarBundle.variants.dark.presetId, 'stellar-cosmos');
+  assert.equal(stellarBundle.variants.light.presetId, 'stellar-cosmos', 'Switching Stellar Cosmos to light mode must keep its built-in daylight stellar palette');
+  assert.equal(stellarBundle.variants.dark.effectivePalette.canvas, '#131316');
+  assert.equal(stellarBundle.variants.light.effectivePalette.canvas, '#FAFBFD');
+  assert.equal(stellarBundle.variants.dark.css.includes('backdrop-filter'), false);
+  assert.equal(stellarBundle.variants.light.css.includes('backdrop-filter'), false);
 
   for (const id of seasonalIds) {
     const p = THEME_PRESETS[id];

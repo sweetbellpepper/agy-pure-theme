@@ -53,6 +53,9 @@ test('drawer-ui generates Trusted-Types-safe Shadow DOM expression with zero bac
   assert.ok(expr.includes('spring-sakura'));
   assert.ok(expr.includes('winter-frost'));
   assert.ok(expr.includes('spring-blossom'));
+  assert.ok(expr.includes('stellar-cosmos'));
+  assert.ok(expr.includes('stellar-astrolabe'));
+  assert.ok(expr.includes('特别限定'));
   assert.ok(expr.includes('patchInFlight'), 'Drawer must serialize patchConfig writes');
 
   const pushExpr = buildDrawerStatePushExpression(initialState);

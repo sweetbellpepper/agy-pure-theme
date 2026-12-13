@@ -513,6 +513,71 @@ const DRAWER_CSS = `
   flex-shrink: 0;
 }
 
+/* Full-width Featured Special Theme Card (e.g. Stellar Cosmos) */
+.agy-special-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.agy-featured-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--d-ink);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.agy-featured-card:hover {
+  border-color: var(--d-border);
+  background: var(--d-hover);
+}
+.agy-featured-card[aria-pressed="true"] {
+  border-color: var(--d-accent);
+  box-shadow: 0 0 0 1px var(--d-accent);
+  background: var(--d-accent-soft);
+}
+.agy-featured-mini {
+  width: 108px;
+  height: 48px;
+  flex-shrink: 0;
+  position: relative;
+}
+.agy-featured-star-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  pointer-events: none;
+}
+.agy-featured-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.agy-featured-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.agy-featured-desc {
+  font-size: 10px;
+  line-height: 1.38;
+  color: var(--d-ink-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* Segmented controls */
 .agy-control-row {
   display: flex;
@@ -769,6 +834,62 @@ const DRAWER_CSS = `
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
+}
+.agy-decor-wide-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.agy-decor-wide-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--d-divider);
+  background: var(--d-bg-subtle);
+  color: var(--d-ink);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.agy-decor-wide-card:hover {
+  border-color: var(--d-border);
+  background: var(--d-hover);
+}
+.agy-decor-wide-card[aria-pressed="true"] {
+  border-color: var(--d-accent);
+  box-shadow: 0 0 0 1px var(--d-accent);
+  background: var(--d-accent-soft);
+}
+.agy-decor-wide-thumb {
+  width: 68px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid var(--d-border);
+  background-color: var(--d-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--d-ink-2);
+}
+.agy-decor-wide-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.agy-decor-wide-sub {
+  font-size: 10px;
+  color: var(--d-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .agy-pill-toggle {
   height: 20px;
@@ -1097,7 +1218,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '3.2.0';
+  const DRAWER_VER = '3.3.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1284,6 +1405,15 @@ export function buildDrawerExpression({
           { tag: 'circle', cx: '24', cy: '12', r: '2.2', fill: 'var(--d-accent)', stroke: 'none' },
         ]);
       }
+      if (id === 'stellar-astrolabe') {
+        return svgEl('0 0 64 24', 58, [
+          { tag: 'ellipse', cx: '32', cy: '12', rx: '24', ry: '7.5', transform: 'rotate(-14 32 12)', stroke: 'var(--d-accent)', 'stroke-width': '1', 'stroke-opacity': '0.78' },
+          { d: 'M22 6 A5.5 5.5 0 1 0 27.6 14.5 A4.3 4.3 0 1 1 22 6 Z', fill: 'var(--d-warn)', stroke: 'none' },
+          { d: 'M41 4.5 L42.4 8.6 L46.5 10 L42.4 11.4 L41 15.5 L39.6 11.4 L35.5 10 L39.6 8.6 Z', fill: 'var(--d-accent)', stroke: 'none' },
+          { tag: 'circle', cx: '51', cy: '15.5', r: '1.4', fill: 'var(--d-warn)', stroke: 'none' },
+          { tag: 'circle', cx: '13', cy: '14', r: '1.2', fill: 'var(--d-accent)', 'fill-opacity': '0.75', stroke: 'none' },
+        ]);
+      }
       return svgEl('0 0 48 24', 44, [
         { tag: 'polygon', points: '24,3 35,12 24,21 13,12', stroke: 'var(--d-accent)', 'stroke-width': '1.2' },
         { tag: 'polygon', points: '24,7 29,12 24,17 19,12', fill: 'var(--d-accent)', 'fill-opacity': '0.35', stroke: 'none' },
@@ -1431,7 +1561,8 @@ export function buildDrawerExpression({
 
     const getEffectiveDefaults = () => {
       const p = state.presets.find(x => x.id === state.config.preset) || state.presets[0] || {};
-      const sw = p.swatches || {};
+      const isDark = detectDarkTone();
+      const sw = (!isDark && p.lightSwatches) ? p.lightSwatches : (p.swatches || {});
       return {
         canvas: sw.canvas || '#F8FCFF',
         sidebar: sw.sidebar || '#E4F2FE',
@@ -1626,31 +1757,38 @@ export function buildDrawerExpression({
       el('span', { className: 'agy-section-title', text: '春夏秋冬 · 四季主题' }),
       el('span', { className: 'agy-swatch-tag', text: '淡雅季节风物' }),
     ]);
+    const specialGalleryEl = el('div', { className: 'agy-special-list' });
+    const specialHeaderEl = el('div', { className: 'agy-sub-head' }, [
+      el('span', { className: 'agy-section-title', text: '特别限定 · 星辰主题' }),
+      el('span', { className: 'agy-swatch-tag', text: '零深蓝 · 昼夜双态' }),
+    ]);
     const presetButtons = new Map();
+
+    const makeMiniWin = (sw, extraClass = '') => el('div', { className: 'agy-mini-win' + (extraClass ? ' ' + extraClass : '') }, [
+      el('div', { className: 'agy-mini-rail', style: { background: sw.sidebar } }, [
+        el('div', { className: 'agy-mini-bar', style: { background: sw.accent, width: '78%' } }),
+        el('div', { className: 'agy-mini-bar', style: { background: sw.star || '#D97706', width: '56%', opacity: '0.84' } }),
+        el('div', { className: 'agy-mini-bar', style: { background: sw.code || '#15803D', width: '68%', opacity: '0.84' } }),
+        el('div', { className: 'agy-mini-bar', style: { background: sw.ink, width: '50%', opacity: '0.26' } }),
+      ]),
+      el('div', { className: 'agy-mini-canvas', style: { background: sw.canvas } }, [
+        el('div', { className: 'agy-mini-top-lines' }, [
+          el('div', { className: 'agy-mini-line-row' }, [
+            el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '48%' } }),
+            el('div', { className: 'agy-mini-code-pill', style: { background: sw.code || '#15803D' } }),
+          ]),
+          el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '72%' } }),
+        ]),
+        el('div', { className: 'agy-mini-composer', style: { background: sw.surface } }, [
+          el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '44%', opacity: '0.24' } }),
+          el('div', { className: 'agy-mini-dot', style: { background: sw.accent } }),
+        ]),
+      ]),
+    ]);
 
     const makePresetCard = preset => {
       const sw = preset.swatches || {};
-      const mini = el('div', { className: 'agy-mini-win' }, [
-        el('div', { className: 'agy-mini-rail', style: { background: sw.sidebar } }, [
-          el('div', { className: 'agy-mini-bar', style: { background: sw.accent, width: '78%' } }),
-          el('div', { className: 'agy-mini-bar', style: { background: '#D97706', width: '56%', opacity: '0.78' } }),
-          el('div', { className: 'agy-mini-bar', style: { background: sw.code || '#15803D', width: '68%', opacity: '0.82' } }),
-          el('div', { className: 'agy-mini-bar', style: { background: sw.ink, width: '50%', opacity: '0.26' } }),
-        ]),
-        el('div', { className: 'agy-mini-canvas', style: { background: sw.canvas } }, [
-          el('div', { className: 'agy-mini-top-lines' }, [
-            el('div', { className: 'agy-mini-line-row' }, [
-              el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '48%' } }),
-              el('div', { className: 'agy-mini-code-pill', style: { background: sw.code || '#15803D' } }),
-            ]),
-            el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '72%' } }),
-          ]),
-          el('div', { className: 'agy-mini-composer', style: { background: sw.surface } }, [
-            el('div', { className: 'agy-mini-line', style: { background: sw.ink, width: '44%', opacity: '0.24' } }),
-            el('div', { className: 'agy-mini-dot', style: { background: sw.accent } }),
-          ]),
-        ]),
-      ]);
+      const mini = makeMiniWin(sw);
 
       const tagNode = preset.seasonTag
         ? el('span', {
@@ -1677,23 +1815,69 @@ export function buildDrawerExpression({
       ]);
     };
 
+    const makeSpecialCard = preset => {
+      const sw = preset.swatches || {};
+      const mini = makeMiniWin(sw, 'agy-featured-mini');
+      const starBadge = svgEl('0 0 24 24', 14, [
+        { d: 'M12 2 L14.2 8.8 L21 11 L14.2 13.2 L12 20 L9.8 13.2 L3 11 L9.8 8.8 Z', fill: sw.star || '#F4CB72', stroke: 'none' },
+      ]);
+      starBadge.setAttribute('class', 'agy-featured-star-mark');
+      mini.appendChild(starBadge);
+
+      const pill = el('span', {
+        className: 'agy-season-pill',
+        text: preset.badgeTag || '限定',
+        style: {
+          color: sw.accent || 'var(--d-accent)',
+          background: 'color-mix(in srgb, ' + (sw.accent || '#68C8FF') + ' 16%, transparent)',
+        },
+      });
+
+      return el('button', {
+        type: 'button',
+        className: 'agy-featured-card',
+        attrs: { 'aria-pressed': 'false', title: preset.tagline || preset.label },
+        onClick: () => sendPatch({ preset: preset.id, paused: false }),
+      }, [
+        mini,
+        el('div', { className: 'agy-featured-info' }, [
+          el('div', { className: 'agy-featured-head' }, [
+            el('span', { className: 'agy-swatch-label', text: preset.label }),
+            pill,
+          ]),
+          el('span', { className: 'agy-featured-desc', text: preset.tagline || '' }),
+        ]),
+      ]);
+    };
+
     const buildGallery = () => {
       galleryEl.replaceChildren();
       seasonGalleryEl.replaceChildren();
+      specialGalleryEl.replaceChildren();
       presetButtons.clear();
       let seasonCount = 0;
+      let specialCount = 0;
       for (const preset of state.presets) {
-        const btn = makePresetCard(preset);
-        presetButtons.set(preset.id, btn);
-        if (preset.group === 'season') {
+        if (preset.group === 'special') {
+          const btn = makeSpecialCard(preset);
+          presetButtons.set(preset.id, btn);
+          specialCount += 1;
+          specialGalleryEl.appendChild(btn);
+        } else if (preset.group === 'season') {
+          const btn = makePresetCard(preset);
+          presetButtons.set(preset.id, btn);
           seasonCount += 1;
           seasonGalleryEl.appendChild(btn);
         } else {
+          const btn = makePresetCard(preset);
+          presetButtons.set(preset.id, btn);
           galleryEl.appendChild(btn);
         }
       }
       seasonHeaderEl.hidden = seasonCount === 0;
       seasonGalleryEl.hidden = seasonCount === 0;
+      specialHeaderEl.hidden = specialCount === 0;
+      specialGalleryEl.hidden = specialCount === 0;
     };
 
     const modeButtons = new Map();
@@ -1718,6 +1902,8 @@ export function buildDrawerExpression({
       galleryEl,
       seasonHeaderEl,
       seasonGalleryEl,
+      specialHeaderEl,
+      specialGalleryEl,
       el('div', { className: 'agy-control-row', style: { marginTop: '9px' } }, [
         el('span', { className: 'agy-control-label', text: '明暗模式' }),
         modeSeg,
@@ -2134,8 +2320,9 @@ export function buildDrawerExpression({
       el('div', { style: { marginTop: '8px' } }, [patternOpacitySlider.row]),
     ]);
 
-    // 3. Vector Decorative Pattern Components (4x2 Symmetrical Grid: Classic + 4 Seasons)
+    // 3. Vector Decorative Pattern Components (4x2 Symmetrical Grid + Wide Special Stellar Card)
     const decorGrid = el('div', { className: 'agy-decor-grid' });
+    const decorWideList = el('div', { className: 'agy-decor-wide-list' });
     const decorButtons = new Map();
     const decorNonePack = state.decorPacks.find(p => p.id === 'none') || { id: 'none', label: '关闭装饰', desc: '关闭所有装饰线稿' };
     const decorOffBtn = el('button', {
@@ -2147,28 +2334,49 @@ export function buildDrawerExpression({
     });
     decorButtons.set('none', decorOffBtn);
 
+    let wideDecorCount = 0;
     for (const pack of state.decorPacks) {
       if (pack.id === 'none') continue;
-      const btn = el('button', {
-        type: 'button',
-        className: 'agy-pattern-card',
-        attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
-        onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
-      }, [
-        el('div', { className: 'agy-pattern-thumb' }, [makeDecorPreviewSvg(pack.id)]),
-        el('span', { className: 'agy-pattern-name', text: pack.label }),
-      ]);
-      decorButtons.set(pack.id, btn);
-      decorGrid.appendChild(btn);
+      if (pack.group === 'special') {
+        const btn = el('button', {
+          type: 'button',
+          className: 'agy-decor-wide-card',
+          attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
+          onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
+        }, [
+          el('div', { className: 'agy-decor-wide-thumb' }, [makeDecorPreviewSvg(pack.id)]),
+          el('div', { className: 'agy-decor-wide-meta' }, [
+            el('span', { className: 'agy-pattern-name', text: pack.label }),
+            el('span', { className: 'agy-decor-wide-sub', text: pack.desc || '' }),
+          ]),
+        ]);
+        decorButtons.set(pack.id, btn);
+        decorWideList.appendChild(btn);
+        wideDecorCount += 1;
+      } else {
+        const btn = el('button', {
+          type: 'button',
+          className: 'agy-pattern-card',
+          attrs: { 'aria-pressed': 'false', title: pack.desc || pack.label },
+          onClick: () => sendPatch({ decorPack: pack.id, paused: false }),
+        }, [
+          el('div', { className: 'agy-pattern-thumb' }, [makeDecorPreviewSvg(pack.id)]),
+          el('span', { className: 'agy-pattern-name', text: pack.label }),
+        ]);
+        decorButtons.set(pack.id, btn);
+        decorGrid.appendChild(btn);
+      }
     }
+    decorWideList.hidden = wideDecorCount === 0;
 
     const decorSection = el('div', { className: 'agy-section' }, [
       el('div', { className: 'agy-section-head' }, [
         el('span', { className: 'agy-section-title', text: '装饰图案组件' }),
         decorOffBtn,
       ]),
-      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典或四季轻线稿点缀' }),
+      el('div', { className: 'agy-section-desc', text: '在画布左上角、输入框右上角、侧栏与分隔线处添加经典、四季或星辰轻线稿点缀' }),
       decorGrid,
+      decorWideList,
     ]);
 
     // 4. Sidebar Distinction Toggle
