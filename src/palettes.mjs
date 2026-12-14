@@ -124,7 +124,7 @@ export const DECOR_PACKS = Object.freeze({
   'autumn-leaf': Object.freeze({ id: 'autumn-leaf', group: 'season', label: '秋枫银杏', labelEn: 'Maple', desc: '秋季银杏扇叶与霜枫线稿 + 双叶分隔饰，雅致沉静', descEn: 'Autumn ginkgo & maple line-art + twin-leaf dividers' }),
   'winter-frost': Object.freeze({ id: 'winter-frost', group: 'season', label: '冬雪霜晶', labelEn: 'Frost', desc: '冬季极简六角霜花晶格线稿 + 冰晶微徽，清冽通透', descEn: 'Minimal hexagonal frost lattice + ice crystal badge' }),
   'ink-quill': Object.freeze({ id: 'ink-quill', group: 'special', label: '墨羽书笺', labelEn: 'Ink & Quill', desc: '钢笔笔尖、天青墨韵与书签纹，点缀标题与分隔线', descEn: 'Fountain nib, sky-ink stroke & bookmark divider ornament' }),
-  'stellar-astrolabe': Object.freeze({ id: 'stellar-astrolabe', group: 'special', label: '星辰星轨', labelEn: 'Astrolabe', desc: '弯月、北极星芒与倾斜椭圆星轨线稿 + 浅蓝星金双色点缀', descEn: 'Crescent, Polaris burst & tilted orbital ring in ice-blue & gold' }),
+  'stellar-astrolabe': Object.freeze({ id: 'stellar-astrolabe', group: 'special', label: '星辰星轨', labelEn: 'Astrolabe', desc: '弯月、北极星芒与倾斜椭圆星轨线稿 + 星银香槟金双色点缀', descEn: 'Crescent, Polaris burst & tilted orbital ring in silver & champagne gold' }),
 });
 
 function deepFreeze(obj) {
@@ -134,6 +134,252 @@ function deepFreeze(obj) {
     deepFreeze(obj[key]);
   }
   return obj;
+}
+
+function buildSameHueDarkVariant({
+  shell,
+  sidebar,
+  canvas,
+  surface,
+  elevated,
+  foreground,
+  secondaryForeground,
+  mutedForeground,
+  placeholder,
+  codeForeground = '#86EFAC',
+  primary,
+  primaryForeground = '#0C1418',
+  link,
+  bubbleBg,
+  cardBg,
+  codeBg,
+  blockquoteBorder,
+  projects,
+  syntax = {},
+}) {
+  return {
+    darkSwatches: {
+      canvas,
+      sidebar,
+      surface,
+      accent: primary,
+      ink: foreground,
+      code: codeForeground,
+    },
+    darkTokens: {
+      shell,
+      sidebar,
+      canvas,
+      surface,
+      elevated,
+
+      foreground,
+      secondaryForeground,
+      mutedForeground,
+      placeholder,
+
+      codeForeground,
+      codeInlineBg: rgba(codeForeground, 0.11),
+      codeInlineBorder: rgba(codeForeground, 0.22),
+
+      primary,
+      primaryForeground,
+      primarySoft: rgba(primary, 0.15),
+      primaryRing: rgba(primary, 0.34),
+      link: link || mixHex(primary, '#FFFFFF', 0.78),
+      success: '#4ADE80',
+      warning: '#FBBF24',
+      error: '#FB7185',
+
+      secondary: mixHex(surface, canvas, 0.68),
+      muted: mixHex(surface, canvas, 0.45),
+      sidebarSecondary: rgba(primary, 0.16),
+      sidebarMuted: rgba(foreground, 0.055),
+      hoverWash: rgba(foreground, 0.07),
+      onyxFrame: mixHex(foreground, canvas, 0.14),
+      onyxWell: mixHex(canvas, shell, 0.55),
+      onyxSelected: rgba(primary, 0.17),
+      homeGlow: rgba(primary, 0.065),
+
+      borderHairline: mixHex(foreground, canvas, 0.10),
+      borderSubtle: mixHex(foreground, canvas, 0.16),
+      borderStrong: mixHex(foreground, canvas, 0.27),
+      scrim: 'rgba(0, 0, 0, 0.62)',
+
+      bubbleBg,
+      bubbleBorder: rgba(primary, 0.58),
+      bubbleAccent: primary,
+      cardBg,
+
+      codeBg,
+      tableRowHover: rgba(primary, 0.06),
+      blockquoteBorder: blockquoteBorder || mixHex(primary, foreground, 0.72),
+
+      sidebarPalette: {
+        navNew: primary,
+        navNewBg: rgba(primary, 0.14),
+        navNewBorder: rgba(primary, 0.30),
+        navAuto: '#FBBF24',
+        navAutoBg: 'rgba(251, 191, 36, 0.12)',
+        navCustom: '#C4B5FD',
+        navCustomBg: 'rgba(196, 181, 253, 0.12)',
+        navSearch: link || '#7DD3FC',
+        navSettings: codeForeground,
+        pinned: '#FBBF24',
+        pinnedBg: 'rgba(251, 191, 36, 0.12)',
+        running: '#4ADE80',
+        runningBg: 'rgba(74, 222, 128, 0.13)',
+        projects: projects || [primary, '#34D399', '#C4B5FD', '#FBBF24', '#FB7185'],
+      },
+
+      syntax: {
+        comment: syntax.comment || mixHex(foreground, canvas, 0.52),
+        punctuation: syntax.punctuation || mixHex(foreground, canvas, 0.68),
+        property: syntax.property || (link || '#7DD3FC'),
+        string: codeForeground,
+        keyword: syntax.keyword || '#F9A8D4',
+        function: syntax.function || primary,
+        variable: syntax.variable || '#FCD34D',
+        defaultFg: mixHex(foreground, canvas, 0.94),
+      },
+      editor: {
+        selection: rgba(primary, 0.25),
+        commentSelection: rgba(primary, 0.14),
+        diffInsertedLine: 'rgba(74, 222, 128, 0.13)',
+        diffRemovedLine: 'rgba(251, 113, 133, 0.14)',
+        diffInsertedText: 'rgba(74, 222, 128, 0.25)',
+        diffRemovedText: 'rgba(251, 113, 133, 0.25)',
+      },
+      charts: [primary, '#34D399', link || '#7DD3FC', '#C4B5FD', '#FB7185', '#FBBF24'],
+
+      titleBarSymbol: mixHex(foreground, canvas, 0.92),
+      scrollbarThumb: rgba(foreground, 0.17),
+      scrollbarThumbHover: rgba(foreground, 0.32),
+    },
+  };
+}
+
+function buildSameHueLightVariant({
+  shell,
+  sidebar,
+  canvas,
+  surface,
+  chromeGlassBg = '',
+  foreground,
+  secondaryForeground,
+  mutedForeground,
+  placeholder,
+  codeForeground = '#15803D',
+  primary,
+  link,
+  bubbleBg,
+  bubbleBorder,
+  codeBg,
+  blockquoteBorder,
+  navSearch = '#0891B2',
+  projects,
+}) {
+  return {
+    lightSwatches: {
+      canvas,
+      sidebar,
+      surface,
+      accent: primary,
+      ink: foreground,
+      code: codeForeground,
+    },
+    lightTokens: {
+      shell,
+      sidebar,
+      canvas,
+      surface,
+      elevated: '#FFFFFF',
+      ...(chromeGlassBg ? { chromeGlassBg } : {}),
+
+      foreground,
+      secondaryForeground,
+      mutedForeground,
+      placeholder,
+
+      codeForeground,
+      codeInlineBg: rgba(codeForeground, 0.085),
+      codeInlineBorder: rgba(codeForeground, 0.18),
+
+      primary,
+      primaryForeground: '#FFFFFF',
+      primarySoft: rgba(primary, 0.11),
+      primaryRing: rgba(primary, 0.28),
+      link: link || primary,
+      success: '#15803D',
+      warning: '#D97706',
+      error: '#DC2626',
+
+      secondary: mixHex(foreground, canvas, 0.055),
+      muted: mixHex(foreground, canvas, 0.035),
+      sidebarSecondary: rgba(primary, 0.13),
+      sidebarMuted: rgba(foreground, 0.05),
+      hoverWash: rgba(primary, 0.075),
+      onyxFrame: mixHex(foreground, canvas, 0.12),
+      onyxWell: mixHex(foreground, canvas, 0.045),
+      onyxSelected: rgba(primary, 0.14),
+      homeGlow: rgba(primary, 0.06),
+
+      borderHairline: mixHex(foreground, canvas, 0.10),
+      borderSubtle: mixHex(foreground, canvas, 0.18),
+      borderStrong: mixHex(foreground, canvas, 0.30),
+      scrim: 'rgba(15, 28, 36, 0.22)',
+
+      bubbleBg,
+      bubbleBorder,
+      bubbleAccent: primary,
+      cardBg: '#FFFFFF',
+
+      codeBg,
+      tableRowHover: rgba(primary, 0.045),
+      blockquoteBorder: blockquoteBorder || primary,
+
+      sidebarPalette: {
+        navNew: primary,
+        navNewBg: rgba(primary, 0.10),
+        navNewBorder: rgba(primary, 0.26),
+        navAuto: '#D97706',
+        navAutoBg: 'rgba(217, 119, 6, 0.09)',
+        navCustom: '#7C3AED',
+        navCustomBg: 'rgba(124, 58, 237, 0.09)',
+        navSearch,
+        navSettings: '#15803D',
+        pinned: '#D97706',
+        pinnedBg: 'rgba(217, 119, 6, 0.10)',
+        running: '#15803D',
+        runningBg: 'rgba(21, 128, 61, 0.10)',
+        projects: projects || [primary, '#10B981', '#8B5CF6', '#D97706', '#F43F5E'],
+      },
+
+      syntax: {
+        comment: mixHex(foreground, canvas, 0.48),
+        punctuation: mixHex(foreground, canvas, 0.66),
+        property: '#0284C7',
+        string: codeForeground,
+        keyword: '#BE123C',
+        function: '#6D28D9',
+        variable: '#B45309',
+        defaultFg: mixHex(foreground, canvas, 0.94),
+      },
+      editor: {
+        selection: rgba(primary, 0.22),
+        commentSelection: rgba(primary, 0.12),
+        diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
+        diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
+        diffInsertedText: 'rgba(21, 128, 61, 0.22)',
+        diffRemovedText: 'rgba(220, 38, 38, 0.20)',
+      },
+      charts: [primary, '#15803D', '#0EA5E9', '#7C3AED', '#F43F5E', '#D97706'],
+
+      titleBarSymbol: mixHex(foreground, canvas, 0.88),
+      scrollbarThumb: rgba(foreground, 0.17),
+      scrollbarThumbHover: rgba(foreground, 0.32),
+    },
+  };
 }
 
 export const THEME_PRESETS = deepFreeze({
@@ -150,7 +396,27 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'paper-grain',
     patternOpacity: 0.08,
     decorPack: 'botanical',
-    counterpart: 'graphite-ink',
+    counterpart: 'sky-breeze',
+    ...buildSameHueDarkVariant({
+      shell: '#0E1012',
+      sidebar: '#121518',
+      canvas: '#16181A',
+      surface: '#202327',
+      elevated: '#282C31',
+      foreground: '#EFF3F7',
+      secondaryForeground: '#C4CDD6',
+      mutedForeground: '#8D9AA6',
+      placeholder: '#606D78',
+      codeForeground: '#6EE7B7',
+      primary: '#38BDF8',
+      primaryForeground: '#081A24',
+      link: '#7DD3FC',
+      bubbleBg: '#282C30',
+      cardBg: '#1C1F23',
+      codeBg: '#111316',
+      blockquoteBorder: '#5CAAD4',
+      projects: ['#38BDF8', '#34D399', '#C4B5FD', '#FBBF24', '#FB7185'],
+    }),
     swatches: {
       canvas: '#F8FCFF',
       sidebar: '#E4F2FE',
@@ -265,7 +531,27 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'notebook-lines',
     patternOpacity: 0.08,
     decorPack: 'geometric',
-    counterpart: 'graphite-ink',
+    counterpart: 'glacier-mist',
+    ...buildSameHueDarkVariant({
+      shell: '#0A0F10',
+      sidebar: '#0E1416',
+      canvas: '#131819',
+      surface: '#1B2325',
+      elevated: '#232D30',
+      foreground: '#ECF5F7',
+      secondaryForeground: '#BDD0D4',
+      mutedForeground: '#869FA5',
+      placeholder: '#5A7278',
+      codeForeground: '#6EE7B7',
+      primary: '#22D3EE',
+      primaryForeground: '#071B20',
+      link: '#67E8F9',
+      bubbleBg: '#213333',
+      cardBg: '#171F21',
+      codeBg: '#0E1315',
+      blockquoteBorder: '#38BDF8',
+      projects: ['#22D3EE', '#38BDF8', '#34D399', '#FBBF24', '#F472B6'],
+    }),
     swatches: {
       canvas: '#FFFFFF',
       sidebar: '#E8F6FA',
@@ -380,7 +666,27 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'linen-weave',
     patternOpacity: 0.08,
     decorPack: 'botanical',
-    counterpart: 'forest-velvet',
+    counterpart: 'matcha-linen',
+    ...buildSameHueDarkVariant({
+      shell: '#0B100E',
+      sidebar: '#0F1512',
+      canvas: '#141A17',
+      surface: '#1C2520',
+      elevated: '#24302A',
+      foreground: '#EAF3EE',
+      secondaryForeground: '#BED2C7',
+      mutedForeground: '#849E90',
+      placeholder: '#597165',
+      codeForeground: '#86EFAC',
+      primary: '#2DD4BF',
+      primaryForeground: '#071C19',
+      link: '#5EEAD4',
+      bubbleBg: '#233831',
+      cardBg: '#18211D',
+      codeBg: '#0E1411',
+      blockquoteBorder: '#4EB8A6',
+      projects: ['#2DD4BF', '#38BDF8', '#FBBF24', '#C4B5FD', '#FB7185'],
+    }),
     swatches: {
       canvas: '#FBFDFB',
       sidebar: '#E8F2EC',
@@ -495,7 +801,28 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'margin-folio',
     patternOpacity: 0.10,
     decorPack: 'origami',
-    counterpart: 'graphite-ink',
+    counterpart: 'apricot-cream',
+    ...buildSameHueDarkVariant({
+      shell: '#110E0C',
+      sidebar: '#161210',
+      canvas: '#1C1815',
+      surface: '#26201B',
+      elevated: '#302822',
+      foreground: '#F3ECE5',
+      secondaryForeground: '#CFC2B6',
+      mutedForeground: '#9E8E80',
+      placeholder: '#6E6054',
+      codeForeground: '#86EFAC',
+      primary: '#F08A5D',
+      primaryForeground: '#24120A',
+      link: '#F6AA87',
+      bubbleBg: '#372B23',
+      cardBg: '#221C18',
+      codeBg: '#14110F',
+      blockquoteBorder: '#DE855B',
+      projects: ['#F08A5D', '#2DD4BF', '#38BDF8', '#C4B5FD', '#FBBF24'],
+      syntax: { keyword: '#F6AA87', variable: '#FCD34D', property: '#C4B5FD', function: '#7DD3FC' },
+    }),
     swatches: {
       canvas: '#FDFBF7',
       sidebar: '#F3ECE2',
@@ -601,8 +928,8 @@ export const THEME_PRESETS = deepFreeze({
     id: 'graphite-ink',
     name: 'Graphite Ink',
     label: '石墨纯黑',
-    tagline: '纯正中性炭黑画布配晴空浅蓝提亮，零深蓝底色、夜间锐利护眼',
-    taglineEn: 'Pure neutral charcoal dark canvas with crisp sky-blue highlights, zero navy',
+    tagline: '纯正中性炭黑画布配极简银墨高光，零蓝偏纯黑、夜间锐利护眼',
+    taglineEn: 'Pure neutral charcoal monochrome with silver-ink highlights, zero blue tint',
     themeMode: 'dark',
     cornerRadius: 11,
     proseLineHeight: 1.66,
@@ -610,12 +937,32 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'paper-grain',
     patternOpacity: 0.08,
     decorPack: 'constellation',
-    counterpart: 'sky-breeze',
+    counterpart: 'graphite-ink',
+    ...buildSameHueLightVariant({
+      shell: '#DFDFE3',
+      sidebar: '#E8E8EB',
+      canvas: '#F5F5F6',
+      surface: '#ECECEF',
+      chromeGlassBg: '#E6E6EA',
+      foreground: '#18181B',
+      secondaryForeground: '#3F3F46',
+      mutedForeground: '#686870',
+      placeholder: '#9696A0',
+      codeForeground: '#15803D',
+      primary: '#27272A',
+      link: '#3F3F46',
+      bubbleBg: '#D8D8DF',
+      bubbleBorder: '#A1A1AA',
+      codeBg: '#EFEFF2',
+      blockquoteBorder: '#71717A',
+      navSearch: '#52525B',
+      projects: ['#3F3F46', '#10B981', '#7C3AED', '#D97706', '#E11D48'],
+    }),
     swatches: {
       canvas: '#1A1A1D',
       sidebar: '#131315',
       surface: '#232327',
-      accent: '#38BDF8',
+      accent: '#D4D4D8',
       ink: '#F2F2F4',
       code: '#6EE7B7',
     },
@@ -635,76 +982,76 @@ export const THEME_PRESETS = deepFreeze({
       codeInlineBg: 'rgba(110, 231, 183, 0.11)',
       codeInlineBorder: 'rgba(110, 231, 183, 0.23)',
 
-      primary: '#38BDF8',
-      primaryForeground: '#081A24',
-      primarySoft: 'rgba(56, 189, 248, 0.15)',
-      primaryRing: 'rgba(56, 189, 248, 0.34)',
-      link: '#7DD3FC',
+      primary: '#E4E4E7',
+      primaryForeground: '#141416',
+      primarySoft: 'rgba(228, 228, 231, 0.13)',
+      primaryRing: 'rgba(228, 228, 231, 0.30)',
+      link: '#D4D4D8',
       success: '#4ADE80',
       warning: '#FBBF24',
       error: '#FB7185',
 
       secondary: '#212126',
       muted: '#1E1E22',
-      sidebarSecondary: 'rgba(56, 189, 248, 0.15)',
+      sidebarSecondary: 'rgba(228, 228, 231, 0.14)',
       sidebarMuted: 'rgba(255, 255, 255, 0.055)',
       hoverWash: 'rgba(255, 255, 255, 0.075)',
       onyxFrame: '#2A2A2F',
       onyxWell: '#161619',
-      onyxSelected: 'rgba(56, 189, 248, 0.16)',
-      homeGlow: 'rgba(56, 189, 248, 0.06)',
+      onyxSelected: 'rgba(228, 228, 231, 0.15)',
+      homeGlow: 'rgba(255, 255, 255, 0.045)',
 
       borderHairline: '#28282D',
       borderSubtle: '#35353C',
       borderStrong: '#4D4D56',
       scrim: 'rgba(0, 0, 0, 0.62)',
 
-      bubbleBg: '#2E3135',
-      bubbleBorder: 'rgba(56, 189, 248, 0.58)',
-      bubbleAccent: '#38BDF8',
+      bubbleBg: '#2F2F34',
+      bubbleBorder: 'rgba(228, 228, 231, 0.36)',
+      bubbleAccent: '#D4D4D8',
       cardBg: '#1E1E22',
 
       codeBg: '#131316',
-      tableRowHover: 'rgba(56, 189, 248, 0.06)',
-      blockquoteBorder: '#5CAAD4',
+      tableRowHover: 'rgba(255, 255, 255, 0.05)',
+      blockquoteBorder: '#9A9AA3',
 
 
       sidebarPalette: {
-        navNew: '#38BDF8',
-        navNewBg: 'rgba(56, 189, 248, 0.13)',
-        navNewBorder: 'rgba(56, 189, 248, 0.30)',
+        navNew: '#E4E4E7',
+        navNewBg: 'rgba(228, 228, 231, 0.11)',
+        navNewBorder: 'rgba(228, 228, 231, 0.28)',
         navAuto: '#FBBF24',
         navAutoBg: 'rgba(251, 191, 36, 0.12)',
         navCustom: '#C4B5FD',
         navCustomBg: 'rgba(196, 181, 253, 0.12)',
-        navSearch: '#7DD3FC',
+        navSearch: '#D4D4D8',
         navSettings: '#34D399',
         pinned: '#FBBF24',
         pinnedBg: 'rgba(251, 191, 36, 0.12)',
         running: '#4ADE80',
         runningBg: 'rgba(74, 222, 128, 0.13)',
-        projects: ['#38BDF8', '#34D399', '#C4B5FD', '#FBBF24', '#FB7185'],
+        projects: ['#D4D4D8', '#34D399', '#C4B5FD', '#FBBF24', '#FB7185'],
       },
 
       syntax: {
-        comment: '#7D7D88',
+        comment: '#8F8F9C',
         punctuation: '#A4A4AE',
-        property: '#7DD3FC',
+        property: '#D4D4D8',
         string: '#6EE7B7',
         keyword: '#F9A8D4',
-        function: '#38BDF8',
+        function: '#E4E4E7',
         variable: '#FCD34D',
         defaultFg: '#E6E6EB',
       },
       editor: {
-        selection: 'rgba(56, 189, 248, 0.25)',
-        commentSelection: 'rgba(56, 189, 248, 0.15)',
+        selection: 'rgba(228, 228, 231, 0.22)',
+        commentSelection: 'rgba(228, 228, 231, 0.14)',
         diffInsertedLine: 'rgba(74, 222, 128, 0.13)',
         diffRemovedLine: 'rgba(251, 113, 133, 0.14)',
         diffInsertedText: 'rgba(74, 222, 128, 0.25)',
         diffRemovedText: 'rgba(251, 113, 133, 0.25)',
       },
-      charts: ['#38BDF8', '#34D399', '#7DD3FC', '#C4B5FD', '#FB7185', '#FBBF24'],
+      charts: ['#D4D4D8', '#34D399', '#A1A1AA', '#C4B5FD', '#FB7185', '#FBBF24'],
 
       titleBarSymbol: '#E4E4E8',
       scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
@@ -725,7 +1072,25 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'linen-weave',
     patternOpacity: 0.08,
     decorPack: 'botanical',
-    counterpart: 'matcha-linen',
+    counterpart: 'forest-velvet',
+    ...buildSameHueLightVariant({
+      shell: '#D8EAE0',
+      sidebar: '#E1F0E7',
+      canvas: '#F4FAF6',
+      surface: '#ECF5F0',
+      foreground: '#12241C',
+      secondaryForeground: '#324E41',
+      mutedForeground: '#5B786B',
+      placeholder: '#88A396',
+      codeForeground: '#15803D',
+      primary: '#108A64',
+      link: '#0F766E',
+      bubbleBg: '#C9EAD7',
+      bubbleBorder: '#64C295',
+      codeBg: '#EFF6F2',
+      blockquoteBorder: '#3CA37A',
+      projects: ['#108A64', '#0EA5E9', '#D97706', '#7C3AED', '#E11D48'],
+    }),
     swatches: {
       canvas: '#111A17',
       sidebar: '#0B1210',
@@ -802,7 +1167,7 @@ export const THEME_PRESETS = deepFreeze({
       },
 
       syntax: {
-        comment: '#6B887C',
+        comment: '#7FA093',
         punctuation: '#93B2A6',
         property: '#5EEAD4',
         string: '#86EFAC',
@@ -847,7 +1212,28 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'paper-grain',
     patternOpacity: 0.07,
     decorPack: 'spring-blossom',
-    counterpart: 'graphite-ink',
+    counterpart: 'spring-sakura',
+    ...buildSameHueDarkVariant({
+      shell: '#100C0E',
+      sidebar: '#151013',
+      canvas: '#1B1619',
+      surface: '#251E22',
+      elevated: '#2F262B',
+      foreground: '#F5ECF0',
+      secondaryForeground: '#D1C0C8',
+      mutedForeground: '#A08B95',
+      placeholder: '#705D66',
+      codeForeground: '#86EFAC',
+      primary: '#F28FB0',
+      primaryForeground: '#260E18',
+      link: '#F9B4CC',
+      bubbleBg: '#382831',
+      cardBg: '#221B1F',
+      codeBg: '#141013',
+      blockquoteBorder: '#E485A5',
+      projects: ['#F28FB0', '#34D399', '#7DD3FC', '#FBBF24', '#C4B5FD'],
+      syntax: { keyword: '#F9A8D4', function: '#F28FB0', property: '#93C5FD', variable: '#FCD34D' },
+    }),
     swatches: {
       canvas: '#FFFBFD',
       sidebar: '#F8ECEF',
@@ -965,7 +1351,28 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'notebook-lines',
     patternOpacity: 0.07,
     decorPack: 'summer-ripple',
-    counterpart: 'forest-velvet',
+    counterpart: 'summer-breeze',
+    ...buildSameHueDarkVariant({
+      shell: '#09100E',
+      sidebar: '#0D1513',
+      canvas: '#111A18',
+      surface: '#192623',
+      elevated: '#21322E',
+      foreground: '#E9F5F1',
+      secondaryForeground: '#BBD4CC',
+      mutedForeground: '#80A096',
+      placeholder: '#56756C',
+      codeForeground: '#86EFAC',
+      primary: '#2DD4BF',
+      primaryForeground: '#061C19',
+      link: '#5EEAD4',
+      bubbleBg: '#1F3B36',
+      cardBg: '#15211E',
+      codeBg: '#0C1412',
+      blockquoteBorder: '#3CC9B5',
+      projects: ['#2DD4BF', '#38BDF8', '#FBBF24', '#67E8F9', '#F472B6'],
+      syntax: { property: '#5EEAD4', function: '#38BDF8', keyword: '#F9A8D4', variable: '#FDE047' },
+    }),
     swatches: {
       canvas: '#F5FDF9',
       sidebar: '#DFF5EE',
@@ -1083,7 +1490,28 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'margin-folio',
     patternOpacity: 0.09,
     decorPack: 'autumn-leaf',
-    counterpart: 'graphite-ink',
+    counterpart: 'autumn-maple',
+    ...buildSameHueDarkVariant({
+      shell: '#110D09',
+      sidebar: '#16110C',
+      canvas: '#1C1712',
+      surface: '#272019',
+      elevated: '#31281F',
+      foreground: '#F5EFE6',
+      secondaryForeground: '#D2C4B2',
+      mutedForeground: '#A3907B',
+      placeholder: '#736250',
+      codeForeground: '#86EFAC',
+      primary: '#F59E42',
+      primaryForeground: '#241405',
+      link: '#FBBF6E',
+      bubbleBg: '#3A2D1F',
+      cardBg: '#231C16',
+      codeBg: '#14100C',
+      blockquoteBorder: '#E5943B',
+      projects: ['#F59E42', '#FB7185', '#4ADE80', '#FBBF24', '#7DD3FC'],
+      syntax: { keyword: '#FB923C', function: '#F59E42', variable: '#FDE047', property: '#7DD3FC' },
+    }),
     swatches: {
       canvas: '#FCF8F0',
       sidebar: '#F5E9D3',
@@ -1201,7 +1629,28 @@ export const THEME_PRESETS = deepFreeze({
     canvasPattern: 'soft-grid',
     patternOpacity: 0.06,
     decorPack: 'winter-frost',
-    counterpart: 'graphite-ink',
+    counterpart: 'winter-frost',
+    ...buildSameHueDarkVariant({
+      shell: '#0E1013',
+      sidebar: '#121518',
+      canvas: '#16181B',
+      surface: '#202328',
+      elevated: '#282C32',
+      foreground: '#EFF3F8',
+      secondaryForeground: '#C4CDD8',
+      mutedForeground: '#8D9AA8',
+      placeholder: '#606D7A',
+      codeForeground: '#6EE7B7',
+      primary: '#60B4FF',
+      primaryForeground: '#081826',
+      link: '#93CEFF',
+      bubbleBg: '#2B2E34',
+      cardBg: '#1C1F24',
+      codeBg: '#111317',
+      blockquoteBorder: '#6BAFF0',
+      projects: ['#60B4FF', '#38BDF8', '#4ADE80', '#C4B5FD', '#F472B6'],
+      syntax: { property: '#93CEFF', function: '#60B4FF', keyword: '#F9A8D4', variable: '#FCD34D' },
+    }),
     swatches: {
       canvas: '#F9FBFD',
       sidebar: '#E7F0F8',
@@ -1388,6 +1837,7 @@ export const THEME_PRESETS = deepFreeze({
       scrim: 'rgba(30, 26, 20, 0.24)',
 
       bubbleBg: '#D3EAFD',
+      chromeGlassBg: '#F3EFE6',
       bubbleBorder: '#6FB5E6',
       bubbleAccent: '#489CD8',
       cardBg: '#FFFFFF',
@@ -1508,7 +1958,7 @@ export const THEME_PRESETS = deepFreeze({
       },
 
       syntax: {
-        comment: '#857E72',
+        comment: '#9A9284',
         punctuation: '#ABA498',
         property: '#C9B3EC',
         string: '#8BD5A8',
@@ -1534,8 +1984,8 @@ export const THEME_PRESETS = deepFreeze({
   },
 
   /* ============================================================================
-     Special Edition — Stellar Cosmos (Pure Obsidian Night + Starlight Daylight,
-     Luminous Light Ice-Blue & Champagne Star-Gold, ZERO dark blue)
+     Special Edition — Stellar Cosmos (Pure Obsidian Night + Starlight Stone Day,
+     Champagne Star-Gold & Crisp Starlight Silver, ZERO blue tint)
      ============================================================================ */
 
   'stellar-cosmos': {
@@ -1545,8 +1995,8 @@ export const THEME_PRESETS = deepFreeze({
     badgeTagEn: 'Stellar · Dual',
     name: 'Stellar Cosmos',
     label: '星辰曜夜',
-    tagline: '纯黑曜石夜空配浅冰蓝星芒与香槟星金，零深蓝压抑；切浅色自动转为星辉晴昼',
-    taglineEn: 'Pure obsidian starlight night with ice-blue & champagne gold; switches to starlight day',
+    tagline: '纯黑曜石夜空配香槟星金与微银星芒，零蓝偏；浅色为曜石星辉纸面',
+    taglineEn: 'Pure obsidian night with champagne star-gold & silver starlight; warm starlight-stone day',
     themeMode: 'dark',
     cornerRadius: 11,
     proseLineHeight: 1.66,
@@ -1559,18 +2009,18 @@ export const THEME_PRESETS = deepFreeze({
       canvas: '#131316',
       sidebar: '#0C0C0E',
       surface: '#1C1C20',
-      accent: '#68C8FF',
-      star: '#F4CB72',
-      ink: '#F3F3F5',
+      accent: '#E9C46A',
+      star: '#F5D98E',
+      ink: '#F3F2EE',
       code: '#6EE7B7',
     },
     lightSwatches: {
-      canvas: '#FAFBFD',
-      sidebar: '#EAF2FA',
-      surface: '#F2F7FC',
-      accent: '#1DA1E6',
-      star: '#C98A1A',
-      ink: '#1A222B',
+      canvas: '#F6F5F1',
+      sidebar: '#EAE8E1',
+      surface: '#EFEDE7',
+      accent: '#8F6610',
+      star: '#C99624',
+      ink: '#1C1B19',
       code: '#15803D',
     },
     tokens: {
@@ -1580,180 +2030,181 @@ export const THEME_PRESETS = deepFreeze({
       surface: '#1C1C20',
       elevated: '#242429',
 
-      foreground: '#F3F3F5',
-      secondaryForeground: '#CBCBD3',
-      mutedForeground: '#91919C',
-      placeholder: '#65656F',
+      foreground: '#F3F2EE',
+      secondaryForeground: '#CCCAC4',
+      mutedForeground: '#94928B',
+      placeholder: '#66645F',
 
       codeForeground: '#6EE7B7',
       codeInlineBg: 'rgba(110, 231, 183, 0.11)',
       codeInlineBorder: 'rgba(110, 231, 183, 0.24)',
 
-      primary: '#68C8FF',
-      primaryForeground: '#081620',
-      primarySoft: 'rgba(104, 200, 255, 0.14)',
-      primaryRing: 'rgba(104, 200, 255, 0.34)',
-      link: '#93DCFF',
+      primary: '#E9C46A',
+      primaryForeground: '#181308',
+      primarySoft: 'rgba(233, 196, 106, 0.14)',
+      primaryRing: 'rgba(233, 196, 106, 0.34)',
+      link: '#F5D98E',
       success: '#4ADE80',
       warning: '#F4CB72',
       error: '#FB7185',
 
       secondary: '#1C1C21',
       muted: '#18181C',
-      sidebarSecondary: 'rgba(104, 200, 255, 0.14)',
+      sidebarSecondary: 'rgba(233, 196, 106, 0.14)',
       sidebarMuted: 'rgba(255, 255, 255, 0.05)',
       hoverWash: 'rgba(255, 255, 255, 0.07)',
       onyxFrame: '#26262C',
       onyxWell: '#141417',
-      onyxSelected: 'rgba(104, 200, 255, 0.16)',
-      homeGlow: 'rgba(244, 203, 114, 0.06)',
+      onyxSelected: 'rgba(233, 196, 106, 0.16)',
+      homeGlow: 'rgba(233, 196, 106, 0.06)',
 
       borderHairline: '#232329',
       borderSubtle: '#313139',
       borderStrong: '#4A4A54',
       scrim: 'rgba(0, 0, 0, 0.66)',
 
-      bubbleBg: '#28292E',
-      bubbleBorder: 'rgba(104, 200, 255, 0.60)',
-      bubbleAccent: '#68C8FF',
+      bubbleBg: '#2A2825',
+      bubbleBorder: 'rgba(233, 196, 106, 0.54)',
+      bubbleAccent: '#E9C46A',
       cardBg: '#18181C',
 
       codeBg: '#0D0D10',
-      tableRowHover: 'rgba(104, 200, 255, 0.06)',
+      tableRowHover: 'rgba(233, 196, 106, 0.06)',
       blockquoteBorder: '#DFB760',
 
 
       sidebarPalette: {
-        navNew: '#68C8FF',
-        navNewBg: 'rgba(104, 200, 255, 0.13)',
-        navNewBorder: 'rgba(104, 200, 255, 0.30)',
+        navNew: '#E9C46A',
+        navNewBg: 'rgba(233, 196, 106, 0.13)',
+        navNewBorder: 'rgba(233, 196, 106, 0.30)',
         navAuto: '#F4CB72',
         navAutoBg: 'rgba(244, 203, 114, 0.12)',
         navCustom: '#D8B4FE',
         navCustomBg: 'rgba(216, 180, 254, 0.12)',
-        navSearch: '#93DCFF',
+        navSearch: '#DCDAD3',
         navSettings: '#6EE7B7',
         pinned: '#F4CB72',
         pinnedBg: 'rgba(244, 203, 114, 0.12)',
         running: '#4ADE80',
         runningBg: 'rgba(74, 222, 128, 0.13)',
-        projects: ['#68C8FF', '#F4CB72', '#6EE7B7', '#D8B4FE', '#FDA4AF'],
+        projects: ['#E9C46A', '#D4D4DC', '#6EE7B7', '#D8B4FE', '#FDA4AF'],
       },
 
       syntax: {
-        comment: '#7A7A87',
+        comment: '#8E8E9E',
         punctuation: '#A5A5B2',
-        property: '#93DCFF',
+        property: '#E5DFCE',
         string: '#6EE7B7',
         keyword: '#F5B7D6',
-        function: '#68C8FF',
-        variable: '#F4CB72',
-        defaultFg: '#EAEAF0',
+        function: '#E9C46A',
+        variable: '#F5D98E',
+        defaultFg: '#ECEBE6',
       },
       editor: {
-        selection: 'rgba(104, 200, 255, 0.24)',
-        commentSelection: 'rgba(244, 203, 114, 0.15)',
+        selection: 'rgba(233, 196, 106, 0.24)',
+        commentSelection: 'rgba(233, 196, 106, 0.14)',
         diffInsertedLine: 'rgba(74, 222, 128, 0.13)',
         diffRemovedLine: 'rgba(251, 113, 133, 0.14)',
         diffInsertedText: 'rgba(74, 222, 128, 0.25)',
         diffRemovedText: 'rgba(251, 113, 133, 0.25)',
       },
-      charts: ['#68C8FF', '#F4CB72', '#6EE7B7', '#D8B4FE', '#FDA4AF', '#93DCFF'],
+      charts: ['#E9C46A', '#D4D4DC', '#6EE7B7', '#D8B4FE', '#FDA4AF', '#F5D98E'],
 
-      titleBarSymbol: '#EAEAF0',
+      titleBarSymbol: '#ECEBE6',
       scrollbarThumb: 'rgba(255, 255, 255, 0.16)',
       scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
     },
     lightTokens: {
-      shell: '#E0ECF8',
-      sidebar: '#EAF2FA',
-      canvas: '#FAFBFD',
-      surface: '#F2F7FC',
+      shell: '#E2DFD7',
+      sidebar: '#EAE8E1',
+      canvas: '#F6F5F1',
+      surface: '#EFEDE7',
       elevated: '#FFFFFF',
+      chromeGlassBg: '#E7E4DC',
 
-      foreground: '#1A222B',
-      secondaryForeground: '#3B4C5D',
-      mutedForeground: '#627689',
-      placeholder: '#90A3B5',
+      foreground: '#1C1B19',
+      secondaryForeground: '#44413B',
+      mutedForeground: '#6E6960',
+      placeholder: '#99948A',
 
       codeForeground: '#15803D',
       codeInlineBg: 'rgba(21, 128, 61, 0.085)',
       codeInlineBorder: 'rgba(21, 128, 61, 0.20)',
 
-      primary: '#1DA1E6',
+      primary: '#8F6610',
       primaryForeground: '#FFFFFF',
-      primarySoft: 'rgba(29, 161, 230, 0.11)',
-      primaryRing: 'rgba(29, 161, 230, 0.28)',
-      link: '#0284C7',
+      primarySoft: 'rgba(143, 102, 16, 0.11)',
+      primaryRing: 'rgba(143, 102, 16, 0.28)',
+      link: '#825B0D',
       success: '#15803D',
-      warning: '#C98A1A',
+      warning: '#B88414',
       error: '#DC2626',
 
-      secondary: '#EFF3F7',
-      muted: '#F5F8FB',
-      sidebarSecondary: 'rgba(29, 161, 230, 0.13)',
-      sidebarMuted: 'rgba(26, 34, 43, 0.05)',
-      hoverWash: 'rgba(29, 161, 230, 0.075)',
-      onyxFrame: '#DCE7F3',
-      onyxWell: '#F2F6FA',
-      onyxSelected: 'rgba(29, 161, 230, 0.14)',
-      homeGlow: 'rgba(201, 138, 26, 0.06)',
+      secondary: '#ECEAE3',
+      muted: '#F1EFEA',
+      sidebarSecondary: 'rgba(143, 102, 16, 0.13)',
+      sidebarMuted: 'rgba(28, 27, 25, 0.05)',
+      hoverWash: 'rgba(143, 102, 16, 0.075)',
+      onyxFrame: '#DFDDD5',
+      onyxWell: '#F1EFE9',
+      onyxSelected: 'rgba(143, 102, 16, 0.14)',
+      homeGlow: 'rgba(184, 132, 20, 0.06)',
 
-      borderHairline: '#E0EAF4',
-      borderSubtle: '#C4DAEE',
-      borderStrong: '#96BCE0',
-      scrim: 'rgba(20, 32, 46, 0.22)',
+      borderHairline: '#E3E0D7',
+      borderSubtle: '#CFCBBF',
+      borderStrong: '#ACA697',
+      scrim: 'rgba(28, 26, 22, 0.22)',
 
-      bubbleBg: '#CFEAFC',
-      bubbleBorder: '#6DBDF0',
-      bubbleAccent: '#1DA1E6',
+      bubbleBg: '#E3DCC9',
+      bubbleBorder: '#C7A95F',
+      bubbleAccent: '#B58924',
       cardBg: '#FFFFFF',
 
-      codeBg: '#F4F6F9',
-      tableRowHover: 'rgba(29, 161, 230, 0.045)',
-      blockquoteBorder: '#C99330',
+      codeBg: '#F0EEE8',
+      tableRowHover: 'rgba(143, 102, 16, 0.045)',
+      blockquoteBorder: '#B88928',
 
 
       sidebarPalette: {
-        navNew: '#1DA1E6',
-        navNewBg: 'rgba(29, 161, 230, 0.10)',
-        navNewBorder: 'rgba(29, 161, 230, 0.27)',
-        navAuto: '#C98A1A',
-        navAutoBg: 'rgba(201, 138, 26, 0.10)',
+        navNew: '#8F6610',
+        navNewBg: 'rgba(143, 102, 16, 0.10)',
+        navNewBorder: 'rgba(143, 102, 16, 0.27)',
+        navAuto: '#B88414',
+        navAutoBg: 'rgba(184, 132, 20, 0.10)',
         navCustom: '#7C3AED',
         navCustomBg: 'rgba(124, 58, 237, 0.09)',
-        navSearch: '#0EA5E9',
+        navSearch: '#57534E',
         navSettings: '#15803D',
-        pinned: '#C98A1A',
-        pinnedBg: 'rgba(201, 138, 26, 0.10)',
+        pinned: '#B88414',
+        pinnedBg: 'rgba(184, 132, 20, 0.10)',
         running: '#15803D',
         runningBg: 'rgba(21, 128, 61, 0.10)',
-        projects: ['#1DA1E6', '#C98A1A', '#15803D', '#7C3AED', '#EC4899'],
+        projects: ['#8F6610', '#52525B', '#15803D', '#7C3AED', '#BE185D'],
       },
 
       syntax: {
-        comment: '#687E93',
-        punctuation: '#4B6175',
-        property: '#0284C7',
+        comment: '#78736A',
+        punctuation: '#57534B',
+        property: '#8F6610',
         string: '#15803D',
         keyword: '#BE185D',
-        function: '#7C3AED',
+        function: '#6D28D9',
         variable: '#B45309',
-        defaultFg: '#1F2C38',
+        defaultFg: '#24221F',
       },
       editor: {
-        selection: 'rgba(56, 189, 248, 0.23)',
-        commentSelection: 'rgba(201, 138, 26, 0.13)',
+        selection: 'rgba(184, 132, 20, 0.22)',
+        commentSelection: 'rgba(143, 102, 16, 0.13)',
         diffInsertedLine: 'rgba(21, 128, 61, 0.11)',
         diffRemovedLine: 'rgba(220, 38, 38, 0.10)',
         diffInsertedText: 'rgba(21, 128, 61, 0.22)',
         diffRemovedText: 'rgba(220, 38, 38, 0.20)',
       },
-      charts: ['#1DA1E6', '#C98A1A', '#15803D', '#7C3AED', '#EC4899', '#06B6D4'],
+      charts: ['#8F6610', '#52525B', '#15803D', '#7C3AED', '#BE185D', '#B45309'],
 
-      titleBarSymbol: '#223344',
-      scrollbarThumb: 'rgba(20, 52, 84, 0.16)',
-      scrollbarThumbHover: 'rgba(20, 52, 84, 0.30)',
+      titleBarSymbol: '#262420',
+      scrollbarThumb: 'rgba(42, 38, 30, 0.16)',
+      scrollbarThumbHover: 'rgba(42, 38, 30, 0.30)',
     },
   },
 });
@@ -1901,7 +2352,15 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
   const surface = customSurface || (customCanvas ? mixHex(canvas, '#FFFFFF', dark ? 0.93 : 0.35) : bt.surface);
   const accent = customAccent || bt.primary;
 
-  const autoFg = dark ? mixHex('#F2F2F4', canvas, 0.94) : mixHex('#172530', canvas, 0.94);
+  const autoLightFg = mixHex('#172530', canvas, 0.94);
+  const autoDarkFg = mixHex('#F2F2F4', canvas, 0.94);
+  let autoFg = dark ? autoDarkFg : autoLightFg;
+  if (customCanvas && contrastRatio(autoFg, canvas) < 4.5) {
+    const pureCandidate = pickContrastInk(canvas, '#000000', '#FFFFFF');
+    if (contrastRatio(pureCandidate, canvas) > contrastRatio(autoFg, canvas)) {
+      autoFg = pureCandidate;
+    }
+  }
   const foreground = customFg || (customCanvas ? autoFg : bt.foreground);
   const secondaryForeground = customFg || customCanvas
     ? mixHex(foreground, canvas, dark ? 0.76 : 0.78)
@@ -1913,7 +2372,7 @@ export function resolveEffectiveTokens(basePreset, customColors = null, targetDa
     ? mixHex(foreground, canvas, dark ? 0.38 : 0.40)
     : bt.placeholder;
 
-  const codeForeground = customCode || (dark ? '#6EE7B7' : '#15803D');
+  const codeForeground = customCode || bt.codeForeground || (dark ? '#6EE7B7' : '#15803D');
   const primaryForeground = pickContrastInk(accent, '#081A24', '#FFFFFF');
   const link = customAccent
     ? (dark ? mixHex(accent, '#FFFFFF', 0.80) : mixHex(accent, '#000000', 0.84))
@@ -2304,16 +2763,18 @@ export function buildCornerArtDataUri(packId, { accentColor = '#0EA5E9', codeCol
   /* Bespoke Stellar Astrolabe — crescent moon, Polaris 4-point star & tilted celestial orbit */
   if (id === 'stellar-astrolabe') {
     const softGold = Number((goldOp * 0.36).toFixed(3));
+    const starSilver = dark ? '#E6E4DC' : '#4E4A42';
+    const silverOp = dark ? 0.54 : 0.42;
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
         <circle cx="54" cy="52" r="46" fill="none" stroke="${ink}" stroke-opacity="${Number((lineOp * 0.72).toFixed(3))}" stroke-width="0.8" stroke-dasharray="2 5"/>
-        <ellipse cx="54" cy="52" rx="48" ry="18" transform="rotate(-28 54 52)" fill="none" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="1"/>
-        <ellipse cx="54" cy="52" rx="34" ry="12" transform="rotate(24 54 52)" fill="none" stroke="${gold}" stroke-opacity="${Number((goldOp * 0.65).toFixed(3))}" stroke-width="0.85" stroke-dasharray="3 4"/>
+        <ellipse cx="54" cy="52" rx="48" ry="18" transform="rotate(-28 54 52)" fill="none" stroke="${starSilver}" stroke-opacity="${silverOp}" stroke-width="1"/>
+        <ellipse cx="54" cy="52" rx="34" ry="12" transform="rotate(24 54 52)" fill="none" stroke="${gold}" stroke-opacity="${Number((goldOp * 0.68).toFixed(3))}" stroke-width="0.85" stroke-dasharray="3 4"/>
         <path d="M36 26 A16 16 0 1 0 51 49 A12.5 12.5 0 1 1 36 26 Z" fill="${gold}" fill-opacity="${softGold}" stroke="${gold}" stroke-opacity="${goldOp}" stroke-width="1.05" stroke-linejoin="round"/>
-        <path d="M72 20 L74.8 30.2 L85 33 L74.8 35.8 L72 46 L69.2 35.8 L59 33 L69.2 30.2 Z" fill="${acc}" fill-opacity="${accentOp}" stroke="${acc}" stroke-opacity="${accentOp}" stroke-width="0.5"/>
+        <path d="M72 20 L74.8 30.2 L85 33 L74.8 35.8 L72 46 L69.2 35.8 L59 33 L69.2 30.2 Z" fill="${starSilver}" fill-opacity="${silverOp}" stroke="${starSilver}" stroke-opacity="${silverOp}" stroke-width="0.5"/>
         <circle cx="72" cy="33" r="2.2" fill="${gold}" fill-opacity="${goldOp}"/>
         <path d="M94 64 L95.8 69.2 L101 71 L95.8 72.8 L94 78 L92.2 72.8 L87 71 L92.2 69.2 Z" fill="${gold}" fill-opacity="${goldOp}"/>
-        <path d="M26 86 L27.4 90.2 L31.6 91.6 L27.4 93 L26 97.2 L24.6 93 L20.4 91.6 L24.6 90.2 Z" fill="${acc}" fill-opacity="${accentOp}"/>
+        <path d="M26 86 L27.4 90.2 L31.6 91.6 L27.4 93 L26 97.2 L24.6 93 L20.4 91.6 L24.6 90.2 Z" fill="${starSilver}" fill-opacity="${silverOp}"/>
         <circle cx="15" cy="70" r="2.3" fill="${acc}" fill-opacity="${accentOp}"/>
         <circle cx="94" cy="30" r="1.9" fill="${grn}" fill-opacity="${grnOp}"/>
         <circle cx="56" cy="94" r="1.7" fill="${grn}" fill-opacity="${grnOp}"/>
@@ -2418,10 +2879,11 @@ export function buildComposerBadgeDataUri(packId, { accentColor = '#0EA5E9', cod
     `);
   }
   if (id === 'stellar-astrolabe') {
+    const starSilver = dark ? '#E6E4DC' : '#4E4A42';
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
         <path d="M10.5 4.2 A6.8 6.8 0 1 0 16.4 14.5 A5.3 5.3 0 1 1 10.5 4.2 Z" fill="${gold}" fill-opacity="0.28" stroke="${gold}" stroke-opacity="${op}" stroke-width="1.05" stroke-linejoin="round"/>
-        <path d="M15.6 4.2 L16.5 6.8 L19.1 7.7 L16.5 8.6 L15.6 11.2 L14.7 8.6 L12.1 7.7 L14.7 6.8 Z" fill="${acc}" fill-opacity="${op}"/>
+        <path d="M15.6 4.2 L16.5 6.8 L19.1 7.7 L16.5 8.6 L15.6 11.2 L14.7 8.6 L12.1 7.7 L14.7 6.8 Z" fill="${starSilver}" fill-opacity="${op}"/>
         <circle cx="17.8" cy="12.2" r="1.1" fill="${grn}" fill-opacity="${op}"/>
       </svg>
     `);
@@ -2566,11 +3028,12 @@ export function buildSidebarDecorDataUri(packId, { accentColor = '#0EA5E9', code
 
   if (id === 'stellar-astrolabe') {
     const goldOp = dark ? 0.56 : 0.46;
+    const starSilver = dark ? '#E6E4DC' : '#4E4A42';
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="220" height="36" viewBox="0 0 220 36">
-        <path d="M22 21 Q110 11 198 21" fill="none" stroke="${acc}" stroke-opacity="${op2}" stroke-width="1" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <path d="M22 21 Q110 11 198 21" fill="none" stroke="${starSilver}" stroke-opacity="${op2}" stroke-width="1" stroke-dasharray="3 4" stroke-linecap="round"/>
         <path d="M84 12.5 A5.5 5.5 0 1 0 90 21 A4.3 4.3 0 1 1 84 12.5 Z" fill="${gold}" fill-opacity="${goldOp}"/>
-        <path d="M110 7 L112.4 14.6 L120 17 L112.4 19.4 L110 27 L107.6 19.4 L100 17 L107.6 14.6 Z" fill="${acc}" fill-opacity="${goldOp}"/>
+        <path d="M110 7 L112.4 14.6 L120 17 L112.4 19.4 L110 27 L107.6 19.4 L100 17 L107.6 14.6 Z" fill="${starSilver}" fill-opacity="${goldOp}"/>
         <circle cx="110" cy="17" r="1.7" fill="${gold}" fill-opacity="${goldOp}"/>
         <path d="M134 12 L135.4 15.6 L139 17 L135.4 18.4 L134 22 L132.6 18.4 L129 17 L132.6 15.6 Z" fill="${gold}" fill-opacity="${goldOp}"/>
         <circle cx="66" cy="18" r="1.5" fill="${grn}" fill-opacity="${op1}"/>
@@ -2662,10 +3125,11 @@ export function buildDividerOrnamentDataUri(packId, { accentColor = '#0EA5E9', c
   }
 
   if (id === 'stellar-astrolabe') {
+    const starSilver = dark ? '#E6E4DC' : '#4E4A42';
     return encodeSvgUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="44" height="14" viewBox="0 0 44 14">
         <path d="M10.5 3.6 A3.6 3.6 0 1 0 14 9.2 A2.9 2.9 0 1 1 10.5 3.6 Z" fill="${gold}" fill-opacity="0.76"/>
-        <path d="M22 1 L24 5.2 L28.2 7 L24 8.8 L22 13 L20 8.8 L15.8 7 L20 5.2 Z" fill="${acc}" fill-opacity="0.80"/>
+        <path d="M22 1 L24 5.2 L28.2 7 L24 8.8 L22 13 L20 8.8 L15.8 7 L20 5.2 Z" fill="${starSilver}" fill-opacity="0.78"/>
         <circle cx="22" cy="7" r="1.3" fill="${gold}" fill-opacity="0.88"/>
         <circle cx="34" cy="7" r="1.5" fill="${grn}" fill-opacity="0.65"/>
       </svg>
@@ -2703,6 +3167,7 @@ export function getPresetCatalog() {
       canvasPattern: p.canvasPattern,
       patternOpacity: p.patternOpacity,
       decorPack: p.decorPack,
+      counterpart: p.counterpart || '',
       swatches: p.swatches,
       lightSwatches: p.lightSwatches || null,
       darkSwatches: p.darkSwatches || null,

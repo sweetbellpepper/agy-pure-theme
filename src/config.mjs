@@ -51,6 +51,7 @@ export const DEFAULT_GLASS_OPACITY = 0.52;
 export const DEFAULT_OVERLAY_GLASS_OPACITY = 1.0;
 export const DEFAULT_DRAWER_GLASS_OPACITY = 1.0;
 export const DEFAULT_WALLPAPER_OPACITY = 1.0;
+export const MAX_WALLPAPER_THUMB_BYTES = 24 * 1024;
 export const DEFAULT_UI_LANGUAGE = 'zh';
 export const VALID_UI_LANGUAGES = Object.freeze(new Set(['zh', 'en']));
 
@@ -123,7 +124,6 @@ export const CURATED_MONO_FONTS = Object.freeze([
 export const DEFAULT_RAW_CONFIG = Object.freeze({ preset: DEFAULT_PRESET_ID });
 
 export const PRESET_CONTROLLED_KEYS = Object.freeze([
-  'themeMode',
   'cornerRadius',
   'proseLineHeight',
   'sidebarAccents',
@@ -144,8 +144,10 @@ const MIME_BY_EXT = Object.freeze({
   '.webp': 'image/webp',
 });
 
-const MAX_WALLPAPER_CACHE_ENTRIES = 8;
+const MAX_WALLPAPER_CACHE_ENTRIES = 3;
+const MAX_WALLPAPER_CACHE_BYTES = 32 * 1024 * 1024;
 const wallpaperCache = new Map();
+let wallpaperCacheBytes = 0;
 
 function getPresetDefault(preset, key, fallback) {
   if (preset && preset[key] !== undefined) return preset[key];
@@ -245,11 +247,17 @@ export function sanitizeSavedThemes(rawList) {
     if (typeof item.wallpaperPath === 'string') {
       entry.wallpaperPath = item.wallpaperPath.trim().slice(0, 512);
     }
+    if (item.wallpaperOpacity !== undefined) {
+      entry.wallpaperOpacity = Number(clampNumber(item.wallpaperOpacity, 0.15, 1.0, DEFAULT_WALLPAPER_OPACITY).toFixed(2));
+    }
     if (item.wallpaperScrim !== undefined) {
       entry.wallpaperScrim = Number(clampNumber(item.wallpaperScrim, 0.0, 1.0, 0.62).toFixed(2));
     }
     if (item.wallpaperBlur !== undefined) {
       entry.wallpaperBlur = Math.round(clampNumber(item.wallpaperBlur, 0, 20, 0));
+    }
+    if (typeof item.glassResponseEnabled === 'boolean') {
+      entry.glassResponseEnabled = item.glassResponseEnabled;
     }
     if (item.glassOpacities && typeof item.glassOpacities === 'object' && !Array.isArray(item.glassOpacities)) {
       const go = {};
@@ -350,6 +358,27 @@ export function sanitizeCustomCss(raw) {
     (full, fnName, rawArg) => {
       if (decodeCssEscapes(fnName).toLowerCase() !== 'url') return full;
       return isRemoteCssUrlTarget(rawArg) ? 'none' : full;
+    },
+  );
+
+  // Strip remote bare-string URLs inside CSS image-set(...) / -webkit-image-set(...)
+  out = out.replace(
+    /((?:[a-zA-Z_-]|\\(?:[0-9a-fA-F]{1,6}[ \t\f]?|[^\r\n\f]))+)\s*\(([^()]*)\)/g,
+    (full, fnName, inner) => {
+      const normalized = decodeCssEscapes(fnName).toLowerCase();
+      if (normalized !== 'image-set' && normalized !== '-webkit-image-set') return full;
+      let hasRemote = false;
+      const cleaned = inner.replace(
+        /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
+        quoted => {
+          if (isRemoteCssUrlTarget(quoted)) {
+            hasRemote = true;
+            return '""';
+          }
+          return quoted;
+        },
+      );
+      return hasRemote ? 'none' : `${fnName}(${cleaned})`;
     },
   );
 
@@ -480,6 +509,9 @@ export function normalizeThemeConfig(raw = {}) {
   const glassDrawerOpacity = pickGlass('glassDrawerOpacity');
   const glassBlur = Math.round(clampNumber(merged.glassBlur, 0, 20, 0));
   const wallpaperBlur = Math.round(clampNumber(merged.wallpaperBlur, 0, 20, 0));
+  const glassResponseEnabled = typeof merged.glassResponseEnabled === 'boolean'
+    ? merged.glassResponseEnabled
+    : false;
 
   const customColors = sanitizeCustomColors(merged.customColors);
   const savedThemes = sanitizeSavedThemes(merged.savedThemes);
@@ -519,6 +551,7 @@ export function normalizeThemeConfig(raw = {}) {
     glassDrawerOpacity,
     glassBlur,
     wallpaperBlur,
+    glassResponseEnabled,
     customColors,
     savedThemes,
     uiFont,
@@ -543,9 +576,14 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
     preservedGlass[key] = curNorm[key];
   }
 
+  const hasPriorModeContext = Boolean(
+    currentRaw && typeof currentRaw === 'object' && (currentRaw.preset || currentRaw.themeMode),
+  );
+
   const candidate = presetChanged
     ? {
         preset: nextPreset,
+        ...(hasPriorModeContext ? { themeMode: curNorm.themeMode } : {}),
         uiFont: curNorm.uiFont,
         monoFont: curNorm.monoFont,
         uiLanguage: curNorm.uiLanguage,
@@ -558,6 +596,7 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
         ...preservedGlass,
         glassBlur: curNorm.glassBlur,
         wallpaperBlur: curNorm.wallpaperBlur,
+        glassResponseEnabled: curNorm.glassResponseEnabled,
         paused: curNorm.paused,
         customColors: {},
       }
@@ -604,6 +643,9 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   const baseNorm = normalizeThemeConfig({ preset: nextNorm.preset });
 
   const minimized = { preset: nextNorm.preset };
+  if (nextNorm.themeMode !== baseNorm.themeMode) {
+    minimized.themeMode = nextNorm.themeMode;
+  }
   for (const key of PRESET_CONTROLLED_KEYS) {
     if (nextNorm[key] !== baseNorm[key]) {
       minimized[key] = nextNorm[key];
@@ -620,6 +662,9 @@ export function patchRawConfig(currentRaw = {}, patch = {}) {
   }
   if (nextNorm.glassBlur !== 0) minimized.glassBlur = nextNorm.glassBlur;
   if (nextNorm.wallpaperBlur !== 0) minimized.wallpaperBlur = nextNorm.wallpaperBlur;
+  if (nextNorm.glassResponseEnabled === true) {
+    minimized.glassResponseEnabled = true;
+  }
   if (Object.keys(nextNorm.customColors).length > 0) {
     minimized.customColors = nextNorm.customColors;
   }
@@ -664,8 +709,10 @@ export function saveUserCustomTheme(currentRaw = {}, { name = '' } = {}) {
     decorPack: curNorm.decorPack,
     wallpaper: curNorm.wallpaper,
     wallpaperPath: curNorm.wallpaperPath,
+    wallpaperOpacity: curNorm.wallpaperOpacity,
     wallpaperScrim: curNorm.wallpaperScrim,
     wallpaperBlur: curNorm.wallpaperBlur,
+    glassResponseEnabled: curNorm.glassResponseEnabled,
     glassOpacities,
     glassBlur: curNorm.glassBlur,
     sidebarAccents: curNorm.sidebarAccents,
@@ -716,6 +763,7 @@ export function resolveConfinedWallpaperPath(wallpapersDir, rawFilename) {
 
 export function clearWallpaperCache() {
   wallpaperCache.clear();
+  wallpaperCacheBytes = 0;
 }
 
 export function resolveWallpaperDataUri(
@@ -753,20 +801,78 @@ export function resolveWallpaperDataUri(
     }
     const cacheKey = `${absPath}|${stat.size}|${stat.mtimeMs}`;
     if (cache.has(cacheKey)) {
-      return cache.get(cacheKey);
+      const hit = cache.get(cacheKey);
+      // LRU refresh: move accessed entry to tail
+      cache.delete(cacheKey);
+      cache.set(cacheKey, hit);
+      return hit;
     }
     const b64 = readFileSync(absPath).toString('base64');
     const dataUri = `data:${mime};base64,${b64}`;
-    if (cache.size >= MAX_WALLPAPER_CACHE_ENTRIES) {
-      const oldestKey = cache.keys().next().value;
-      if (oldestKey !== undefined) cache.delete(oldestKey);
+    const entryBytes = Buffer.byteLength(dataUri, 'utf8');
+    const isDefaultCache = cache === wallpaperCache;
+    if (isDefaultCache) {
+      while (
+        cache.size > 0
+        && (cache.size >= MAX_WALLPAPER_CACHE_ENTRIES || wallpaperCacheBytes + entryBytes > MAX_WALLPAPER_CACHE_BYTES)
+      ) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey === undefined) break;
+        const oldestVal = cache.get(oldestKey);
+        cache.delete(oldestKey);
+        wallpaperCacheBytes = Math.max(0, wallpaperCacheBytes - Buffer.byteLength(String(oldestVal || ''), 'utf8'));
+      }
+      cache.set(cacheKey, dataUri);
+      wallpaperCacheBytes += entryBytes;
+    } else {
+      if (cache.size >= MAX_WALLPAPER_CACHE_ENTRIES) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey !== undefined) cache.delete(oldestKey);
+      }
+      cache.set(cacheKey, dataUri);
     }
-    cache.set(cacheKey, dataUri);
     return dataUri;
   } catch (err) {
     onError?.(`failed reading wallpaper ${absPath}: ${err?.message || err}`);
     return '';
   }
+}
+
+function resolveWallpaperThumbPath(wallpapersDir, filename) {
+  const safeBase = String(filename || '').replace(/[/\\:\0]/g, '');
+  if (!safeBase || safeBase.startsWith('.')) return '';
+  return join(wallpapersDir, '.thumbs', `${safeBase}.thumb`);
+}
+
+function readWallpaperThumb(wallpapersDir, filename) {
+  try {
+    const thumbPath = resolveWallpaperThumbPath(wallpapersDir, filename);
+    if (!thumbPath || !existsSync(thumbPath)) return '';
+    const stat = lstatSync(thumbPath);
+    if (stat.isSymbolicLink() || !stat.isFile() || stat.size <= 0 || stat.size > MAX_WALLPAPER_THUMB_BYTES) {
+      return '';
+    }
+    const raw = readFileSync(thumbPath, 'utf8').trim();
+    if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(raw)) {
+      return raw;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+function writeWallpaperThumb(wallpapersDir, filename, thumbDataUri) {
+  if (typeof thumbDataUri !== 'string' || !thumbDataUri.trim()) return;
+  const trimmed = thumbDataUri.trim();
+  if (Buffer.byteLength(trimmed, 'utf8') > MAX_WALLPAPER_THUMB_BYTES) return;
+  if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return;
+  try {
+    const thumbPath = resolveWallpaperThumbPath(wallpapersDir, filename);
+    if (!thumbPath) return;
+    mkdirSync(dirname(thumbPath), { recursive: true });
+    writeFileSync(thumbPath, trimmed, 'utf8');
+  } catch {}
 }
 
 export function listWallpapers(paths = resolvePaths()) {
@@ -781,10 +887,12 @@ export function listWallpapers(paths = resolvePaths()) {
         const stat = lstatSync(fullPath);
         if (stat.isSymbolicLink() || !stat.isFile()) continue;
         if (stat.size <= 0 || stat.size > MAX_WALLPAPER_BYTES) continue;
+        const thumb = readWallpaperThumb(paths.wallpapersDir, entryName);
         items.push({
           name: entryName,
           size: stat.size,
           mtimeMs: Number(stat.mtimeMs) || 0,
+          ...(thumb ? { thumb } : {}),
         });
       } catch {
         // Ignore unreadable entries
@@ -832,7 +940,7 @@ function sanitizeWallpaperStem(rawName) {
   return cleaned || 'wallpaper';
 }
 
-export function saveUploadedWallpaper(paths = resolvePaths(), { filename = '', dataUri = '' } = {}) {
+export function saveUploadedWallpaper(paths = resolvePaths(), { filename = '', dataUri = '', thumbDataUri = '' } = {}) {
   if (typeof dataUri !== 'string') {
     throw new Error('图片数据格式无效');
   }
@@ -881,6 +989,9 @@ export function saveUploadedWallpaper(paths = resolvePaths(), { filename = '', d
   try {
     writeFileSync(tmpPath, buffer);
     renameSync(tmpPath, destPath);
+    if (thumbDataUri) {
+      writeWallpaperThumb(paths.wallpapersDir, finalName, thumbDataUri);
+    }
   } catch (err) {
     try {
       if (existsSync(tmpPath)) unlinkSync(tmpPath);
@@ -902,9 +1013,17 @@ export function deleteWallpaper(paths = resolvePaths(), filename) {
     return { ok: true, deleted: false };
   }
   unlinkSync(absPath);
+  try {
+    const thumbPath = resolveWallpaperThumbPath(paths.wallpapersDir, filename);
+    if (thumbPath && existsSync(thumbPath)) unlinkSync(thumbPath);
+  } catch {}
   const prefix = `${absPath}|`;
   for (const key of [...wallpaperCache.keys()]) {
-    if (key.startsWith(prefix)) wallpaperCache.delete(key);
+    if (key.startsWith(prefix)) {
+      const oldVal = wallpaperCache.get(key);
+      wallpaperCache.delete(key);
+      wallpaperCacheBytes = Math.max(0, wallpaperCacheBytes - Buffer.byteLength(String(oldVal || ''), 'utf8'));
+    }
   }
   return { ok: true, deleted: true };
 }

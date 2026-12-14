@@ -6,7 +6,7 @@ import {
   fetchAttachablePages,
   locateDevToolsPortFiles,
 } from '../src/cdp-transport.mjs';
-import { getInstallStatus, getLiveSidecarProcesses } from '../src/installer.mjs';
+import { getInstallStatus } from '../src/installer.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,14 +38,10 @@ async function main() {
     Buffer.byteLength(bundle.variants?.light?.css || '', 'utf8')
     + Buffer.byteLength(bundle.variants?.dark?.css || '', 'utf8');
 
-  const liveSidecarProcesses = Array.isArray(status.liveSidecarProcesses)
-    ? status.liveSidecarProcesses
-    : getLiveSidecarProcesses();
-
   console.log(
     JSON.stringify(
       {
-        version: pkg?.version || '4.1.0',
+        version: pkg?.version || '4.5.0',
         nodeVersion: process.version,
         status,
         cdp: {
@@ -66,7 +62,6 @@ async function main() {
           paused: Boolean(config.paused),
           cssBytes,
         },
-        liveSidecarProcesses,
         doctorProcessMemoryMB: {
           rss: Number((selfMem.rss / 1048576).toFixed(1)),
           heapUsed: Number((selfMem.heapUsed / 1048576).toFixed(1)),

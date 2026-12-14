@@ -1,5 +1,6 @@
 import {
   existsSync,
+  mkdirSync,
   readFileSync,
   realpathSync,
   unlinkSync,
@@ -66,7 +67,7 @@ const ALLOWED_RPC_ACTIONS = Object.freeze(
   ]),
 );
 
-const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", wpHash: document.documentElement?.dataset?.agyPureThemeWpHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "4.1.0") }))()`;
+const STATE_PROBE_EXPR = `(() => ({ hash: document.documentElement?.dataset?.agyPureThemeHash || "", wpHash: document.documentElement?.dataset?.agyPureThemeWpHash || "", drawer: Boolean(!document.body || document.getElementById(${JSON.stringify(DRAWER_HOST_ID)})?.getAttribute?.("data-agy-drawer-ver") === "4.5.0") }))()`;
 
 export function createLogger({ silent = false, out = process.stdout, err = process.stderr } = {}) {
   if (silent) {
@@ -125,6 +126,7 @@ export class ThemeDaemon {
 
     this.sessions = new Map();
     this.watchers = [];
+    this.watchedDirs = new Set();
     this.pollTimer = null;
     this.debounceTimer = null;
     this.stopped = false;
@@ -178,22 +180,29 @@ export class ThemeDaemon {
     } catch {}
   }
 
-  buildDrawerState(configOverride = null, customCssOverride = null) {
+  buildDrawerDeltaState(configOverride = null, customCssOverride = null) {
     const config = configOverride || loadThemeConfigWithStatus(this.paths).config;
     const customCss = typeof customCssOverride === 'string' ? customCssOverride : loadCustomCss(this.paths);
     const hasWallpaper = !config.paused && config.wallpaper === 'custom' && Boolean(config.wallpaperPath);
     return {
       config,
+      wallpapers: listWallpapers(this.paths),
+      customCss,
+      hasWallpaper,
+      drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper }),
+    };
+  }
+
+  buildDrawerState(configOverride = null, customCssOverride = null) {
+    const delta = this.buildDrawerDeltaState(configOverride, customCssOverride);
+    return {
+      ...delta,
       presets: getPresetCatalog(),
       patterns: getPatternCatalog(),
       decorPacks: getDecorCatalog(),
       quickAccents: QUICK_ACCENTS,
-      wallpapers: listWallpapers(this.paths),
-      customCss,
       uiFonts: CURATED_UI_FONTS,
       monoFonts: CURATED_MONO_FONTS,
-      hasWallpaper,
-      drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper }),
     };
   }
 
@@ -226,17 +235,17 @@ export class ThemeDaemon {
       this.lastWallpaperErrorMsg = '';
     }
 
-    const drawerState = this.buildDrawerState(config, customCss);
+    const drawerDelta = this.buildDrawerDeltaState(config, customCss);
     const drawerStateSig = JSON.stringify({
-      config: drawerState.config,
-      wallpapers: drawerState.wallpapers,
-      customCss: drawerState.customCss,
+      config: drawerDelta.config,
+      wallpapers: drawerDelta.wallpapers,
+      customCss: drawerDelta.customCss,
     });
 
     const bundleSig = JSON.stringify({
       config,
       customCss,
-      wallpapers: drawerState.wallpapers,
+      wallpapers: drawerDelta.wallpapers,
       wpLen: wallpaperDataUri.length,
       wpTail: wallpaperDataUri.slice(-32),
     });
@@ -247,13 +256,17 @@ export class ThemeDaemon {
         bundle: this.cachedBundle,
         applyExpr: this.cachedApplyExpr,
         applyExprLight: this.cachedApplyExprLight,
-        drawerState,
+        drawerDelta,
         drawerStateSig,
         changed: false,
       };
     }
 
-    const bundle = buildThemeBundle(config, { customCss, wallpaperDataUri });
+    const bundle = buildThemeBundle(config, {
+      customCss,
+      wallpaperDataUri,
+      activeOnly: config.themeMode !== 'system',
+    });
     const applyExpr = buildApplyExpression(bundle);
     const applyExprLight = bundle.wallpaperDataUri
       ? buildApplyExpression(bundle, { omitWallpaperData: true })
@@ -277,7 +290,7 @@ export class ThemeDaemon {
       bundle,
       applyExpr,
       applyExprLight,
-      drawerState,
+      drawerDelta,
       drawerStateSig,
       changed,
     };
@@ -295,7 +308,7 @@ export class ThemeDaemon {
     return false;
   }
 
-  async executeRpcAction(action, payload) {
+  async executeRpcAction(action, payload, callerPageId = null) {
     if (!ALLOWED_RPC_ACTIONS.has(action)) {
       return { ok: false, error: `Action not allowed: ${action}` };
     }
@@ -306,7 +319,7 @@ export class ThemeDaemon {
 
     if (action === 'listWallpapers') {
       const wallpapers = listWallpapers(this.paths);
-      return { ok: true, wallpapers, state: this.buildDrawerState() };
+      return { ok: true, wallpapers, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'patchConfig') {
@@ -316,8 +329,8 @@ export class ThemeDaemon {
       const nextRaw = patchRawConfig(loadRawConfig(this.paths), payload);
       this.suppressWatchUntil = Date.now() + 250;
       saveRawConfig(this.paths, nextRaw);
-      await this.syncOnce();
-      return { ok: true, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'resetConfig') {
@@ -331,8 +344,8 @@ export class ThemeDaemon {
       }
       this.suppressWatchUntil = Date.now() + 250;
       saveRawConfig(this.paths, nextRaw);
-      await this.syncOnce();
-      return { ok: true, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'saveCustomTheme') {
@@ -340,8 +353,8 @@ export class ThemeDaemon {
       const { raw, saved } = saveUserCustomTheme(loadRawConfig(this.paths), { name });
       this.suppressWatchUntil = Date.now() + 250;
       saveRawConfig(this.paths, raw);
-      await this.syncOnce();
-      return { ok: true, saved, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, saved, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'deleteCustomTheme') {
@@ -349,8 +362,8 @@ export class ThemeDaemon {
       const { raw, deleted } = deleteUserCustomTheme(loadRawConfig(this.paths), id);
       this.suppressWatchUntil = Date.now() + 250;
       saveRawConfig(this.paths, raw);
-      await this.syncOnce();
-      return { ok: true, deleted, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, deleted, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'uploadWallpaper') {
@@ -360,19 +373,21 @@ export class ThemeDaemon {
           ? payload.dataUrl
           : '';
       if (!dataUri || Buffer.byteLength(dataUri, 'utf8') > MAX_BINDING_PAYLOAD_BYTES) {
-        return { ok: false, error: '图片大小超过 10 MB 限制' };
+        return { ok: false, error: 'Image exceeds 10 MB limit' };
       }
       const filename = payload?.filename || payload?.name || 'wallpaper';
+      const thumbDataUri = typeof payload?.thumbDataUri === 'string' ? payload.thumbDataUri : '';
       this.suppressWatchUntil = Date.now() + 300;
-      const saved = saveUploadedWallpaper(this.paths, { filename, dataUri });
+      const saved = saveUploadedWallpaper(this.paths, { filename, dataUri, thumbDataUri });
+      this.ensureWatchDir(this.paths.wallpapersDir, true);
       const nextRaw = patchRawConfig(loadRawConfig(this.paths), {
         wallpaper: 'custom',
         wallpaperPath: saved.filename,
         paused: false,
       });
       saveRawConfig(this.paths, nextRaw);
-      await this.syncOnce();
-      return { ok: true, filename: saved.filename, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, filename: saved.filename, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'deleteWallpaper') {
@@ -393,16 +408,16 @@ export class ThemeDaemon {
         const nextRaw = patchRawConfig(currentRaw, { wallpaper: 'none', wallpaperPath: '' });
         saveRawConfig(this.paths, nextRaw);
       }
-      await this.syncOnce();
-      return { ok: true, deleted: result.deleted, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, deleted: result.deleted, state: this.buildDrawerDeltaState() };
     }
 
     if (action === 'saveCustomCss') {
       const rawCss = typeof payload?.css === 'string' ? payload.css : '';
       this.suppressWatchUntil = Date.now() + 250;
       const saved = saveCustomCss(this.paths, rawCss);
-      await this.syncOnce();
-      return { ok: true, bytes: saved.bytes, state: this.buildDrawerState() };
+      await this.syncOnce({ skipDrawerPushPageId: callerPageId });
+      return { ok: true, bytes: saved.bytes, state: this.buildDrawerDeltaState() };
     }
 
     return { ok: false, error: `Unhandled action: ${action}` };
@@ -441,7 +456,7 @@ export class ThemeDaemon {
 
     let response;
     try {
-      response = await this.executeRpcAction(action, payload);
+      response = await this.executeRpcAction(action, payload, entry?.pageId || null);
     } catch (err) {
       response = { ok: false, error: err?.message || String(err) };
       this.logger.warn(`RPC action "${action}" failed: ${response.error}`);
@@ -459,6 +474,8 @@ export class ThemeDaemon {
       return { entry: existing, isNew: false };
     }
     if (existing) {
+      clearTimeout(existing.newDocTimer);
+      existing.newDocTimer = null;
       existing.session.close();
       this.sessions.delete(page.id);
     }
@@ -568,7 +585,7 @@ export class ThemeDaemon {
       entry.newDocTimer = null;
       if (this.stopped || entry.session.closed) return;
       void this.refreshNewDocScript(entry, bundleHash, getCombinedSource());
-    }, 1200);
+    }, 2500);
   }
 
   async removeFromAll() {
@@ -605,7 +622,7 @@ export class ThemeDaemon {
     this.logger.info(`Removed injected theme & drawer from ${count} target(s)`);
   }
 
-  async _runSyncOnce({ forcePageId = null } = {}) {
+  async _runSyncOnce({ forcePageId = null, skipDrawerPushPageId = null } = {}) {
     if (!isPluginEnabledInHostConfig(this.paths.hostConfigFile, this.pluginInstallDir)) {
       if (this.sessions.size > 0) {
         this.logger.info('Plugin disabled or uninstalled in host config; cleaning up targets');
@@ -631,13 +648,13 @@ export class ThemeDaemon {
 
     if (!pages.length) return { ok: true, enabled: true, port, attached: 0, injected: 0 };
 
-    const { bundle, applyExpr, applyExprLight, drawerState, drawerStateSig } = this.buildCurrentBundle();
+    const { config, bundle, applyExpr, applyExprLight, drawerDelta, drawerStateSig } = this.buildCurrentBundle();
     let drawerExprCache = '';
     const getDrawerExpr = () => {
       if (!drawerExprCache) {
         drawerExprCache = buildDrawerExpression({
           bindingName: BINDING_NAME,
-          initialState: drawerState,
+          initialState: this.buildDrawerState(config, drawerDelta.customCss),
         });
       }
       return drawerExprCache;
@@ -686,8 +703,12 @@ export class ThemeDaemon {
           entry.drawerMounted = true;
           entry.drawerStateSig = drawerStateSig;
         } else if (drawerStateChanged || needsThemeApply) {
-          await entry.session.evaluate(buildDrawerStatePushExpression(drawerState));
-          entry.drawerStateSig = drawerStateSig;
+          if (skipDrawerPushPageId && page.id === skipDrawerPushPageId) {
+            entry.drawerStateSig = drawerStateSig;
+          } else {
+            await entry.session.evaluate(buildDrawerStatePushExpression(drawerDelta));
+            entry.drawerStateSig = drawerStateSig;
+          }
         }
 
         attachedCount += 1;
@@ -714,7 +735,7 @@ export class ThemeDaemon {
   }
 
   /* Strictly non-recursive coalescing sync loop — immune to concurrent-caller livelocks & heap leaks */
-  async syncOnce({ forcePageId = null } = {}) {
+  async syncOnce({ forcePageId = null, skipDrawerPushPageId = null } = {}) {
     if (this.stopped) return { ok: false, reason: 'stopped' };
 
     if (this.syncInFlight) {
@@ -724,15 +745,17 @@ export class ThemeDaemon {
     }
 
     let nextForce = forcePageId;
+    let nextSkipDrawer = skipDrawerPushPageId;
     let result = { ok: true };
     const runLoop = (async () => {
       try {
         while (!this.stopped) {
           this.resyncRequested = false;
           this.pendingForcePageId = null;
-          result = await this._runSyncOnce({ forcePageId: nextForce });
+          result = await this._runSyncOnce({ forcePageId: nextForce, skipDrawerPushPageId: nextSkipDrawer });
           if (!this.resyncRequested || this.stopped) break;
           nextForce = this.pendingForcePageId;
+          nextSkipDrawer = null;
         }
         return result;
       } finally {
@@ -752,27 +775,36 @@ export class ThemeDaemon {
     }, this.debounceMs);
   }
 
+  ensureWatchDir(dir, respectSelfWrite = false) {
+    if (!dir) return;
+    const key = process.platform === 'win32' ? resolve(dir).toLowerCase() : resolve(dir);
+    if (this.watchedDirs.has(key) || !existsSync(dir)) return;
+    try {
+      const watcher = watch(dir, { persistent: false }, () => {
+        if (respectSelfWrite && Date.now() < this.suppressWatchUntil) return;
+        this.scheduleSync();
+      });
+      watcher.on('error', () => {});
+      this.watchers.push(watcher);
+      this.watchedDirs.add(key);
+    } catch {}
+  }
+
   startWatchers() {
-    const watchDir = (dir, respectSelfWrite = false) => {
-      if (!dir || !existsSync(dir)) return;
-      try {
-        const watcher = watch(dir, { persistent: false }, () => {
-          if (respectSelfWrite && Date.now() < this.suppressWatchUntil) return;
-          this.scheduleSync();
-        });
-        watcher.on('error', () => {});
-        this.watchers.push(watcher);
-      } catch {}
-    };
-    watchDir(this.paths.userThemeDir, true);
-    watchDir(this.paths.wallpapersDir, true);
-    watchDir(this.paths.geminiConfigDir, false);
+    try {
+      if (this.paths.wallpapersDir && !existsSync(this.paths.wallpapersDir)) {
+        mkdirSync(this.paths.wallpapersDir, { recursive: true });
+      }
+    } catch {}
+    this.ensureWatchDir(this.paths.userThemeDir, true);
+    this.ensureWatchDir(this.paths.wallpapersDir, true);
+    this.ensureWatchDir(this.paths.geminiConfigDir, false);
   }
 
   start() {
     this.stopped = false;
     this.acquirePidLock();
-    this.logger.info(`ThemeDaemon v4.1.0 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
+    this.logger.info(`ThemeDaemon v4.2.1 started (pid=${process.pid}, poll=${this.pollIntervalMs}ms)`);
     this.startWatchers();
     this.pollTimer = setInterval(() => {
       void this.syncOnce();
@@ -789,6 +821,7 @@ export class ThemeDaemon {
       try { watcher.close(); } catch {}
     }
     this.watchers = [];
+    this.watchedDirs.clear();
     if (cleanupDom) {
       await this.removeFromAll();
     } else {

@@ -98,8 +98,8 @@ const DRAWER_CSS = `
   --d-border: rgba(15, 23, 42, 0.14);
   --d-divider: rgba(15, 23, 42, 0.09);
   --d-ink: #172530;
-  --d-ink-2: #3d5668;
-  --d-ink-3: #577184;
+  --d-ink-2: #334c5e;
+  --d-ink-3: #486071;
   --d-hover: rgba(255, 255, 255, 0.62);
   --d-input-bg: rgba(255, 255, 255, 0.56);
   --d-shadow: 0 4px 12px rgba(14, 70, 110, 0.08), 0 18px 44px rgba(14, 70, 110, 0.16);
@@ -340,8 +340,8 @@ const DRAWER_CSS = `
   color: var(--d-warn);
 }
 .agy-icon-btn {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -426,7 +426,7 @@ const DRAWER_CSS = `
 }
 
 .agy-section {
-  padding: 11px 13px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--d-divider);
 }
 .agy-section:last-child {
@@ -437,7 +437,7 @@ const DRAWER_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 .agy-section-title {
   font-size: 11px;
@@ -466,7 +466,7 @@ const DRAWER_CSS = `
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
-  margin-bottom: 9px;
+  margin-bottom: 6px;
 }
 .agy-filter-pill {
   height: 23px;
@@ -499,14 +499,14 @@ const DRAWER_CSS = `
 .agy-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
 .agy-sub-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 10px 0 6px;
+  margin: 7px 0 4px;
 }
 .agy-sub-head:first-child {
   margin-top: 0;
@@ -514,7 +514,7 @@ const DRAWER_CSS = `
 .agy-swatch-card {
   display: flex;
   flex-direction: column;
-  padding: 5px;
+  padding: 4px;
   border-radius: 9px;
   border: 1px solid var(--d-divider);
   background: var(--d-bg-subtle);
@@ -535,7 +535,7 @@ const DRAWER_CSS = `
 }
 .agy-mini-win {
   width: 100%;
-  height: 40px;
+  height: 33px;
   border-radius: 6px;
   overflow: hidden;
   display: flex;
@@ -628,14 +628,14 @@ const DRAWER_CSS = `
 .agy-special-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 .agy-featured-card {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
-  padding: 6px;
+  padding: 5px;
   border-radius: 10px;
   border: 1px solid var(--d-divider);
   background: var(--d-bg-subtle);
@@ -655,8 +655,8 @@ const DRAWER_CSS = `
   background: var(--d-accent-soft);
 }
 .agy-featured-mini {
-  width: 108px;
-  height: 48px;
+  width: 104px;
+  height: 41px;
   flex-shrink: 0;
   position: relative;
 }
@@ -1082,8 +1082,8 @@ const DRAWER_CSS = `
   border: 1px solid rgba(127, 127, 127, 0.25);
 }
 .agy-saved-del {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -1093,15 +1093,16 @@ const DRAWER_CSS = `
   align-items: center;
   justify-content: center;
   padding: 0;
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1;
   flex-shrink: 0;
 }
 .agy-saved-del:hover {
-  background: var(--d-hover);
+  background: var(--d-danger-soft);
   color: var(--d-danger);
 }
 
-/* Custom Wallpaper Upload Panel */
+/* Custom Wallpaper Upload Panel & Thumbnails */
 .agy-wp-actions {
   display: flex;
   align-items: center;
@@ -1109,6 +1110,31 @@ const DRAWER_CSS = `
 }
 .agy-wp-file-input {
   display: none;
+}
+.agy-wp-chip {
+  padding: 3px 4px 3px 4px;
+  gap: 6px;
+}
+.agy-wp-thumb {
+  width: 26px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  background-color: var(--d-track);
+  background-size: cover;
+  background-position: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--d-ink-3);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.agy-wp-size {
+  font-size: 9.5px;
+  color: var(--d-ink-3);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 /* Pattern & Decor Preview Grids */
@@ -1179,14 +1205,14 @@ const DRAWER_CSS = `
   text-overflow: ellipsis;
 }
 .agy-pill-toggle {
-  height: 21px;
-  padding: 0 8px;
+  height: 24px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--d-border);
   background: var(--d-bg-subtle);
   color: var(--d-ink-2);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -1256,23 +1282,27 @@ const DRAWER_CSS = `
   gap: 8px;
 }
 .agy-slider-val {
+  min-height: 20px;
   font-size: 11px;
   font-weight: 500;
   color: var(--d-ink-2);
   font-variant-numeric: tabular-nums;
   border: 0;
   background: transparent;
-  padding: 0 2px;
-  border-radius: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
   font-family: inherit;
+  display: inline-flex;
+  align-items: center;
 }
 .agy-slider-val[data-modified="true"] {
   color: var(--d-accent);
+  background: var(--d-accent-soft);
   font-weight: 600;
   cursor: pointer;
 }
 .agy-slider-val[data-modified="true"]:hover {
-  background: var(--d-accent-soft);
+  filter: brightness(0.96);
 }
 .agy-range {
   -webkit-appearance: none;
@@ -1379,10 +1409,11 @@ const DRAWER_CSS = `
 
 .agy-fold-btn {
   width: 100%;
+  min-height: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0;
+  padding: 5px 0;
   border: 0;
   background: transparent;
   color: var(--d-ink-2);
@@ -1452,6 +1483,7 @@ const DRAWER_CSS = `
   background: var(--d-accent);
   border-color: var(--d-accent);
   color: var(--d-accent-fg);
+  font-weight: 600;
 }
 .agy-btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
@@ -1495,6 +1527,17 @@ const DRAWER_CSS = `
 .agy-status[data-kind="ok"] {
   color: var(--d-accent);
 }
+
+/* Keyboard focus-visible accessibility rings */
+button:focus-visible,
+.agy-saved-chip:focus-visible,
+.agy-select:focus-visible {
+  outline: 2px solid var(--d-accent);
+  outline-offset: 1px;
+}
+.agy-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--d-accent-soft), 0 1px 3px var(--d-thumb-ring);
+}
 `;
 
 export function buildDrawerExpression({
@@ -1535,7 +1578,7 @@ export function buildDrawerExpression({
   const CFG = ${JSON.stringify(payload)};
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const DRAWER_VER = '4.1.0';
+  const DRAWER_VER = '4.5.0';
   const existingHost = document.getElementById(CFG.hostId);
   if (
     existingHost &&
@@ -1572,7 +1615,7 @@ export function buildDrawerExpression({
       activeTab: 'themes',
       themeFilter: 'all',
       bgMode: (CFG.initialState?.config?.wallpaper === 'custom') ? 'custom' : 'pattern',
-      groupOpen: { chrome: true, chat: true, overlay: true },
+      groupOpen: { chrome: false, chat: true, overlay: false },
       lastDecorPack: (CFG.initialState?.config?.decorPack && CFG.initialState.config.decorPack !== 'none')
         ? CFG.initialState.config.decorPack
         : 'botanical',
@@ -1581,6 +1624,13 @@ export function buildDrawerExpression({
       cssDirty: false,
       lastGalleryTone: null,
       lastGalleryLang: null,
+      lastPresetsSig: '',
+      lastLocaleLang: '',
+      lastAccentsSig: '',
+      lastWallpapersSig: '',
+      lastSavedSig: '',
+      lastUiFontsSig: '',
+      lastMonoFontsSig: '',
     };
 
     const I18N = {
@@ -1640,6 +1690,8 @@ export function buildDrawerExpression({
         wpDelAria: name => '删除背景图 ' + name,
         wpScrim: '背景遮罩浓度（0% 原图 ~ 100% 纯底色）',
         wpBlur: '背景图片柔焦',
+        glassResponseTitle: 'AI 回复文字柔光玻璃',
+        glassResponseSub: '给 AI 回复正文加上柔光玻璃蒙版（共用「回复卡片引用」透明度，深浅色通用）',
         glassTitle: '全界面柔光玻璃（11 面板独立调节）',
         glassResetBtn: '恢复默认',
         glassResetTitle: '将全部 11 面板与模糊恢复为出厂推荐值（正文 52% / 浮层抽屉 100% / 0 px）',
@@ -1719,6 +1771,10 @@ export function buildDrawerExpression({
         errTimeout: '同步超时，请重试',
         errBinding: '主题服务正在重连，请稍候再试',
         errSizeLimit: '图片体积超过 10 MB 限制',
+        errInvalidImage: '图片数据格式无效',
+        errUnsupportedFormat: '仅支持 PNG、JPG、WEBP 格式的本地图片',
+        errMagicMismatch: '图片内容与格式不匹配，请选择有效的 PNG / JPG / WEBP 图片',
+        errPathUnsafe: '目标路径超出壁纸目录安全范围',
         errGeneric: '操作未完成，请重试',
       },
       en: {
@@ -1777,6 +1833,8 @@ export function buildDrawerExpression({
         wpDelAria: name => 'Delete wallpaper ' + name,
         wpScrim: 'Wallpaper Scrim (0% Raw ~ 100% Solid)',
         wpBlur: 'Wallpaper Blur',
+        glassResponseTitle: 'AI Reply Soft-Light Glass',
+        glassResponseSub: 'Wrap AI reply text in soft-light glass (shares Cards & Quotes opacity in Light & Dark)',
         glassTitle: 'Soft-Light Glass (11 Panels)',
         glassResetBtn: 'Reset',
         glassResetTitle: 'Reset all 11 panels & blur to defaults (52% workspace / 100% overlays & drawer / 0 px)',
@@ -1856,6 +1914,10 @@ export function buildDrawerExpression({
         errTimeout: 'Sync timed out, please retry',
         errBinding: 'Theme service reconnecting, please retry',
         errSizeLimit: 'Image exceeds 10 MB limit',
+        errInvalidImage: 'Invalid image data format',
+        errUnsupportedFormat: 'Only local PNG, JPG, and WEBP images are supported',
+        errMagicMismatch: 'Image content does not match format; choose a valid PNG / JPG / WEBP file',
+        errPathUnsafe: 'Target path is outside the allowed wallpapers directory',
         errGeneric: 'Action failed, please retry',
       },
     };
@@ -2056,6 +2118,10 @@ export function buildDrawerExpression({
       if (/timed out/i.test(text)) return tr.errTimeout;
       if (/binding unavailable/i.test(text)) return tr.errBinding;
       if (/exceeds|10 MB/i.test(text)) return tr.errSizeLimit;
+      if (/数据格式无效|invalid image/i.test(text)) return tr.errInvalidImage;
+      if (/仅支持 PNG|unsupported wallpaper|only local png/i.test(text)) return tr.errUnsupportedFormat;
+      if (/内容与格式不匹配|does not match format/i.test(text)) return tr.errMagicMismatch;
+      if (/超出壁纸目录安全范围|outside.*wallpapers/i.test(text)) return tr.errPathUnsafe;
       return text || tr.errGeneric;
     };
 
@@ -2215,21 +2281,29 @@ export function buildDrawerExpression({
       }
     };
 
+    const resolvePresetSwatches = (preset, isDark) => {
+      if (!preset) return {};
+      if (!isDark && preset.lightSwatches) return preset.lightSwatches;
+      if (isDark && preset.darkSwatches) return preset.darkSwatches;
+      if (Boolean(isDark) !== (preset.themeMode === 'dark')) {
+        const cpId = preset.counterpart || (isDark ? 'graphite-ink' : 'sky-breeze');
+        const cp = state.presets.find(x => x.id === cpId);
+        if (cp?.swatches) return cp.swatches;
+      }
+      return preset.swatches || {};
+    };
+
     const getEffectiveDefaults = () => {
       const p = getCurrentPresetMeta();
       const isDark = detectDarkTone();
-      const sw = (!isDark && p.lightSwatches)
-        ? p.lightSwatches
-        : (isDark && p.darkSwatches)
-          ? p.darkSwatches
-          : (p.swatches || {});
+      const sw = resolvePresetSwatches(p, isDark);
       return {
-        canvas: sw.canvas || '#F8FCFF',
-        sidebar: sw.sidebar || '#E4F2FE',
-        surface: sw.surface || '#EEF7FF',
-        accent: sw.accent || '#0EA5E9',
-        foreground: sw.ink || '#172530',
-        codeColor: sw.code || '#15803D',
+        canvas: sw.canvas || (isDark ? '#1A1A1D' : '#F8FCFF'),
+        sidebar: sw.sidebar || (isDark ? '#131315' : '#E4F2FE'),
+        surface: sw.surface || (isDark ? '#232327' : '#EEF7FF'),
+        accent: sw.accent || (isDark ? '#38BDF8' : '#0EA5E9'),
+        foreground: sw.ink || (isDark ? '#F2F2F4' : '#172530'),
+        codeColor: sw.code || (isDark ? '#6EE7B7' : '#15803D'),
       };
     };
 
@@ -2569,6 +2643,25 @@ export function buildDrawerExpression({
       if (a !== b) return false;
       if (item.wallpaper !== undefined && c.wallpaper !== item.wallpaper) return false;
       if (item.wallpaper === 'custom' && (c.wallpaperPath || '') !== (item.wallpaperPath || '')) return false;
+      const numDiff = (x, y) => Math.abs(Number(x) - Number(y)) > 0.005;
+      if (item.patternOpacity !== undefined && numDiff(c.patternOpacity, item.patternOpacity)) return false;
+      if (item.wallpaper === 'custom') {
+        if (item.wallpaperOpacity !== undefined && numDiff(c.wallpaperOpacity, item.wallpaperOpacity)) return false;
+        if (item.wallpaperScrim !== undefined && numDiff(c.wallpaperScrim, item.wallpaperScrim)) return false;
+        if (item.wallpaperBlur !== undefined && numDiff(c.wallpaperBlur, item.wallpaperBlur)) return false;
+      }
+      if (typeof item.glassResponseEnabled === 'boolean' && Boolean(c.glassResponseEnabled) !== item.glassResponseEnabled) return false;
+      if (item.glassBlur !== undefined && numDiff(c.glassBlur, item.glassBlur)) return false;
+      if (item.glassOpacities && typeof item.glassOpacities === 'object') {
+        for (const [k, v] of Object.entries(item.glassOpacities)) {
+          if (numDiff(c[k], v)) return false;
+        }
+      }
+      if (typeof item.sidebarAccents === 'boolean' && Boolean(c.sidebarAccents) !== item.sidebarAccents) return false;
+      if (item.cornerRadius !== undefined && numDiff(c.cornerRadius, item.cornerRadius)) return false;
+      if (item.proseLineHeight !== undefined && numDiff(c.proseLineHeight, item.proseLineHeight)) return false;
+      if (item.uiFont !== undefined && (c.uiFont || '') !== (item.uiFont || '')) return false;
+      if (item.monoFont !== undefined && (c.monoFont || '') !== (item.monoFont || '')) return false;
       return true;
     };
 
@@ -2585,8 +2678,10 @@ export function buildDrawerExpression({
       if (item.patternOpacity !== undefined) patch.patternOpacity = item.patternOpacity;
       if (item.wallpaper !== undefined) patch.wallpaper = item.wallpaper;
       if (item.wallpaperPath !== undefined) patch.wallpaperPath = item.wallpaperPath;
+      if (item.wallpaperOpacity !== undefined) patch.wallpaperOpacity = item.wallpaperOpacity;
       if (item.wallpaperScrim !== undefined) patch.wallpaperScrim = item.wallpaperScrim;
       if (item.wallpaperBlur !== undefined) patch.wallpaperBlur = item.wallpaperBlur;
+      if (typeof item.glassResponseEnabled === 'boolean') patch.glassResponseEnabled = item.glassResponseEnabled;
       if (item.glassOpacities && typeof item.glassOpacities === 'object') {
         Object.assign(patch, item.glassOpacities);
       }
@@ -2620,11 +2715,12 @@ export function buildDrawerExpression({
       container.hidden = false;
       for (const item of list) {
         const base = state.presets.find(p => p.id === item.preset) || state.presets[0] || {};
-        const sw = (item.themeMode === 'dark' && base.darkSwatches)
-          ? base.darkSwatches
-          : (item.themeMode === 'light' && base.lightSwatches)
-            ? base.lightSwatches
-            : (base.swatches || {});
+        const itemDark = item.themeMode === 'dark'
+          ? true
+          : item.themeMode === 'light'
+            ? false
+            : detectDarkTone();
+        const sw = resolvePresetSwatches(base, itemDark);
         const cc = item.customColors || {};
         const c1 = cc.sidebar || sw.sidebar || '#E4F2FE';
         const c2 = cc.canvas || sw.canvas || '#F8FCFF';
@@ -2791,10 +2887,9 @@ export function buildDrawerExpression({
     ]);
 
     const handlePresetClick = preset => {
-      const isDualMode = Boolean(preset.lightSwatches || preset.darkSwatches);
       const curMode = state.config.themeMode;
       const patch = { preset: preset.id, paused: false };
-      if (isDualMode && (curMode === 'light' || curMode === 'dark')) {
+      if (curMode === 'light' || curMode === 'dark' || curMode === 'system') {
         patch.themeMode = curMode;
       }
       sendPatch(patch, true);
@@ -2821,7 +2916,7 @@ export function buildDrawerExpression({
               background: 'color-mix(in srgb, ' + (sw.accent || '#0EA5E9') + ' 14%, transparent)',
             },
           })
-        : el('span', { className: 'agy-swatch-tag', text: preset.themeMode === 'dark' ? tr.toneDark : tr.toneLight });
+        : el('span', { className: 'agy-swatch-tag', text: isDark ? tr.toneDark : tr.toneLight });
 
       const displayName = presetDisplayName(preset);
       return el('button', {
@@ -2883,7 +2978,7 @@ export function buildDrawerExpression({
       ]);
     };
 
-    const syncThemeFilterVisibility = () => {
+    const syncThemeFilterVisibility = (forceRenderChips = false) => {
       const tr = L();
       const f = state.themeFilter;
       for (const [fid, i18nKey] of FILTER_DEFS) {
@@ -2892,7 +2987,8 @@ export function buildDrawerExpression({
         btn.setAttribute('aria-pressed', String(fid === f));
         if (fid !== 'saved') btn.textContent = tr[i18nKey];
       }
-      const savedCount = Array.isArray(state.config.savedThemes) ? state.config.savedThemes.length : 0;
+      const list = Array.isArray(state.config.savedThemes) ? state.config.savedThemes : [];
+      const savedCount = list.length;
       const savedBtn = filterButtons.get('saved');
       if (savedBtn) savedBtn.textContent = savedCount > 0 ? (tr.filterSaved + ' (' + savedCount + ')') : tr.filterSaved;
 
@@ -2900,13 +2996,21 @@ export function buildDrawerExpression({
       seasonBlock.hidden = !(f === 'all' || f === 'season');
       specialBlock.hidden = !(f === 'all' || f === 'special');
       savedBlock.hidden = !(f === 'saved' || (f === 'all' && savedCount > 0));
-      renderSavedChipsInto(themesSavedListEl, { showEmpty: f === 'saved' });
+
+      const activeFlags = list.map(it => (isSnapshotActive(it) ? '1' : '0')).join('');
+      const savedSig = getLang() + '|' + f + '|' + detectDarkTone() + '|' + activeFlags + '|' + JSON.stringify(list);
+      if (forceRenderChips || savedSig !== state.lastSavedSig) {
+        state.lastSavedSig = savedSig;
+        renderSavedChipsInto(themesSavedListEl, { showEmpty: f === 'saved' });
+        renderSavedChipsInto(colorsSavedListEl, { showEmpty: false });
+      }
     };
 
     const buildGallery = () => {
       const isDark = detectDarkTone();
       state.lastGalleryTone = isDark;
       state.lastGalleryLang = getLang();
+      state.lastPresetsSig = state.presets.map(p => p.id).join(',');
       galleryEl.replaceChildren();
       seasonGalleryEl.replaceChildren();
       specialGalleryEl.replaceChildren();
@@ -2926,7 +3030,7 @@ export function buildDrawerExpression({
           galleryEl.appendChild(btn);
         }
       }
-      syncThemeFilterVisibility();
+      syncThemeFilterVisibility(true);
     };
 
     paneThemes.appendChild(el('div', { className: 'agy-section' }, [
@@ -3008,6 +3112,44 @@ export function buildDrawerExpression({
     patternSubPane.appendChild(el('div', { style: { marginTop: '8px' } }, [patternOpacitySlider.row]));
 
     // 2.1b Custom Image Sub-pane (A1: Scrim + Blur only — redundant Opacity slider removed)
+    const makeClientWallpaperThumb = dataUri => new Promise(resolveThumb => {
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const tw = 64;
+            const th = 40;
+            const canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            const ctx = canvas.getContext('2d');
+            if (!ctx || !img.naturalWidth || !img.naturalHeight) {
+              resolveThumb('');
+              return;
+            }
+            const scale = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+            const dw = img.naturalWidth * scale;
+            const dh = img.naturalHeight * scale;
+            ctx.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+            resolveThumb(canvas.toDataURL('image/jpeg', 0.72));
+          } catch {
+            resolveThumb('');
+          }
+        };
+        img.onerror = () => resolveThumb('');
+        img.src = dataUri;
+      } catch {
+        resolveThumb('');
+      }
+    });
+
+    const formatFileSizeShort = bytes => {
+      const n = Number(bytes) || 0;
+      if (n >= 1048576) return (n / 1048576).toFixed(1) + 'M';
+      if (n >= 1024) return Math.round(n / 1024) + 'K';
+      return n ? n + 'B' : '';
+    };
+
     const wpFileInput = el('input', {
       type: 'file',
       className: 'agy-wp-file-input',
@@ -3026,7 +3168,8 @@ export function buildDrawerExpression({
           if (!dataUri) return;
           setStatus(L().statusWpImporting, 'ok');
           try {
-            const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri }, 25000);
+            const thumbDataUri = await makeClientWallpaperThumb(dataUri);
+            const res = await callRpc('uploadWallpaper', { filename: file.name, dataUri, thumbDataUri }, 25000);
             if (res?.ok && res.state) {
               state.bgMode = 'custom';
               applyIncomingState(res.state);
@@ -3060,10 +3203,21 @@ export function buildDrawerExpression({
       }
       wpListEl.hidden = false;
       const curActive = state.config.wallpaper === 'custom' ? state.config.wallpaperPath : '';
+      const liveCachedUri = window.__agyPureThemeWpCache?.dataUri || '';
       for (const item of list) {
         const isCurrent = Boolean(curActive && curActive === item.name);
+        const thumbUri = item.thumb || (isCurrent ? liveCachedUri : '');
+        const thumbNode = thumbUri
+          ? el('span', { className: 'agy-wp-thumb', style: { backgroundImage: 'url("' + thumbUri + '")' } })
+          : el('span', { className: 'agy-wp-thumb' }, [
+              svgEl('0 0 24 24', 12, [
+                { tag: 'rect', x: '3', y: '5', width: '18', height: '14', rx: '2' },
+                { d: 'M3 15l5-4 4 3 3-2 6 4' },
+              ]),
+            ]);
+        const sizeLabel = formatFileSizeShort(item.size);
         const chip = el('div', {
-          className: 'agy-saved-chip',
+          className: 'agy-saved-chip agy-wp-chip',
           attrs: {
             role: 'button',
             tabindex: '0',
@@ -3078,7 +3232,9 @@ export function buildDrawerExpression({
             }
           },
         }, [
+          thumbNode,
           el('span', { className: 'agy-chip-name', text: item.name }),
+          sizeLabel ? el('span', { className: 'agy-wp-size', text: sizeLabel }) : null,
           el('button', {
             type: 'button',
             className: 'agy-saved-del',
@@ -3208,7 +3364,7 @@ export function buildDrawerExpression({
       text: L().glassResetBtn,
       attrs: { title: L().glassResetTitle },
       onClick: () => {
-        const patch = { glassBlur: 0 };
+        const patch = { glassBlur: 0, glassResponseEnabled: false };
         for (const def of ALL_GLASS_ITEMS) patch[def.key] = getDefaultGlassVal(def.key);
         sendPatch(patch, true);
       },
@@ -3223,6 +3379,20 @@ export function buildDrawerExpression({
       getDefault: () => 0,
       onInput: (v, imm) => sendPatch({ glassBlur: Math.round(v) }, imm),
     });
+
+    const glassResponseSwitch = makeSwitchRow(
+      L().glassResponseTitle,
+      L().glassResponseSub,
+      val => sendPatch({ glassResponseEnabled: val, paused: false }, true),
+    );
+    glassResponseSwitch.row.setAttribute('data-glass-response-row', '1');
+    glassResponseSwitch.row.style.marginTop = '8px';
+    glassResponseSwitch.row.style.padding = '6px 8px';
+    glassResponseSwitch.row.style.borderRadius = '8px';
+    glassResponseSwitch.row.style.border = '1px solid var(--d-divider)';
+    glassResponseSwitch.row.style.background = 'var(--d-bg-subtle)';
+    glassResponseSwitch.row.addEventListener('pointerenter', () => setHighlightPanel('response'));
+    glassResponseSwitch.row.addEventListener('pointerleave', () => setHighlightPanel(''));
 
     const glassPanelSliders = new Map();
     const glassTileRefs = new Map();
@@ -3255,14 +3425,15 @@ export function buildDrawerExpression({
         grid.appendChild(tile);
       }
 
-      const arrow = el('span', { text: '▾', style: { color: 'var(--d-ink-3)' } });
+      const initOpen = Boolean(state.groupOpen[grp.id]);
+      const arrow = el('span', { text: initOpen ? '▾' : '▸', style: { color: 'var(--d-ink-3)' } });
       const titleSpan = el('span', { text: L()[grp.titleKey] });
       const modDot = el('span', { className: 'agy-mod-dot', attrs: { title: L().groupModTip } });
-      const body = el('div', { className: 'agy-group-body' }, [grid]);
+      const body = el('div', { className: 'agy-group-body', hidden: !initOpen }, grp.id === 'chat' ? [grid, glassResponseSwitch.row] : [grid]);
       const head = el('button', {
         type: 'button',
         className: 'agy-group-head',
-        attrs: { 'aria-expanded': 'true', 'data-modified': 'false' },
+        attrs: { 'aria-expanded': String(initOpen), 'data-modified': 'false' },
         onClick: () => {
           state.groupOpen[grp.id] = !state.groupOpen[grp.id];
           const open = state.groupOpen[grp.id];
@@ -3735,6 +3906,7 @@ export function buildDrawerExpression({
       wpHintEl.textContent = tr.wpHint;
       wpScrimSlider.setLabel(tr.wpScrim);
       wpBlurSlider.setLabel(tr.wpBlur);
+      glassResponseSwitch.setText(tr.glassResponseTitle, tr.glassResponseSub);
 
       glassTitleEl.textContent = tr.glassTitle;
       glassResetBtn.textContent = tr.glassResetBtn;
@@ -3817,7 +3989,10 @@ export function buildDrawerExpression({
       const lang = getLang();
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
       syncDrawerGlassVars(isDark);
-      applyLocaleText();
+      if (state.lastLocaleLang !== lang) {
+        state.lastLocaleLang = lang;
+        applyLocaleText();
+      }
 
       if (state.lastGalleryTone !== isDark || state.lastGalleryLang !== lang) {
         buildGallery();
@@ -3840,33 +4015,40 @@ export function buildDrawerExpression({
         btn.setAttribute('aria-pressed', String((c.themeMode || 'light') === val));
       }
 
-      buildQuickAccents();
-
       const defs = getEffectiveDefaults();
       const cc = c.customColors && typeof c.customColors === 'object' ? c.customColors : {};
       const activeAccentHex = normalizeHex(cc.accent) || normalizeHex(defs.accent) || (isDark ? '#38BDF8' : '#0EA5E9');
+      const accentsSig = isDark + '|' + lang + '|' + activeAccentHex;
+      if (state.lastAccentsSig !== accentsSig) {
+        state.lastAccentsSig = accentsSig;
+        buildQuickAccents();
+      }
       rootWrap.style.setProperty('--d-accent', activeAccentHex);
       rootWrap.style.setProperty('--d-accent-soft', 'color-mix(in srgb, ' + activeAccentHex + ' ' + (isDark ? '17%' : '12%') + ', transparent)');
       clearCustomColorsBtn.disabled = Object.keys(cc).length === 0;
 
+      const activeEl = shadow.activeElement;
       for (const key of COLOR_FIELD_KEYS) {
         const ctrl = colorControls.get(key);
         if (!ctrl) continue;
         const customHex = normalizeHex(cc[key]);
         const effectiveHex = customHex || normalizeHex(defs[key]) || '#0EA5E9';
         ctrl.tile.setAttribute('data-custom', String(Boolean(customHex)));
-        if (document.activeElement !== ctrl.picker) ctrl.picker.value = effectiveHex;
-        if (document.activeElement !== ctrl.hexInput) ctrl.hexInput.value = effectiveHex;
+        if (activeEl !== ctrl.picker) ctrl.picker.value = effectiveHex;
+        if (activeEl !== ctrl.hexInput) ctrl.hexInput.value = effectiveHex;
       }
 
       syncThemeFilterVisibility();
-      renderSavedChipsInto(colorsSavedListEl, { showEmpty: false });
 
       // Material Tab — Canvas Background sync
       const wpActive = c.wallpaper === 'custom' && Boolean(c.wallpaperPath);
       if (wpActive) state.bgMode = 'custom';
       syncBgModeView();
-      renderWallpapersList();
+      const wpSig = lang + '|' + wpActive + '|' + (c.wallpaperPath || '') + '|' + JSON.stringify(state.wallpapers || []);
+      if (state.lastWallpapersSig !== wpSig) {
+        state.lastWallpapersSig = wpSig;
+        renderWallpapersList();
+      }
 
       const scrimVal = Number.isFinite(Number(c.wallpaperScrim)) ? Number(c.wallpaperScrim) : 0.62;
       wpScrimSlider.setVal(scrimVal);
@@ -3877,6 +4059,8 @@ export function buildDrawerExpression({
       wpBlurSlider.setVal(blurVal);
       wpBlurSlider.input.disabled = !wpActive;
       wpBlurSlider.row.setAttribute('data-muted', String(!wpActive));
+
+      glassResponseSwitch.btn.setAttribute('aria-checked', String(Boolean(c.glassResponseEnabled)));
 
       const activePattern = c.canvasPattern || 'none';
       for (const [id, btn] of patternButtons.entries()) {
@@ -3898,8 +4082,9 @@ export function buildDrawerExpression({
         const matched = ALL_GLASS_ITEMS.every(def => Math.abs(vals[def.key] - sc.pct) < 0.005);
         sceneButtons.get(sc.id)?.setAttribute('aria-pressed', String(matched));
       }
-      for (const [, ref] of groupRefs.entries()) {
-        const hasMod = ref.items.some(def => Math.abs(vals[def.key] - getDefaultGlassVal(def.key)) > 0.005);
+      for (const [grpId, ref] of groupRefs.entries()) {
+        const hasMod = ref.items.some(def => Math.abs(vals[def.key] - getDefaultGlassVal(def.key)) > 0.005)
+          || (grpId === 'chat' && Boolean(c.glassResponseEnabled));
         ref.head.setAttribute('data-modified', String(hasMod));
       }
 
@@ -3924,8 +4109,18 @@ export function buildDrawerExpression({
       const lh = Number.isFinite(Number(c.proseLineHeight)) ? Number(c.proseLineHeight) : 1.66;
       lhSlider.setVal(lh);
 
-      populateSelect(uiFontSelect, state.uiFonts, c.uiFont || '');
-      populateSelect(monoFontSelect, state.monoFonts, c.monoFont || '');
+      const uiFontVal = c.uiFont || '';
+      const uiFontsSig = lang + '|' + uiFontVal + '|' + state.uiFonts.map(f => f.value).join(',');
+      if (state.lastUiFontsSig !== uiFontsSig) {
+        state.lastUiFontsSig = uiFontsSig;
+        populateSelect(uiFontSelect, state.uiFonts, uiFontVal);
+      }
+      const monoFontVal = c.monoFont || '';
+      const monoFontsSig = lang + '|' + monoFontVal + '|' + state.monoFonts.map(f => f.value).join(',');
+      if (state.lastMonoFontsSig !== monoFontsSig) {
+        state.lastMonoFontsSig = monoFontsSig;
+        populateSelect(monoFontSelect, state.monoFonts, monoFontVal);
+      }
       triggerSwitch.btn.setAttribute('aria-checked', String(c.showTriggerButton !== false));
 
       if (!state.cssDirty) {
@@ -3933,6 +4128,7 @@ export function buildDrawerExpression({
       }
 
       mountTriggerInBestAnchor();
+      syncDomObserver();
       syncTriggerStates();
     };
 
@@ -3940,8 +4136,11 @@ export function buildDrawerExpression({
       if (!next || typeof next !== 'object') return;
       if (next.config && typeof next.config === 'object') state.config = Object.assign({}, next.config);
       if (Array.isArray(next.presets) && next.presets.length) {
+        const nextSig = next.presets.map(p => p.id).join(',');
         state.presets = next.presets;
-        buildGallery();
+        if (nextSig !== state.lastPresetsSig) {
+          buildGallery();
+        }
       }
       if (Array.isArray(next.wallpapers)) state.wallpapers = next.wallpapers;
       if (Array.isArray(next.uiFonts) && next.uiFonts.length) state.uiFonts = next.uiFonts;
@@ -3951,24 +4150,37 @@ export function buildDrawerExpression({
       syncUi();
     };
 
-    buildGallery();
-    syncUi();
-
     let anchorSyncTimer = null;
     const scheduleAnchorSync = () => {
       clearTimeout(anchorSyncTimer);
       anchorSyncTimer = setTimeout(() => {
+        if (state.config.showTriggerButton === false) return;
         mountTriggerInBestAnchor();
         if (state.open) syncPanelPosition();
       }, 150);
     };
     let domObserver = null;
-    if (typeof MutationObserver === 'function') {
-      domObserver = new MutationObserver(() => {
-        if (!hostTriggerBtn || !hostTriggerBtn.isConnected) scheduleAnchorSync();
-      });
-      domObserver.observe(document.body, { childList: true, subtree: true });
-    }
+    const syncDomObserver = () => {
+      const wantTrigger = state.config.showTriggerButton !== false;
+      if (!wantTrigger) {
+        clearTimeout(anchorSyncTimer);
+        if (domObserver) {
+          try { domObserver.disconnect(); } catch {}
+          domObserver = null;
+        }
+        return;
+      }
+      if (!domObserver && typeof MutationObserver === 'function') {
+        domObserver = new MutationObserver(() => {
+          if (state.config.showTriggerButton === false) return;
+          if (!hostTriggerBtn || !hostTriggerBtn.isConnected) scheduleAnchorSync();
+        });
+        domObserver.observe(document.body, { childList: true, subtree: true });
+      }
+    };
+
+    buildGallery();
+    syncUi();
 
     const onKeyDown = e => {
       if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && String(e.key || '').toLowerCase() === 't') {
@@ -3977,6 +4189,11 @@ export function buildDrawerExpression({
         return;
       }
       if (e.key === 'Escape' && state.open) {
+        const active = shadow.activeElement;
+        if (active && (active.tagName === 'SELECT' || active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          active.blur?.();
+          return;
+        }
         e.preventDefault();
         setOpen(false);
       }
@@ -4000,13 +4217,10 @@ export function buildDrawerExpression({
 
     window.__agyPureThemeUpdateDrawer = nextState => applyIncomingState(nextState);
     window.__agyPureThemeOnToneChange = (isDark, isPaused) => {
+      if (typeof isPaused === 'boolean') state.config.paused = isPaused;
+      syncUi();
       rootWrap.setAttribute('data-tone', isDark ? 'dark' : 'light');
       syncDrawerGlassVars(Boolean(isDark));
-      if (typeof isPaused === 'boolean') state.config.paused = isPaused;
-      if (state.lastGalleryTone !== Boolean(isDark)) {
-        buildGallery();
-      }
-      syncTriggerStates();
     };
     window.__agyPureThemeDrawerCleanup = () => {
       clearTimeout(patchTimer);
@@ -4040,15 +4254,20 @@ export function buildDrawerExpression({
 
   let done = false;
   let obs = null;
-  const retry = () => {
-    if (done || !document.body) return;
+  const cancelDeferred = () => {
     done = true;
+    document.removeEventListener?.('DOMContentLoaded', retry);
     if (obs) {
       try { obs.disconnect(); } catch {}
       obs = null;
     }
+  };
+  const retry = () => {
+    if (done || !document.body) return;
+    cancelDeferred();
     mountDrawer();
   };
+  window.__agyPureThemeDrawerCleanup = cancelDeferred;
   document.addEventListener?.('DOMContentLoaded', retry);
   if (typeof MutationObserver === 'function' && document.documentElement) {
     obs = new MutationObserver(() => {

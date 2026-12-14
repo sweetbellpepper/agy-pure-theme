@@ -100,7 +100,17 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
   assert.ok(bbBody, `${label}: missing user message bubble glass rule`);
 
   // Every workspace chrome panel (sidebar, composer, topbar, pane toolbar, right overview/aux panel, terminal)
-  // must match the user message bubble's EXACT backdrop-filter & default glass background-color (zero silent inflation!)
+  // must match the user message bubble's EXACT backdrop-filter & 135deg soft-light sheen (with themes defining
+  // a bespoke chromeGlassBg — warm-manuscript:light, stellar-cosmos:light, graphite-ink:light — matching exact alpha).
+  const hasBespokeChromeBg =
+    label === 'warm-manuscript:light'
+    || label === 'stellar-cosmos:light'
+    || label === 'graphite-ink:light';
+  const pickAlpha = bg => {
+    const m = /,\s*([0-9.]+)\)\s*!important/.exec(String(bg || ''));
+    return m ? m[1] : '';
+  };
+  const expectedAlpha = pickAlpha(expectedShellBg);
   for (const [name, body] of [
     ['sidebar', sbBody],
     ['composer', cpBody],
@@ -111,7 +121,11 @@ function assertAllPanelsSoftLightGlass(css, label = 'theme', { expectBlur = fals
   ]) {
     assert.ok(body, `${label}: missing ${name} soft-light glass rule`);
     assert.equal(pickProp(body, 'backdrop-filter'), expectedBackdrop, `${label}: ${name} backdrop-filter must match bubble 1:1`);
-    assert.equal(pickProp(body, 'background-color'), expectedShellBg, `${label}: ${name} default glass bg must match bubble 1:1`);
+    if (!hasBespokeChromeBg) {
+      assert.equal(pickProp(body, 'background-color'), expectedShellBg, `${label}: ${name} default glass bg must match bubble 1:1`);
+    } else {
+      assert.equal(pickAlpha(pickProp(body, 'background-color')), expectedAlpha, `${label}: ${name} default glass alpha must match bubble 1:1`);
+    }
     assert.ok(pickProp(body, 'background-image').includes('linear-gradient(135deg,'), `${label}: ${name} must carry 135deg 2.5D soft-light sheen`);
     assert.equal(body.includes('1.5px'), false, `${label}: ${name} must never use uneven 1.5px border`);
   }
@@ -222,9 +236,21 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   assert.equal(stellarBundle.variants.dark.presetId, 'stellar-cosmos');
   assert.equal(stellarBundle.variants.light.presetId, 'stellar-cosmos', 'Switching Stellar Cosmos to light mode must keep its built-in daylight stellar palette');
   assert.equal(stellarBundle.variants.dark.effectivePalette.canvas, '#131316');
-  assert.equal(stellarBundle.variants.light.effectivePalette.canvas, '#FAFBFD');
+  assert.equal(stellarBundle.variants.light.effectivePalette.canvas, '#F6F5F1');
   assertAllPanelsSoftLightGlass(stellarBundle.variants.dark.css, 'stellar-cosmos:dark');
   assertAllPanelsSoftLightGlass(stellarBundle.variants.light.css, 'stellar-cosmos:light');
+
+  // Verify Graphite Ink & Stellar Cosmos have ZERO blue dominance in both Dark and Light modes
+  for (const id of ['graphite-ink', 'stellar-cosmos']) {
+    const p = THEME_PRESETS[id];
+    for (const dark of [true, false]) {
+      const tk = resolveEffectiveTokens(p, null, dark).tokens;
+      for (const field of ['canvas', 'sidebar', 'bubbleBg', 'primary', 'bubbleAccent']) {
+        const rgb = hexToRgb(tk[field]);
+        assert.ok(rgb && rgb.b - Math.max(rgb.r, rgb.g) <= 10, `${id} (${dark ? 'dark' : 'light'}) ${field}=${tk[field]} must NOT be blue`);
+      }
+    }
+  }
 
   // Verify Warm Manuscript dual-mode theme (Warm Ivory Daylight + Candlelight Night, zero dark blue)
   const manuscript = THEME_PRESETS['warm-manuscript'];
@@ -279,12 +305,21 @@ test('v3.5 ships 6 classic + 4 Four Seasons + dual-mode Warm Manuscript & Stella
   const def = normalizeThemeConfig({});
   assert.equal(def.preset, 'sky-breeze');
   assert.equal(def.themeMode, 'light');
+  assert.equal(def.glassResponseEnabled, false);
   assert.equal(def.uiLanguage, 'zh');
   assert.equal(def.sidebarAccents, true);
   assert.equal(def.canvasPattern, 'paper-grain');
   assert.equal(def.decorPack, 'botanical');
   assert.equal(def.wallpaper, 'none');
   assert.deepEqual(def.customColors, {});
+
+  // Verify glassResponseEnabled persists across preset switches and omits default false in minimal raw config
+  const respOnRaw = patchRawConfig({ preset: 'sky-breeze', themeMode: 'light' }, { glassResponseEnabled: true });
+  assert.equal(respOnRaw.glassResponseEnabled, true);
+  const switchedKeepResp = patchRawConfig(respOnRaw, { preset: 'autumn-maple' });
+  assert.equal(switchedKeepResp.glassResponseEnabled, true, 'glassResponseEnabled must persist across preset switches');
+  const respOffRaw = patchRawConfig(respOnRaw, { glassResponseEnabled: false });
+  assert.equal(respOffRaw.glassResponseEnabled, undefined, 'default glassResponseEnabled=false must be omitted from minimal raw config');
 
   // Verify bilingual English metadata is complete across all presets, patterns, decor packs, and quick accents
   for (const p of getPresetCatalog()) {
@@ -367,9 +402,10 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
     'customColors.sidebar must directly drive sidebar soft-light glass tint',
   );
 
-  // Switching presets clears customColors overrides while preserving savedThemes, fonts, uiLanguage, wallpaper & all 11 glass opacities
+  // Switching presets clears customColors overrides while preserving themeMode, savedThemes, fonts, uiLanguage, wallpaper & all 11 glass opacities
   const switched = patchRawConfig({ ...withSaved, uiFont: 'Inter', uiLanguage: 'en' }, { preset: 'glacier-mist' });
   assert.equal(switched.preset, 'glacier-mist');
+  assert.equal(switched.themeMode, 'dark', 'Switching from a dark preset to a light preset must preserve user dark themeMode');
   assert.equal(switched.customColors, undefined);
   assert.equal(switched.uiFont, 'Inter');
   assert.equal(switched.uiLanguage, 'en');
@@ -434,6 +470,7 @@ test('custom color engine auto-derives WCAG-safe contrast, dark/light polarity, 
   const defaultNorm = normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' });
   assert.equal(defaultNorm.glassOverlayOpacity, 1, 'Overlays default to 100% completely opaque');
   assert.equal(defaultNorm.glassDrawerOpacity, 1, 'Drawer defaults to 100% completely opaque');
+  assert.equal(defaultNorm.glassComposerOpacity, 0.52, 'Composer defaults to 52% matching bubble clarity standard');
   assert.equal(defaultNorm.glassBubbleOpacity, 0.52, 'Workspace panels default to 52%');
   const defaultDrawerGlass = resolveDrawerGlassVariants(defaultNorm, { hasWallpaper: true });
   assert.ok(defaultDrawerGlass.dark.bg.includes(', 1)'), 'Default Drawer glass alpha must match 100% opaque default');
@@ -531,14 +568,17 @@ test('custom local wallpaper upload validates magic bytes, confines paths, resol
       });
     });
 
-    // Save real PNG
+    // Save real PNG with thumbnail
     const saved = saveUploadedWallpaper(paths, {
       filename: '../../escape/sky blue.png',
       dataUri: VALID_PNG_1X1_DATA_URI,
+      thumbDataUri: VALID_PNG_1X1_DATA_URI,
     });
     assert.equal(saved.ok, true);
     assert.equal(saved.filename, 'sky-blue.png');
-    assert.equal(listWallpapers(paths).length, 1);
+    const wpList = listWallpapers(paths);
+    assert.equal(wpList.length, 1);
+    assert.equal(wpList[0].thumb, VALID_PNG_1X1_DATA_URI, 'Uploaded wallpaper thumbnail must be returned by listWallpapers');
 
     // Path traversal confinement check
     assert.equal(resolveConfinedWallpaperPath(paths.wallpapersDir, '../config.json'), null);
@@ -569,6 +609,8 @@ test('sanitizeFontFamily and sanitizeCustomCss block injection, protocol-relativ
     '@import url("https://fonts.googleapis.com/css2?family=Inter")',
     'body { background: url(//cdn.evil.example/bg.png); }',
     'div { background: url(\\68ttps://escaped.evil.example/x.png); color: #222; }',
+    'main { background-image: image-set("https://imgset.evil.example/a.png" 1x); }',
+    'aside { background-image: -webkit-image-set(\'https://webkit.evil.example/b.png\' 2x); }',
   ].join('\n');
   const cleanCss = sanitizeCustomCss(maliciousCss);
   assert.equal(cleanCss.includes('evil.example'), false);
@@ -654,6 +696,41 @@ test('buildThemeBundle applies unified HyperOS 4 soft-light glass across all pan
   assertAllPanelsSoftLightGlass(wpBundle.variants.light.css, 'sky-breeze:wallpaper');
   assert.equal(wpBundle.wallpaperDataUri, VALID_PNG_1X1_DATA_URI);
   assert.ok(wpBundle.variants.light.css.includes('#root {\n  position: relative !important;'));
+  // Optional AI Reply Soft-Light Glass: OFF by default; when ON, applies in BOTH Light and Dark sharing glassCardsOpacity
+  assert.equal(
+    wpBundle.variants.light.css.includes('/* 7b. Optional AI Reply Soft-Light Glass'),
+    false,
+    'AI Reply Soft-Light Glass must be OFF by default',
+  );
+  assert.equal(
+    wpBundle.variants.dark.css.includes('/* 7b. Optional AI Reply Soft-Light Glass'),
+    false,
+    'AI Reply Soft-Light Glass must be OFF by default in Dark mode too',
+  );
+  const respGlassBundle = buildThemeBundle(
+    normalizeThemeConfig({ preset: 'sky-breeze', glassResponseEnabled: true, glassCardsOpacity: 0.78 }),
+  );
+  assert.ok(
+    respGlassBundle.variants.light.css.includes('/* 7b. Optional AI Reply Soft-Light Glass'),
+    'AI Reply Soft-Light Glass must apply in Light mode when enabled',
+  );
+  assert.ok(
+    respGlassBundle.variants.dark.css.includes('/* 7b. Optional AI Reply Soft-Light Glass'),
+    'AI Reply Soft-Light Glass must apply in Dark mode when enabled',
+  );
+  assert.ok(
+    respGlassBundle.variants.light.css.includes('[data-testid="cascade-system-message-toolbar"]:not(:empty)'),
+    'AI Reply Soft-Light Glass must also wrap the reply footer toolbar pill in Light mode',
+  );
+  assert.ok(
+    respGlassBundle.variants.dark.css.includes('[data-testid="cascade-system-message-toolbar"]:not(:empty)'),
+    'AI Reply Soft-Light Glass must also wrap the reply footer toolbar pill in Dark mode',
+  );
+  // Verify exact opacity sharing with Cards & Quotes (--card)
+  const extractRespBg = cssText => /\/\* 7b\. Optional AI Reply Soft-Light Glass[\s\S]*?background-color:\s*([^;]+);/.exec(cssText)?.[1]?.trim() || '';
+  const extractCardVar = cssText => /--card:\s*([^;]+);/.exec(cssText)?.[1]?.trim() || '';
+  assert.equal(extractRespBg(respGlassBundle.variants.light.css), extractCardVar(respGlassBundle.variants.light.css));
+  assert.equal(extractRespBg(respGlassBundle.variants.dark.css), extractCardVar(respGlassBundle.variants.dark.css));
 });
 
 test('buildApplyExpression prevents FOUC, mounts custom wallpaper & decor, follows matchMedia, and restores cleanly on pause/remove', () => {
@@ -777,4 +854,62 @@ test('buildApplyExpression prevents FOUC, mounts custom wallpaper & decor, follo
   assert.equal(mediaChangeFn, null);
   assert.equal(docEl.dataset.agyPureThemeHash, undefined);
   assert.equal(win.__agyPureThemeWpCache, undefined);
+});
+
+test('v4.1.1 audit regressions: all 12 themes same-hue dual-mode, locked themeMode, codeForeground preservation, mid-tone WCAG, activeOnly wire shrink, Plugins & Artifact CSS, and uiFont pre protection', () => {
+  // 1. All 12 presets are true same-hue dual-mode (e.g. autumn-maple stays warm orange in dark mode, summer-breeze stays mint in dark mode)
+  for (const id of PRESET_ORDER) {
+    const p = THEME_PRESETS[id];
+    const hasBoth = Boolean((p.themeMode === 'light' && p.darkTokens && p.darkSwatches) || (p.themeMode === 'dark' && p.lightTokens && p.lightSwatches));
+    assert.equal(hasBoth, true, `Preset ${id} must provide bespoke same-hue dual-mode tokens & swatches`);
+  }
+  const autumnDarkBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'autumn-maple', themeMode: 'dark' }));
+  assert.equal(autumnDarkBundle.variants.dark.presetId, 'autumn-maple');
+  assert.equal(autumnDarkBundle.variants.dark.effectivePalette.accent, '#F59E42', 'Autumn Dark must remain warm maple orange, never blue');
+  const sakuraDarkBundle = buildThemeBundle(normalizeThemeConfig({ preset: 'spring-sakura', themeMode: 'dark' }));
+  assert.equal(sakuraDarkBundle.variants.dark.effectivePalette.accent, '#F28FB0', 'Spring Sakura Dark must remain sakura pink, never blue');
+  const summerMeta = getPresetCatalog().find(p => p.id === 'summer-breeze');
+  assert.equal(summerMeta?.counterpart, 'summer-breeze');
+  assert.equal(summerMeta?.darkSwatches?.accent, '#2DD4BF');
+
+  // 2. Customizing accent alone preserves preset codeForeground (e.g. warm-manuscript #1F7A47)
+  const wmCustom = resolveEffectiveTokens(THEME_PRESETS['warm-manuscript'], { accent: '#0EA5E9' }, false);
+  assert.equal(wmCustom.tokens.codeForeground, '#1F7A47');
+
+  // 3. Mid-tone custom canvases derive WCAG AA >= 4.5 foreground contrast
+  for (const midHex of ['#777777', '#888888']) {
+    const derived = resolveEffectiveTokens(THEME_PRESETS['sky-breeze'], { canvas: midHex }, false);
+    assert.ok(
+      contrastRatio(derived.tokens.foreground, midHex) >= 4.5,
+      `Mid-tone canvas ${midHex} contrast must be >= 4.5, got ${contrastRatio(derived.tokens.foreground, midHex).toFixed(2)}`,
+    );
+  }
+
+  // 4. Saved snapshots persist wallpaperOpacity
+  const { saved } = saveUserCustomTheme(
+    { preset: 'sky-breeze', wallpaper: 'custom', wallpaperPath: 'a.png', wallpaperOpacity: 0.72 },
+    { name: '透明度测试' },
+  );
+  assert.equal(saved.wallpaperOpacity, 0.72);
+
+  // 5. activeOnly omits unused variant & buildApplyExpression strips unused variant for non-system modes
+  const darkCfg = normalizeThemeConfig({ preset: 'summer-breeze', themeMode: 'dark' });
+  const activeBundle = buildThemeBundle(darkCfg, { activeOnly: true });
+  assert.equal(activeBundle.variants.light, undefined);
+  assert.ok(activeBundle.variants.dark?.css);
+  const fullBundle = buildThemeBundle(darkCfg);
+  const wireExpr = buildApplyExpression(fullBundle);
+  const activeExpr = buildApplyExpression(activeBundle);
+  assert.ok(wireExpr.length < Buffer.byteLength(fullBundle.variants.light.css) + Buffer.byteLength(fullBundle.variants.dark.css), 'Non-system wire expression must omit unused variant');
+  assert.equal(wireExpr.includes('"canvas":"#F5FDF9"'), false, 'Dark-only wire payload must omit light variant');
+  assert.ok(activeExpr.includes('"presetId":"summer-breeze"'));
+  assert.ok(activeExpr.includes('"accent":"#2DD4BF"'));
+
+  // 6. uiFont without monoFont must not clobber <pre> inside planner-response-text
+  const uiOnlyCss = buildThemeBundle(normalizeThemeConfig({ uiFont: 'Inter', monoFont: '' })).variants.light.css;
+  assert.ok(uiOnlyCss.includes('[data-testid="planner-response-text"] > :not(.katex):not(.katex-display):not(pre):not(code)'));
+
+  // 7. Sidebar plugins-button & artifact-view markdown rules are present
+  assert.ok(uiOnlyCss.includes('[data-testid="plugins-button"] svg'));
+  assert.ok(uiOnlyCss.includes(':is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :not(pre) > code'));
 });

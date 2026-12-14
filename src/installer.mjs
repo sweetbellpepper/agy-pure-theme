@@ -170,6 +170,20 @@ function runPowerShellEncoded(script, timeoutMs = 10000) {
 }
 
 export const defaultShortcutAdapter = {
+  readTargetPath(lnkPath) {
+    const b64Path = Buffer.from(lnkPath, 'utf8').toString('base64');
+    const ps = [
+      `$p = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64Path}'))`,
+      '$ws = New-Object -ComObject WScript.Shell',
+      '$sc = $ws.CreateShortcut($p)',
+      'Write-Output $sc.TargetPath',
+    ].join('; ');
+    try {
+      return runPowerShellEncoded(ps);
+    } catch {
+      return '';
+    }
+  },
   readArgs(lnkPath) {
     const b64Path = Buffer.from(lnkPath, 'utf8').toString('base64');
     const ps = [
@@ -194,6 +208,13 @@ export const defaultShortcutAdapter = {
     runPowerShellEncoded(ps);
   },
 };
+
+export function isAntigravityShortcutTarget(lnkPath, adapter = defaultShortcutAdapter) {
+  if (!adapter || typeof adapter.readTargetPath !== 'function') return true;
+  const target = String(adapter.readTargetPath(lnkPath) || '').trim();
+  if (!target) return false;
+  return /(?:^|[\\/])antigravity[^\\/]*\.exe$/i.test(target) && !/unins/i.test(target);
+}
 
 export function deployPluginFiles(sourceRoot, paths = resolvePaths()) {
   const root = resolve(sourceRoot);
@@ -225,7 +246,7 @@ export function ensureUserThemeDefaults(paths = resolvePaths(), { resetConfig = 
     writeFileSync(
       paths.customCssFile,
       [
-        '/* AGY Pure Theme v4.0 — Optional custom CSS overrides (hot-reloaded automatically) */',
+        '/* AGY Pure Theme v4.1.1 — Optional custom CSS overrides (hot-reloaded automatically) */',
         '/* External @import and remote url() are stripped for strict offline safety. */',
         '',
       ].join('\n'),
@@ -276,9 +297,10 @@ export function patchShortcutsWithBackup(
     return { supported: false, patched: [], backupFile: paths.shortcutBackupFile };
   }
 
-  const targets = Array.isArray(shortcutPaths)
+  const rawTargets = Array.isArray(shortcutPaths)
     ? shortcutPaths.filter(p => existsSync(p))
     : findWindowsShortcuts({ home: paths.home });
+  const targets = rawTargets.filter(p => isAntigravityShortcutTarget(p, adapter));
 
   const existingBackup = readJsonSafe(paths.shortcutBackupFile, null);
   const backup =
@@ -407,13 +429,19 @@ function inspectProcessByPid(pid) {
   return null;
 }
 
-export function getLiveSidecarProcesses({ platform = process.platform, runner = runPowerShellEncoded } = {}) {
+export function getLiveSidecarProcesses({
+  platform = process.platform,
+  runner = runPowerShellEncoded,
+  paths = resolvePaths(),
+} = {}) {
   if (platform !== 'win32') return [];
+  const lock = paths?.pidFile ? readJsonSafe(paths.pidFile, null) : null;
+  const lockPid = Number.isInteger(Number(lock?.pid)) && Number(lock.pid) > 0 ? Number(lock.pid) : 0;
   try {
     const ps = [
-      "$all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue",
-      "$agyPids = @($all | Where-Object { $_.Name -match '^Antigravity' } | ForEach-Object { [int]$_.ProcessId })",
-      "$procs = $all | Where-Object { ($_.Name -match '^(?:node|Antigravity)\\.exe$') -and $_.CommandLine -and ($_.CommandLine -match 'daemon\\.mjs') -and (($_.CommandLine -match 'agy-pure-theme|theme_daemon|sidecar_sdk') -or ($agyPids -contains [int]$_.ParentProcessId)) }",
+      '$all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue',
+      `$lockPid = ${lockPid}`,
+      "$procs = $all | Where-Object { ($_.Name -match '^(?:node|Antigravity)\\.exe$') -and $_.CommandLine -and ($_.CommandLine -match 'daemon\\.mjs') -and (($_.CommandLine -match 'agy-pure-theme|theme_daemon') -or ($lockPid -gt 0 -and [int]$_.ProcessId -eq $lockPid)) }",
       '$items = @()',
       'foreach ($p in $procs) {',
       '  $gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue',
@@ -556,7 +584,7 @@ export async function uninstallPlugin({
   shortcutPaths = null,
   adapter = defaultShortcutAdapter,
   cdpCleaner = clearInjectedDomViaCdp,
-  daemonStopper = p => stopRunningDaemon(p, { findLive: () => getLiveSidecarProcesses({ platform }) }),
+  daemonStopper = p => stopRunningDaemon(p, { findLive: () => getLiveSidecarProcesses({ platform, paths: p }) }),
 } = {}) {
   // 1. Disable in host config first so host/daemon cease restarting or re-injecting immediately
   updateHostConfig(paths.hostConfigFile, { enable: false });
@@ -605,14 +633,16 @@ export function getInstallStatus(
   const backup = readJsonSafe(paths.shortcutBackupFile, null);
   const userCfg = readJsonSafe(paths.userConfigFile, null);
   const daemon = inspectRunningDaemon(paths, inspector);
-  const liveSidecarProcesses = getLiveSidecarProcesses({ platform });
+  const liveSidecarProcesses = getLiveSidecarProcesses({ platform, paths });
   const shortcuts =
     platform === 'win32'
-      ? findWindowsShortcuts({ home: paths.home }).map(p => ({
-          path: p,
-          args: adapter.readArgs(p),
-          hasBackup: Boolean(backup?.shortcuts?.[p]),
-        }))
+      ? findWindowsShortcuts({ home: paths.home })
+          .filter(p => isAntigravityShortcutTarget(p, adapter))
+          .map(p => ({
+            path: p,
+            args: adapter.readArgs(p),
+            hasBackup: Boolean(backup?.shortcuts?.[p]),
+          }))
       : [];
 
   return {

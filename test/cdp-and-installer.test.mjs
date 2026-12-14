@@ -14,11 +14,13 @@ import {
 import {
   appendCdpFlags,
   installPlugin,
+  isAntigravityShortcutTarget,
   patchShortcutsWithBackup,
   splitArgsQuoteAware,
   stripCdpFlags,
   uninstallPlugin,
 } from '../src/installer.mjs';
+import { applyThemeCliUpdate } from '../tools/theme.mjs';
 import { resolvePaths } from '../src/config.mjs';
 import { ThemeDaemon } from '../sidecars/theme_daemon/daemon.mjs';
 
@@ -242,6 +244,23 @@ test('installer handles quoted shortcut args, deploys all 10 files, writes minim
     assert.equal(hostAfter.plugins.swarm.enabled, true);
     assert.equal(hostAfter.plugins['agy-pure-theme'], undefined);
     assert.equal(hostAfter.userSettings.keepMe, 42);
+
+    // TargetPath filtering rejects uninstallers & non-Antigravity shortcuts
+    assert.equal(isAntigravityShortcutTarget('a.lnk', { readTargetPath: () => 'C:\\Apps\\Antigravity\\Antigravity.exe' }), true);
+    assert.equal(isAntigravityShortcutTarget('b.lnk', { readTargetPath: () => 'C:\\Apps\\Antigravity\\unins000.exe' }), false);
+    assert.equal(isAntigravityShortcutTarget('c.lnk', { readTargetPath: () => 'C:\\Program Files\\Google\\Chrome\\chrome.exe' }), false);
+
+    // CLI --reset preserves savedThemes and uiLanguage by default
+    applyThemeCliUpdate({ preset: 'graphite-ink', uiLanguage: 'en' }, paths);
+    writeFileSync(paths.userConfigFile, JSON.stringify({
+      preset: 'graphite-ink',
+      uiLanguage: 'en',
+      savedThemes: [{ id: 's1', name: 'KeepMe', preset: 'graphite-ink', themeMode: 'dark', customColors: {}, canvasPattern: 'paper-grain', decorPack: 'constellation' }],
+    }));
+    const afterReset = applyThemeCliUpdate({ reset: true }, paths);
+    assert.equal(afterReset.effective.preset, 'sky-breeze');
+    assert.equal(afterReset.effective.uiLanguage, 'en');
+    assert.equal(afterReset.effective.savedThemes.length, 1);
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }

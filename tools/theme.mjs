@@ -34,11 +34,14 @@ export function parseThemeCliArgs(argv = process.argv.slice(2)) {
     if (arg === '--show') opts.show = true;
     else if (arg === '--list') opts.list = true;
     else if (arg === '--reset') opts.reset = true;
+    else if (arg === '--purge-saved') opts.purgeSaved = true;
     else if (arg === '--clear-colors') opts.clearColors = true;
     else if (arg === '--pause') opts.paused = true;
     else if (arg === '--resume') opts.paused = false;
     else if (arg === '--sidebar-accents') opts.sidebarAccents = true;
     else if (arg === '--no-sidebar-accents') opts.sidebarAccents = false;
+    else if (arg === '--response-glass') opts.glassResponseEnabled = true;
+    else if (arg === '--no-response-glass') opts.glassResponseEnabled = false;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--preset' && argv[i + 1] !== undefined) opts.preset = argv[++i];
     else if (arg === '--mode' && argv[i + 1] !== undefined) opts.themeMode = argv[++i];
@@ -97,7 +100,21 @@ function parseHexOption(raw, flagName) {
 }
 
 export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
-  const baseRaw = opts.reset ? { ...DEFAULT_RAW_CONFIG } : loadRawConfig(paths);
+  const existingRaw = loadRawConfig(paths);
+  let baseRaw;
+  if (opts.reset) {
+    baseRaw = { ...DEFAULT_RAW_CONFIG };
+    if (!opts.purgeSaved) {
+      if (Array.isArray(existingRaw.savedThemes) && existingRaw.savedThemes.length > 0) {
+        baseRaw.savedThemes = existingRaw.savedThemes;
+      }
+      if (existingRaw.uiLanguage === 'en') {
+        baseRaw.uiLanguage = 'en';
+      }
+    }
+  } else {
+    baseRaw = existingRaw;
+  }
   const patch = {};
 
   if (opts.preset !== undefined) {
@@ -164,6 +181,9 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
   }
   if (opts.wallpaperBlur !== undefined) {
     patch.wallpaperBlur = parseBoundedNumber(opts.wallpaperBlur, 0, 20, '--wallpaper-blur');
+  }
+  if (typeof opts.glassResponseEnabled === 'boolean') {
+    patch.glassResponseEnabled = opts.glassResponseEnabled;
   }
   if (opts.allGlassOpacity !== undefined) {
     const val = parseBoundedNumber(opts.allGlassOpacity, 0, 1.0, '--all-glass-opacity');
@@ -233,7 +253,7 @@ export function applyThemeCliUpdate(opts = {}, paths = resolvePaths()) {
 function printUsage() {
   console.log(
     [
-      'AGY Pure Theme v4.1.0 CLI',
+      'AGY Pure Theme v4.5.0 CLI',
       'Usage:',
       '  npm run theme -- --show',
       '  npm run theme -- --list',

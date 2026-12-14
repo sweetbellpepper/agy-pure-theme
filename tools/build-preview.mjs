@@ -46,12 +46,13 @@ function buildDemoWallpaperUri() {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(/\s+/g, ' ').trim())}`;
 }
 
-export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'themes', wallpaperDemo = false, showOverlay = false, showTerminal = false, highlightPanel = '' } = {}) {
-  const effectiveRaw = wallpaperDemo
-    ? { ...rawConfig, wallpaper: 'custom', wallpaperPath: 'sky-clouds.png', wallpaperScrim: rawConfig.wallpaperScrim ?? 0.56 }
+export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab = 'themes', wallpaperDemo = false, wallpaperDataUri: customWpDataUri = '', showOverlay = false, showTerminal = false, highlightPanel = '' } = {}) {
+  const hasWpDemo = Boolean(wallpaperDemo || customWpDataUri);
+  const effectiveRaw = hasWpDemo
+    ? { ...rawConfig, wallpaper: 'custom', wallpaperPath: rawConfig.wallpaperPath || 'sky-clouds.png', wallpaperScrim: rawConfig.wallpaperScrim ?? 0.60 }
     : rawConfig;
   const config = normalizeThemeConfig(effectiveRaw);
-  const wallpaperDataUri = wallpaperDemo ? buildDemoWallpaperUri() : '';
+  const wallpaperDataUri = customWpDataUri || (wallpaperDemo ? buildDemoWallpaperUri() : '');
   const bundle = buildThemeBundle(config, { wallpaperDataUri });
   const applyExpr = buildApplyExpression(bundle);
 
@@ -61,12 +62,12 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
     patterns: getPatternCatalog(),
     decorPacks: getDecorCatalog(),
     quickAccents: QUICK_ACCENTS,
-    wallpapers: wallpaperDemo ? [{ name: 'sky-clouds.png', size: 128400, mtimeMs: Date.now() }] : [],
+    wallpapers: hasWpDemo ? [{ name: config.wallpaperPath || 'sky-clouds.png', size: 128400, mtimeMs: Date.now(), thumb: wallpaperDataUri }] : [],
     customCss: '',
     uiFonts: CURATED_UI_FONTS,
     monoFonts: CURATED_MONO_FONTS,
-    hasWallpaper: wallpaperDemo,
-    drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper: wallpaperDemo }),
+    hasWallpaper: hasWpDemo,
+    drawerGlass: resolveDrawerGlassVariants(config, { hasWallpaper: hasWpDemo }),
   };
 
   const drawerExpr = buildDrawerExpression({
@@ -81,7 +82,7 @@ export function buildPreviewHtml(rawConfig = {}, { openDrawer = false, activeTab
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AGY Pure Theme v4.1.0 — Antigravity Offline Preview Workbench</title>
+<title>AGY Pure Theme v4.5.0 — Antigravity Offline Preview Workbench</title>
 <style id="antigravity-native-baseline">
 body[data-agy-theme="light"] {
   color-scheme: light;
@@ -429,7 +430,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <span class="menu-item">Window</span>
       </div>
     </div>
-    <div class="title-center">explore — AGY Pure Theme v4.1.0</div>
+    <div class="title-center">explore — AGY Pure Theme v4.2.0</div>
     <div class="win-controls">
       <span class="win-btn">&#8722;</span>
       <span class="win-btn">&#9633;</span>
@@ -455,10 +456,12 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <span>自动化任务</span>
         </button>
-        <button type="button" class="sb-nav-btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
-          <span>自定义与插件</span>
-        </button>
+        <div class="group relative flex w-full items-center">
+          <a class="sb-nav-btn" data-testid="plugins-button" href="#plugins" style="text-decoration:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+            <span>Plugins · 插件</span>
+          </a>
+        </div>
       </div>
 
       <div class="sb-scroll">
@@ -528,7 +531,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
         <div class="pane-breadcrumb">
           <span class="pane-crumb-root">agy-pure-theme</span>
           <span class="pane-crumb-sep">/</span>
-          <span class="pane-crumb-cur">v4.1.0 双语 4-Tab 配色工坊 · 11 面板柔光玻璃 · 壁纸缓存加速 · 语义绿代码</span>
+          <span class="pane-crumb-cur">v4.2.0 双语 4-Tab 配色工坊 · 11 面板柔光玻璃 · 护眼阅读排版 · 语义绿代码</span>
           <span class="pane-badge">${config.preset}</span>
         </div>
         <div class="pane-toolbar-actions">
@@ -672,7 +675,7 @@ table.md-table-el tbody tr:last-child td { border-bottom: 0; }
             <div class="composer-bar">
               <div class="composer-pills">
                 <span class="chip"><span class="chip-dot"></span>Gemini 3.1 Pro</span>
-                <span class="chip">Soft-Light Glass v4.1</span>
+                <span class="chip">Soft-Light Glass v4.2</span>
               </div>
               <button type="button" class="send-btn">&#8593;</button>
             </div>
@@ -730,6 +733,7 @@ function parsePreviewArgs(argv = process.argv.slice(2)) {
     else if (a === '--show-overlay') out.showOverlay = true;
     else if (a === '--show-terminal') out.showTerminal = true;
     else if (a === '--scrim' && argv[i + 1]) out.config.wallpaperScrim = Number(argv[++i]);
+    else if (a === '--response-glass') out.config.glassResponseEnabled = true;
     else if (a === '--titlebar-opacity' && argv[i + 1]) out.config.glassTitlebarOpacity = Number(argv[++i]);
     else if (a === '--toolbar-opacity' && argv[i + 1]) out.config.glassToolbarOpacity = Number(argv[++i]);
     else if (a === '--sidebar-opacity' && argv[i + 1]) out.config.glassSidebarOpacity = Number(argv[++i]);
@@ -786,5 +790,5 @@ if (isMainEntry()) {
     highlightPanel: opts.highlightPanel,
   });
   writeFileSync(opts.outPath, html, 'utf8');
-  console.log(`Generated v4.1.0 preview (${opts.config.preset}, lang=${opts.config.uiLanguage || 'zh'}) -> ${opts.outPath}`);
+  console.log(`Generated v4.5.0 preview (${opts.config.preset}, lang=${opts.config.uiLanguage || 'zh'}) -> ${opts.outPath}`);
 }

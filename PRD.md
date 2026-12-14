@@ -1,11 +1,11 @@
-# AGY Pure Theme v4.1.0 — Product Requirements & Architecture
+# AGY Pure Theme v4.5.0 — Product Requirements & Architecture
 
 ## 1. Product Vision
 
-**AGY Pure Theme v4.1** is a clean-room, MIT-licensed, pure-appearance **Theme & Soft-Light Glass Studio** for Google Antigravity Desktop:
+**AGY Pure Theme v4.5** is a clean-room, MIT-licensed, pure-appearance **Theme & Soft-Light Glass Studio** for Google Antigravity Desktop:
 
-1. **12 Curated Themes (Zero Dark Blue)**: 6 Classic + 4 Four Seasons + 2 Dual-Mode Collector themes (`warm-manuscript`, `stellar-cosmos`) with strict WCAG contrast and native semantic green inline code (`--code-foreground`).
-2. **Unified 11-Panel HyperOS 4 Soft-Light Glass**: Single 1:1 clarity standard (`0 px` default blur, crisp `1 px` rim, `135deg` sheen, `0%–100%` full opaque range) across every panel, including slash (`/`) command popups and the Studio Drawer (`52%` default workspace panels, `100%` default overlays & drawer).
+1. **12 Same-Hue Dual-Mode Themes (Zero Dark Blue)**: 6 Classic + 4 Four Seasons + 2 Collector themes (`warm-manuscript`, `stellar-cosmos`), every preset shipping bespoke same-hue Light & Dark variants (with mode-locked preset switching, pure monochrome Graphite Ink, and obsidian-gold Stellar Cosmos), strict WCAG contrast, and native semantic green inline code (`--code-foreground`).
+2. **Unified 11-Panel HyperOS 4 Soft-Light Glass + Optional AI Reply Glass**: Single 1:1 clarity standard (`0 px` default blur, crisp `1 px` rim, `135deg` sheen, `0%–100%` full opaque range) across every panel, including slash (`/`) command popups and the Studio Drawer (`52%` default workspace panels, `100%` default overlays & drawer), plus an optional `AI Reply Soft-Light Glass` switch (`glassResponseEnabled`, default off, Light & Dark) that wraps AI responses and their compact footer toolbar pill using the shared Cards & Quotes opacity.
 3. **Bilingual ZH/EN 4-Tab Theme Studio Drawer (`388px`)**: Instant Chinese/English header toggle (defaults to Chinese, persisted via `uiLanguage`), sticky Light/Dark/System toggle, category-filtered themes, mutually exclusive Pattern/Wallpaper canvas background, 3 spatial panel groups with live Hover Panel Highlight & double-click slider reset, 6 live custom color channels (including sidebar glass tint), full-snapshot saved schemes, and two-step reset confirmation.
 4. **High-Performance Decoupled Sync**: Single-copy wallpaper Data URI cached by hash in-page, lightweight live updates (`omitWallpaperData`), in-place wallpaper DOM reuse, and debounced `Page.addScriptToEvaluateOnNewDocument` refreshes.
 

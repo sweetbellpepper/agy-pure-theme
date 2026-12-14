@@ -20,8 +20,8 @@
 
 ## Highlights
 
-### 1. 12 Curated Themes (Light-Blue Led, Zero Dark Blue)
-Preserves Antigravity's native **semantic green inline code** (`--code-foreground`), syntax strings (`--syntax-string`), and diff accents with WCAG-verified contrast:
+### 1. 12 Same-Hue Dual-Mode Themes (Zero Dark Blue · Mode-Locked Switching)
+Preserves Antigravity's native **semantic green inline code** (`--code-foreground`), syntax strings (`--syntax-string`), and diff accents. **All 12 themes include bespoke same-hue Light and Dark variants** (switching presets keeps your active Light/Dark mode locked) with WCAG-verified contrast:
 
 | Collection | Preset ID | Name | Chinese Name | Description |
 | --- | --- | --- | --- | --- |
@@ -29,18 +29,19 @@ Preserves Antigravity's native **semantic green inline code** (`--code-foregroun
 | | `glacier-mist` | Glacier Mist | 冰川天青 | Pure-white reading canvas paired with glacier-cyan sidebar |
 | | `matcha-linen` | Matcha Linen | 浅茗青笺 | Soft jade-white canvas with pale tea-green sidebar |
 | | `apricot-cream` | Apricot Cream | 暖杏书房 | Warm paper-white canvas with oat sidebar & terracotta accents |
-| | `graphite-ink` | Graphite Ink | 石墨纯黑 | Pure neutral charcoal dark canvas with sky-blue highlights (zero navy) |
+| | `graphite-ink` | Graphite Ink | 石墨纯黑 | Pure neutral charcoal monochrome with silver-ink highlights (zero blue tint) |
 | | `forest-velvet` | Forest Velvet | 深林墨绿 | Deep pine-ink dark surface with emerald accents for low-fatigue nights |
 | **Four Seasons** | `spring-sakura` | Spring Sakura | 春 · 樱雾初晴 | Blossom-white paper canvas, blush mist sidebar & sprout-green code |
 | | `summer-breeze` | Summer Breeze | 夏 · 晴岚薄荷 | Cool mint-white canvas with breezy lotus-aqua sidebar |
-| | `autumn-maple` | Autumn Maple | 秋 · 银杏霜枫 | Warm ginkgo-paper canvas, golden wheat sidebar & amber maple accents |
+| | `autumn-maple` | Autumn Maple | 秋 · 银杏霜枫 | Warm ginkgo-paper canvas, golden wheat sidebar & amber maple accents (matching maple-orange dark mode) |
 | | `winter-frost` | Winter Frost | 冬 · 初雪冰蓝 | Snow-white canvas with frost-silver ice-blue sidebar |
 | **Collector Dual-Mode** | `warm-manuscript` | Warm Manuscript | 暖光手稿 | Ivory manuscript paper & terracotta ink; switches to candlelight dark mode |
-| | `stellar-cosmos` | Stellar Cosmos | 星辰曜夜 | Obsidian starlight night with ice-blue & champagne gold; switches to starlight day |
+| | `stellar-cosmos` | Stellar Cosmos | 星辰曜夜 | Pure obsidian night with champagne star-gold & silver starlight (zero blue); warm starlight-stone day |
 
-### 2. Unified 11-Panel Soft-Light Glass (`0%` Clear to `100%` Solid)
+### 2. Unified 11-Panel Soft-Light Glass + Optional AI Reply Glass (`0%` Clear to `100%` Solid)
 - **Single Crisp Clarity Standard**: Inspired by HyperOS 4 soft-light glass — `0 px` default blur (optional `0–20 px` global blur), uniform `1 px` rim highlight, and `135°` subtle sheen.
 - **11 Independent Panel Sliders**: Titlebar, Toolbar, Left Sidebar, Right Overview, User Bubble, Composer, Cards & Quotes, Code & Tables, Terminal, Menus & Popups, and the Theme Studio Drawer itself — every panel scales smoothly from `0%` transparent to `100%` solid.
+- **Optional "AI Reply Soft-Light Glass" Toggle**: Located in the **Glass** tab under **Chat & Content** (off by default; works in both Light and Dark modes). When enabled, wraps AI reply text and its compact footer action toolbar pill in the same soft-light glass material, sharing the **Cards & Quotes** opacity slider — ideal for keeping text crisp over custom light wallpapers.
 - **Balanced Factory Defaults**: `52%` across workspace panels and `100%` solid opaque for floating overlays/menus and the Studio Drawer; slash (`/`) command popups & typeahead menus sync automatically with the active theme.
 - **4 One-Click Glass Scenes**: `Airy 45%` / `Balanced 65%` / `Steady 88%` / `Solid 100%`, plus **Hover Panel Highlight** (hover any slider tile to outline its live panel in Antigravity) and double-click / value-click per-slider reset.
 
@@ -100,9 +101,9 @@ npm run doctor
 # Inspect active configuration
 npm run theme -- --show
 
-# Change theme preset, light/dark mode, studio language, or panel opacity via CLI
+# Change theme preset, light/dark mode, studio language, panel opacity, or AI reply glass via CLI
 npm run theme -- --preset sky-breeze --mode light --lang en
-npm run theme -- --preset stellar-cosmos --mode dark --all-glass-opacity 0.65
+npm run theme -- --preset stellar-cosmos --mode dark --all-glass-opacity 0.65 --response-glass
 
 # Remove injected DOM via CDP without uninstalling
 npm run clean
@@ -134,7 +135,7 @@ agy-pure-theme/
 │   ├── theme.mjs                # Theme configuration CLI
 │   ├── doctor.mjs               # Runtime diagnostics CLI
 │   └── build-preview.mjs        # Offline preview workbench HTML generator
-├── test/                        # Unit tests & 5 security-gate tests
+├── test/                        # 21 automated tests (headless browser Shadow DOM E2E + 5 security gates)
 ├── plugin.json                  # Antigravity plugin manifest
 ├── PRD.md                       # Product requirements & architecture summary
 ├── THIRD_PARTY_NOTICES.md       # Attribution & third-party license notices

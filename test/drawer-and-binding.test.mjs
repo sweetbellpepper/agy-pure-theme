@@ -223,6 +223,7 @@ test('ThemeDaemon binding RPC enforces main-frame trust, action allowlist, custo
     });
     assert.equal(responses.get('req-patch')?.ok, true);
     assert.equal(responses.get('req-patch')?.state?.config?.preset, 'graphite-ink');
+    assert.equal(responses.get('req-patch')?.state?.presets, undefined, 'Incremental patchConfig RPC must omit static presets catalog');
     assert.equal(responses.get('req-patch')?.state?.config?.customColors?.accent, '#7DD3FC');
     assert.equal(responses.get('req-patch')?.state?.config?.canvasPattern, 'notebook-lines');
     assert.equal(responses.get('req-patch')?.state?.config?.decorPack, 'constellation');

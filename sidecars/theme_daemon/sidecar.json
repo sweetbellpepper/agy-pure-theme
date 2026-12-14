@@ -1,7 +1,8 @@
 {
   "command": "node",
   "args": [
-    "daemon.mjs"
+    "daemon.mjs",
+    "--plugin=agy-pure-theme"
   ],
   "restart_policy": "always",
   "display_name": "AGY Pure Theme",

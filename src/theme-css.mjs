@@ -123,9 +123,9 @@ function resolveEffectiveWallpaperScrim(rawScrim, dark) {
   const s = clamp(rawScrim, 0.0, 1.0, 0.62);
   if (s <= 0) return 0;
   if (s >= 1) return 1;
-  // Light-mode white veils compress shadow contrast far more than dark veils;
-  // perceptual gamma calibration keeps light & dark wallpaper clarity aligned.
-  return dark ? s : Number(Math.pow(s, 1.55).toFixed(3));
+  // Light-mode white veils compress shadow contrast more than dark veils;
+  // balanced gamma calibration preserves wallpaper clarity without harsh edges cutting through body text.
+  return dark ? s : Number(Math.pow(s, 1.38).toFixed(3));
 }
 
 function buildSoftGlassSystem(t, {
@@ -204,7 +204,9 @@ function buildSoftGlassSystem(t, {
 
   const cardsBaseHex = deriveLuminanceMatchedGlassBase(t.cardBg, t.bubbleBg, t.surface, dark, 'cards');
   const codeBaseHex = deriveLuminanceMatchedGlassBase(t.codeBg, t.bubbleBg, t.surface, dark, 'code');
-  const sidebarBaseHex = t.customSidebarTint || t.bubbleBg;
+  const chromeBaseHex = t.chromeGlassBg || t.bubbleBg;
+  const sidebarBaseHex = t.customSidebarTint || chromeBaseHex;
+  const overlayBaseHex = dark ? chromeBaseHex : mixHex('#FFFFFF', chromeBaseHex, 0.54);
 
   return {
     bubbleAccent,
@@ -220,17 +222,17 @@ function buildSoftGlassSystem(t, {
     softGlassRightPanelShadow,
     softGlassTopBarShadow,
     softGlassBottomPanelShadow,
-    titlebarGlass: makeSoftGlassFill(a.titlebar, t.bubbleBg, { accentSheen: true }),
-    toolbarGlass: makeSoftGlassFill(a.toolbar, t.bubbleBg, { accentSheen: true }),
+    titlebarGlass: makeSoftGlassFill(a.titlebar, chromeBaseHex, { accentSheen: true }),
+    toolbarGlass: makeSoftGlassFill(a.toolbar, chromeBaseHex, { accentSheen: true }),
     sidebarGlass: makeSoftGlassFill(a.sidebar, sidebarBaseHex, { accentSheen: true }),
-    rightPanelGlass: makeSoftGlassFill(a.rightPanel, t.bubbleBg, { accentSheen: true }),
-    terminalGlass: makeSoftGlassFill(a.terminal, t.bubbleBg, { accentSheen: true }),
+    rightPanelGlass: makeSoftGlassFill(a.rightPanel, chromeBaseHex, { accentSheen: true }),
+    terminalGlass: makeSoftGlassFill(a.terminal, chromeBaseHex, { accentSheen: true }),
     bubbleGlass: makeSoftGlassFill(a.bubble, t.bubbleBg, { accentSheen: true }),
-    composerGlass: makeSoftGlassFill(a.composer, t.bubbleBg, { accentSheen: true }),
+    composerGlass: makeSoftGlassFill(a.composer, chromeBaseHex, { accentSheen: true }),
     cardsGlass: makeSoftGlassFill(a.cards, cardsBaseHex, { accentSheen: false }),
     codeGlass: makeSoftGlassFill(a.code, codeBaseHex, { accentSheen: false }),
-    overlayGlass: makeSoftGlassFill(a.overlay, t.bubbleBg, { accentSheen: true }),
-    drawerGlass: makeSoftGlassFill(a.drawer, t.bubbleBg, { accentSheen: true }),
+    overlayGlass: makeSoftGlassFill(a.overlay, overlayBaseHex, { accentSheen: true }),
+    drawerGlass: makeSoftGlassFill(a.drawer, overlayBaseHex, { accentSheen: true }),
   };
 }
 
@@ -505,6 +507,7 @@ function buildSolidChromeAndCanvasCss(t, {
   hasWallpaper,
   glass,
   glassBlurPx = 0,
+  glassResponseEnabled = false,
 }) {
   const rCard = cornerRadius;
   const rAssistantCard = Math.max(8, cornerRadius);
@@ -563,7 +566,7 @@ function buildSolidChromeAndCanvasCss(t, {
   const sidebarGlassRim = softGlassRim;
   const sidebarGlassShadow = softGlassSidebarShadow;
   const sidebarBgCss = hasDecor && sidebarDecorUri
-    ? `background-image: url("${sidebarDecorUri}"), ${sidebarGlass.sheen} !important; background-repeat: no-repeat, no-repeat !important; background-position: center bottom 46px, 0 0 !important; background-size: 210px 34px, 100% 100% !important;`
+    ? `background-image: url("${sidebarDecorUri}"), ${sidebarGlass.sheen} !important; background-repeat: no-repeat, no-repeat !important; background-position: center bottom 52px, 0 0 !important; background-size: 196px 32px, 100% 100% !important;`
     : `background-image: ${sidebarGlass.sheen} !important; background-repeat: no-repeat !important; background-position: 0 0 !important; background-size: 100% 100% !important;`;
 
   const bubbleGlassBg = bubbleGlass.bg;
@@ -591,6 +594,43 @@ function buildSolidChromeAndCanvasCss(t, {
     : isStellarDecor
     ? `linear-gradient(90deg, ${t.primary} 0%, ${t.warning} 50%, ${t.codeForeground} 82%, transparent 100%)`
     : `linear-gradient(90deg, ${t.primary} 0%, ${t.codeForeground} 65%, transparent 100%)`;
+
+  const responseGlassCss = glassResponseEnabled
+    ? `
+/* 7b. Optional AI Reply Soft-Light Glass — shares Cards & Quotes opacity in both Light and Dark modes */
+html[data-agy-pure-theme] [data-testid="agent-response"]:not(:empty),
+html[data-agy-pure-theme] [data-testid="planner-response-text"]:not([data-testid="agent-response"] *):not(:empty) {
+  background-color: ${cardsGlass.bg} !important;
+  background-image: ${cardsGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
+  border-radius: ${rAssistantCard + 3}px !important;
+  box-shadow: ${softGlassSubtleCardShadow} !important;
+  padding: 16px 20px !important;
+  box-sizing: border-box !important;
+}
+html[data-agy-pure-theme] [data-testid="cascade-system-message-toolbar"]:not(:empty) {
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin-top: 6px !important;
+  padding: 4px 10px !important;
+  background-color: ${cardsGlass.bg} !important;
+  background-image: ${cardsGlass.sheen} !important;
+  -webkit-backdrop-filter: ${softGlassBackdrop} !important;
+  backdrop-filter: ${softGlassBackdrop} !important;
+  border: 1px solid ${softGlassRimSubtle} !important;
+  border-radius: ${Math.max(8, rCard)}px !important;
+  box-shadow: ${softGlassSubtleCardShadow} !important;
+  box-sizing: border-box !important;
+}
+html[data-agy-pure-theme] [data-testid="cascade-system-message-toolbar"]:not(:empty) > div {
+  padding-top: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+`
+    : '';
 
   return `
 ${glassBlurPx === 0 ? `
@@ -670,6 +710,23 @@ main[data-testid="main-content-body"] {
   background-color: ${hasWallpaper ? 'transparent' : t.canvas} !important;
   ${convBgCss}
 }
+${hasDecor && cornerArtUri ? `
+@media (max-width: 1120px) {
+  [data-testid="conversation-view"],
+  .agy-home {
+    background-size: ${!hasWallpaper && patternUri ? `116px 116px, ${patternMeta?.size || 'auto'}` : '116px 116px'} !important;
+  }
+}
+@media (max-width: 860px) {
+  [data-testid="conversation-view"],
+  .agy-home {
+    background-image: ${!hasWallpaper && patternUri ? `url("${patternUri}")` : 'none'} !important;
+    background-repeat: ${!hasWallpaper && patternUri ? (patternMeta?.repeat || 'repeat') : 'no-repeat'} !important;
+    background-position: ${!hasWallpaper && patternUri ? (patternMeta?.position || 'top left') : 'top left'} !important;
+    background-size: ${!hasWallpaper && patternUri ? (patternMeta?.size || 'auto') : 'auto'} !important;
+  }
+}
+` : ''}
 ${glassBlurPx > 0 ? `
 /* Clear Chromium Backdrop Root trigger (mask-image) on autoscroll-viewport so in-chat glass blurs identically to outer panels */
 html[data-agy-pure-theme] [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
@@ -912,7 +969,7 @@ html[data-agy-pure-theme] [data-testid="user-message"]:not(:has([data-testid="us
   border-color: ${bubbleGlassRimHover} !important;
   box-shadow: ${bubbleGlassShadowHover} !important;
 }
-
+${responseGlassCss}
 /* 8. Assistant cards & conversation panels — dedicated glassCardsOpacity (luminance-matched neutral crystal) */
 html[data-agy-pure-theme] [data-testid="changed-files-card"],
 html[data-agy-pure-theme] .agy-takeover-card {
@@ -1171,13 +1228,18 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, 
   color: var(--foreground) !important;
 }
 
+[data-testid="plugins-button"],
+[data-testid="sidebar-navigation-items"] > :nth-child(3) :is(button, a),
 [data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3) {
   border-radius: ${rControl}px !important;
   transition: background-color 140ms ease, color 140ms ease !important;
 }
-[data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3) svg {
+[data-testid="plugins-button"] svg,
+[data-testid="sidebar-navigation-items"] > :nth-child(3) svg {
   color: ${sp.navCustom} !important;
 }
+[data-testid="plugins-button"]:hover,
+[data-testid="sidebar-navigation-items"] > :nth-child(3) :is(button, a):hover,
 [data-testid="sidebar-navigation-items"] > :is(button, a):nth-child(3):hover {
   background-color: ${sp.navCustomBg} !important;
   color: var(--foreground) !important;
@@ -1190,12 +1252,12 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, 
   color: ${sp.navSettings} !important;
 }
 
-/* 3. Pinned Section Header — warm amber badge marker */
+/* 3. Pinned Section Header — restrained amber dot & label without heavy pill clutter */
 [data-testid="pinned-section-header"] {
   position: relative !important;
   padding: 4px 8px 4px 18px !important;
   border-radius: 6px !important;
-  background-color: ${sp.pinnedBg} !important;
+  background-color: transparent !important;
   color: ${sp.pinned} !important;
   font-weight: 600 !important;
   margin-bottom: 2px !important;
@@ -1217,12 +1279,12 @@ function buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, 
   position: relative !important;
   margin-top: 6px !important;
   margin-bottom: 2px !important;
-  padding: 5px 8px 5px 12px !important;
+  padding: 5px 8px 5px 11px !important;
   border-radius: 7px !important;
   background-color: ${t.sidebarMuted} !important;
   color: var(--foreground) !important;
   font-weight: 600 !important;
-  border-left: 3px solid ${p[0]} !important;
+  border-left: 2.5px solid ${p[0]} !important;
 }
 [data-testid="project-header"] svg,
 [data-testid="project-header"] [data-testid="project-header-icon"] {
@@ -1399,7 +1461,7 @@ function buildTypographyAndMarkdownCss(t, { dark = false, cornerRadius, proseLin
 }
 ${sidebarAccents ? `
 ${headingMarkUri ? `
-[data-testid="planner-response-text"] h2 {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) h2 {
   border-left: 0 !important;
   padding-left: 22px !important;
   padding-bottom: 5px !important;
@@ -1407,29 +1469,29 @@ ${headingMarkUri ? `
   background: url("${headingMarkUri}") left 1px top 0.36em / 14px 14px no-repeat !important;
 }
 ` : `
-[data-testid="planner-response-text"] h2 {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) h2 {
   border-left: 3px solid var(--primary) !important;
   padding-left: 10px !important;
   padding-bottom: 4px !important;
   border-bottom: 1px solid ${t.borderHairline} !important;
 }
 `}
-[data-testid="planner-response-text"] h3 {
-  color: color-mix(in srgb, var(--primary) 72%, var(--foreground)) !important;
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) h3 {
+  color: color-mix(in srgb, var(--primary) 42%, var(--foreground)) !important;
 }
 ` : ''}
 ${t.listMarker ? `
-[data-testid="planner-response-text"] li::marker {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) li::marker {
   color: var(--primary);
 }
 ` : ''}
 ${t.secondaryAccent ? `
-[data-testid="planner-response-text"] a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
   text-decoration-color: ${rgba(t.secondaryAccent, 0.8)} !important;
   text-decoration-thickness: 1.5px !important;
 }
 ` : ''}
-[data-testid="planner-response-text"] a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) a:not([data-testid="entity-pill"]):not(.inline-pill):not([data-testid="resource-link"]) {
   color: var(--link);
   text-underline-offset: 3px !important;
 }
@@ -1466,16 +1528,13 @@ html[data-agy-pure-theme] [data-testid="artifact-view"] .markdown-alert-tip {
   border-left: 3px solid var(--success) !important;
   background-image: linear-gradient(135deg, ${t.editor.diffInsertedLine} 0%, transparent 56%), ${glass.cardsGlass.sheen} !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-tip .markdown-alert-title,
-[data-testid="agent-response"] .markdown-alert-tip .markdown-alert-title {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) .markdown-alert-tip .markdown-alert-title {
   color: var(--success) !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-warning,
-[data-testid="agent-response"] .markdown-alert-warning {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) .markdown-alert-warning {
   border-left: 3px solid var(--warning) !important;
 }
-[data-testid="planner-response-text"] .markdown-alert-caution,
-[data-testid="agent-response"] .markdown-alert-caution {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) .markdown-alert-caution {
   border-left: 3px solid var(--error) !important;
 }
 
@@ -1517,16 +1576,16 @@ html[data-agy-pure-theme] :is([data-testid="planner-response-text"], [data-testi
   background: ${codeHeaderBg} !important;
   border-bottom: 1px solid ${glass.softGlassRimSubtle} !important;
 }
-[data-testid="planner-response-text"] :not(pre) > code {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :not(pre) > code {
   background: ${t.codeInlineBg} !important;
-  border: 1px solid ${t.codeInlineBorder} !important;
+  border: 1px solid color-mix(in srgb, var(--code-foreground) 14%, transparent) !important;
   border-radius: 5px !important;
-  padding: 1px 5px !important;
+  padding: 1px 4.5px !important;
   color: var(--code-foreground);
   font-weight: 500;
 }
 ${dividerUri ? `
-[data-testid="planner-response-text"] hr {
+:is([data-testid="planner-response-text"], [data-testid="artifact-view"]) hr {
   position: relative !important;
   border: 0 !important;
   height: 16px !important;
@@ -1586,10 +1645,10 @@ html[data-agy-pure-theme] [data-testid="artifact-view"] table.md-table-el thead 
   border-bottom: 1px solid ${glass.softGlassRimSubtle} !important;
   font-weight: 600 !important;
 }
-[data-testid="planner-response-text"] table.md-table-el td {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) table.md-table-el td {
   border-color: ${t.borderHairline} !important;
 }
-[data-testid="planner-response-text"] table.md-table-el tbody tr:hover {
+:is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) table.md-table-el tbody tr:hover {
   background: ${t.tableRowHover} !important;
 }
 
@@ -1628,6 +1687,12 @@ html[data-agy-pure-theme] [data-testid="artifact-view"] table.md-table-el thead 
 [data-testid="horizontal-scrollbar-thumb"]:hover {
   background-color: ${t.scrollbarThumbHover} !important;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-agy-pure-theme] :is(.surface-composer-card, [data-testid="user-message-bubble"], .agy-user-bubble, [data-testid="conversation-row-sidebar"], [role="option"], [role="menuitem"], .agy-overlay-item) {
+    transition: none !important;
+  }
+}
 `;
 }
 
@@ -1649,7 +1714,8 @@ ${uiStack ? `
 }
 body, button, input, textarea, select, [contenteditable="true"],
 [data-testid="conversation-view"],
-[data-testid="planner-response-text"] > :not(.katex):not(.katex-display),
+[data-testid="planner-response-text"] > :not(.katex):not(.katex-display):not(pre):not(code):not(.agy-md-table),
+[data-testid="artifact-view"] > :not(.katex):not(.katex-display):not(pre):not(code):not(.agy-md-table),
 [data-testid="user-message-bubble"],
 [data-testid="sidebar-split"],
 [data-testid="title-menu-bar"],
@@ -1702,6 +1768,7 @@ html[data-agy-highlight-panel="bubble"] :is([data-testid="user-message-bubble"],
 html[data-agy-highlight-panel="composer"] .surface-composer-card,
 html[data-agy-highlight-panel="cards"] :is(.artifact-card, [data-testid="artifact-card"], [data-testid="step-plan"], [data-testid="changed-files-card-header"], .agy-callout, .agy-tip-card, [data-testid="planner-response-text"] blockquote, [data-testid="planner-response-text"] .markdown-alert),
 html[data-agy-highlight-panel="code"] :is([data-testid="planner-response-text"] pre, [data-testid="agent-response"] pre, [data-testid="planner-response-text"] .agy-md-table),
+html[data-agy-highlight-panel="response"] :is([data-testid="agent-response"]:not(:empty), [data-testid="planner-response-text"]:not([data-testid="agent-response"] *):not(:empty), [data-testid="cascade-system-message-toolbar"]:not(:empty)),
 html[data-agy-highlight-panel="overlay"] :is(.agy-overlay, [role="dialog"], [role="listbox"], [data-testid="slash-command-menu"]) {
   outline: 2px solid ${t.primary} !important;
   outline-offset: -2px !important;
@@ -1772,6 +1839,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
     alphas,
     glassBlurPx,
   });
+  const glassResponseEnabled = Boolean(config?.glassResponseEnabled);
 
   return [
     buildTokenVariablesCss(t, activeDark, cornerRadius, proseLineHeight, hasWallpaper, glass),
@@ -1788,6 +1856,7 @@ export function buildVariantCss(config = {}, { dark, customCss = '', hasWallpape
       hasWallpaper,
       glass,
       glassBlurPx,
+      glassResponseEnabled,
     }),
     buildSidebarAndUiDifferentiationCss(t, { sidebarAccents, cornerRadius, glass }),
     buildTypographyAndMarkdownCss(t, { dark: activeDark, cornerRadius, proseLineHeight, dividerUri, headingMarkUri, sidebarAccents, glass }),
@@ -1849,7 +1918,7 @@ function buildSingleVariant(config, { dark, customCss = '', hasWallpaper = false
   };
 }
 
-export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri = '' } = {}) {
+export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri = '', activeOnly = false } = {}) {
   const basePreset = THEME_PRESETS[config?.preset] || THEME_PRESETS[DEFAULT_PRESET_ID];
   const themeMode = ['light', 'dark', 'system'].includes(config?.themeMode)
     ? config.themeMode
@@ -1861,9 +1930,11 @@ export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri
     ? createHash('sha256').update(resolvedWpUri).digest('hex').slice(0, 16)
     : '';
 
+  const buildLight = !activeOnly || themeMode !== 'dark';
+  const buildDark = !activeOnly || themeMode !== 'light';
   const variants = {
-    light: buildSingleVariant(config, { dark: false, customCss, hasWallpaper }),
-    dark: buildSingleVariant(config, { dark: true, customCss, hasWallpaper }),
+    ...(buildLight ? { light: buildSingleVariant(config, { dark: false, customCss, hasWallpaper }) } : {}),
+    ...(buildDark ? { dark: buildSingleVariant(config, { dark: true, customCss, hasWallpaper }) } : {}),
   };
 
   const hashPayload = {
@@ -1889,9 +1960,16 @@ export function buildThemeBundle(config = {}, { customCss = '', wallpaperDataUri
 }
 
 export function buildApplyExpression(bundle, { omitWallpaperData = false } = {}) {
-  const wireBundle = omitWallpaperData && bundle?.wallpaperDataUri
-    ? { ...bundle, wallpaperDataUri: '' }
-    : bundle;
+  const wireVariants = bundle?.themeMode === 'light' && bundle?.variants?.light
+    ? { light: bundle.variants.light }
+    : bundle?.themeMode === 'dark' && bundle?.variants?.dark
+      ? { dark: bundle.variants.dark }
+      : bundle?.variants;
+  const wireBundle = {
+    ...bundle,
+    variants: wireVariants,
+    wallpaperDataUri: omitWallpaperData && bundle?.wallpaperDataUri ? '' : bundle?.wallpaperDataUri,
+  };
   const serialized = JSON.stringify(wireBundle);
   return `(() => {
   const B = ${serialized};
@@ -1942,25 +2020,54 @@ export function buildApplyExpression(bundle, { omitWallpaperData = false } = {})
     }
   };
 
+  const toHexColor = raw => {
+    const s = String(raw || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) return s;
+    const m = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i.exec(s);
+    if (!m) return '';
+    if (m[4] !== undefined && Number(m[4]) <= 0.01) return '';
+    const hex = v => Math.max(0, Math.min(255, Math.round(Number(v)))).toString(16).padStart(2, '0');
+    return '#' + hex(m[1]) + hex(m[2]) + hex(m[3]);
+  };
+
+  const captureNativeTitleBarColors = () => {
+    let sidebarBg = '';
+    let fgColor = '';
+    try {
+      if (typeof getComputedStyle === 'function') {
+        const bar = document.querySelector?.('[data-testid="title-menu-bar"]') || document.body || root;
+        const csBar = getComputedStyle(bar);
+        sidebarBg = toHexColor(csBar?.backgroundColor) || toHexColor(csBar?.getPropertyValue?.('--sidebar'));
+        fgColor = toHexColor(csBar?.color) || toHexColor(csBar?.getPropertyValue?.('--secondary-foreground'));
+      }
+    } catch {}
+    return { sidebarBg, fgColor };
+  };
+
   const ensureSnapshot = () => {
     const body = document.body;
+    const htmlSnap = captureClasses(root);
+    const hasAnyHtmlClass = Boolean(htmlSnap && (htmlSnap.dark || htmlSnap.darkTheme || htmlSnap.themeDark || htmlSnap.themeLight));
     if (!window.__agyPureThemeSaved) {
-      let sidebarBg = '';
-      let fgColor = '';
-      try {
-        if (typeof getComputedStyle === 'function') {
-          const cs = getComputedStyle(root);
-          sidebarBg = cs?.getPropertyValue('--sidebar')?.trim() || '';
-          fgColor = cs?.getPropertyValue('--secondary-foreground')?.trim() || '';
-        }
-      } catch {}
       window.__agyPureThemeSaved = {
-        htmlClasses: captureClasses(root),
+        htmlClasses: htmlSnap,
         bodyClasses: captureClasses(body),
-        titleBar: { sidebarBg, fgColor },
+        titleBar: body ? captureNativeTitleBarColors() : { sidebarBg: '', fgColor: '' },
+        hydrated: Boolean(body && hasAnyHtmlClass),
       };
-    } else if (body && !window.__agyPureThemeSaved.bodyClasses) {
-      window.__agyPureThemeSaved.bodyClasses = captureClasses(body);
+    } else if (body && (!window.__agyPureThemeSaved.bodyClasses || !window.__agyPureThemeSaved.hydrated)) {
+      if (!window.__agyPureThemeSaved.bodyClasses) {
+        window.__agyPureThemeSaved.bodyClasses = captureClasses(body);
+      }
+      const tb = window.__agyPureThemeSaved.titleBar;
+      if (!tb?.sidebarBg || !tb?.fgColor) {
+        const captured = captureNativeTitleBarColors();
+        window.__agyPureThemeSaved.titleBar = {
+          sidebarBg: tb?.sidebarBg || captured.sidebarBg,
+          fgColor: tb?.fgColor || captured.fgColor,
+        };
+      }
+      window.__agyPureThemeSaved.hydrated = true;
     }
   };
 
@@ -1976,11 +2083,18 @@ export function buildApplyExpression(bundle, { omitWallpaperData = false } = {})
 
   const restoreTitleBar = () => {
     const saved = window.__agyPureThemeSaved;
-    const isOrigDark = saved?.htmlClasses
-      ? Boolean(saved.htmlClasses.dark || saved.htmlClasses.themeDark)
-      : detectHostDark();
-    const color = saved?.titleBar?.sidebarBg || (isOrigDark ? '#18181b' : '#f4f4f5');
-    const symbolColor = saved?.titleBar?.fgColor || (isOrigDark ? '#e4e4e7' : '#18181b');
+    const bodyTheme = document.body?.getAttribute?.('data-agy-theme');
+    const isOrigDark = bodyTheme === 'dark'
+      ? true
+      : bodyTheme === 'light'
+        ? false
+        : saved?.bodyClasses && (saved.bodyClasses.dark || saved.bodyClasses.themeDark || saved.bodyClasses.themeLight)
+          ? Boolean(saved.bodyClasses.dark || saved.bodyClasses.themeDark)
+          : saved?.htmlClasses && (saved.htmlClasses.dark || saved.htmlClasses.themeDark || saved.htmlClasses.themeLight)
+            ? Boolean(saved.htmlClasses.dark || saved.htmlClasses.themeDark)
+            : detectHostDark();
+    const color = toHexColor(saved?.titleBar?.sidebarBg) || (isOrigDark ? '#18181b' : '#f4f4f5');
+    const symbolColor = toHexColor(saved?.titleBar?.fgColor) || (isOrigDark ? '#e4e4e7' : '#18181b');
     try {
       if (window.electronNative?.customWindowControls !== true) {
         window.electronNative?.setTitleBarOverlay?.({ color, symbolColor, height: measureTitleBarHeight() });
@@ -2003,10 +2117,10 @@ export function buildApplyExpression(bundle, { omitWallpaperData = false } = {})
     }
   };
 
-  // Cache single-copy wallpaper Data URI in page memory so live slider/color drags never retransmit multi-MB images
+  // Cache single-copy wallpaper Data URI in page memory so live slider/color drags & pause toggles never retransmit multi-MB images
   if (B.wallpaperHash && B.wallpaperDataUri) {
     window.__agyPureThemeWpCache = { hash: B.wallpaperHash, dataUri: B.wallpaperDataUri };
-  } else if (!B.wallpaperHash) {
+  } else if (!B.paused && !B.wallpaperHash) {
     delete window.__agyPureThemeWpCache;
   }
 
@@ -2045,9 +2159,9 @@ export function buildApplyExpression(bundle, { omitWallpaperData = false } = {})
     : null;
 
   const pickVariant = () => {
-    if (B.themeMode === 'dark') return B.variants.dark;
-    if (B.themeMode === 'light') return B.variants.light;
-    return mq?.matches ? B.variants.dark : B.variants.light;
+    if (B.themeMode === 'dark') return B.variants.dark || B.variants.light;
+    if (B.themeMode === 'light') return B.variants.light || B.variants.dark;
+    return mq?.matches ? (B.variants.dark || B.variants.light) : (B.variants.light || B.variants.dark);
   };
 
   const mountBodyParts = variant => {
@@ -2182,6 +2296,7 @@ export function buildApplyExpression(bundle, { omitWallpaperData = false } = {})
       }
       window.__agyPureThemeBodyWaitCleanup = () => {
         done = true;
+        document.removeEventListener?.('DOMContentLoaded', onReady);
         if (observer) {
           try { observer.disconnect(); } catch {}
           observer = null;
@@ -2275,11 +2390,22 @@ export const REMOVE_EXPRESSION = `(() => {
     restoreClasses(body, saved.bodyClasses);
   }
 
-  const isOrigDark = saved?.htmlClasses
-    ? Boolean(saved.htmlClasses.dark || saved.htmlClasses.themeDark)
-    : Boolean(root?.classList.contains('dark') || root?.classList.contains('theme-dark'));
-  const origColor = saved?.titleBar?.sidebarBg || (isOrigDark ? '#18181b' : '#f4f4f5');
-  const origSymbol = saved?.titleBar?.fgColor || (isOrigDark ? '#e4e4e7' : '#18181b');
+  const toHex = raw => {
+    const s = String(raw || '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s : '';
+  };
+  const bodyTheme = body?.getAttribute?.('data-agy-theme');
+  const isOrigDark = bodyTheme === 'dark'
+    ? true
+    : bodyTheme === 'light'
+      ? false
+      : saved?.bodyClasses && (saved.bodyClasses.dark || saved.bodyClasses.themeDark || saved.bodyClasses.themeLight)
+        ? Boolean(saved.bodyClasses.dark || saved.bodyClasses.themeDark)
+        : saved?.htmlClasses && (saved.htmlClasses.dark || saved.htmlClasses.themeDark || saved.htmlClasses.themeLight)
+          ? Boolean(saved.htmlClasses.dark || saved.htmlClasses.themeDark)
+          : Boolean(root?.classList.contains('dark') || root?.classList.contains('theme-dark'));
+  const origColor = toHex(saved?.titleBar?.sidebarBg) || (isOrigDark ? '#18181b' : '#f4f4f5');
+  const origSymbol = toHex(saved?.titleBar?.fgColor) || (isOrigDark ? '#e4e4e7' : '#18181b');
   try {
     if (window.electronNative?.customWindowControls !== true) {
       const bar = document.querySelector?.('[data-testid="title-menu-bar"]');

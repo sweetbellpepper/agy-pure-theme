@@ -20,8 +20,8 @@
 
 ## 核心特性
 
-### 1. 12 套精选主题（浅蓝主导 · 零深蓝压抑）
-全面保留 Antigravity 原版 **语义绿行内代码**（`--code-foreground`）、代码块字符串（`--syntax-string`）及文件变更色，严格保障 WCAG 可读对比度：
+### 1. 12 套同色系昼夜双态主题（零深蓝压抑 · 切换主题锁定明暗）
+全面保留 Antigravity 原版 **语义绿行内代码**（`--code-foreground`）、代码块字符串（`--syntax-string`）及文件变更色；**全部 12 套主题均内置同色系深色与浅色双态配色**（切换主题时保持当前深/浅模式不变），严格保障 WCAG 可读对比度：
 
 | 分组 | 主题 ID | 中文名 | 英文名 | 风格说明 |
 | --- | --- | --- | --- | --- |
@@ -29,18 +29,19 @@
 | | `glacier-mist` | 冰川天青 | Glacier Mist | 纯白高亮阅读画布配冰川浅青蓝侧栏，长文舒适 |
 | | `matcha-linen` | 浅茗青笺 | Matcha Linen | 素雅玉白配清茶浅青侧栏，护眼清雅 |
 | | `apricot-cream` | 暖杏书房 | Apricot Cream | 温润宣纸白配燕麦暖侧栏与赤陶点缀，书卷静雅 |
-| | `graphite-ink` | 石墨纯黑 | Graphite Ink | 纯正中性炭黑配晴空浅蓝提亮，零深蓝底色 |
+| | `graphite-ink` | 石墨纯黑 | Graphite Ink | 纯正中性炭黑配极简银墨高光，零蓝偏纯黑、夜间锐利护眼 |
 | | `forest-velvet` | 深林墨绿 | Forest Velvet | 静谧深松墨绿配翡翠提亮，夜间极低视疲劳 |
 | **春夏秋冬** | `spring-sakura` | 春 · 樱雾初晴 | Spring Sakura | 素雅樱白纸感画布配浅绯晨雾侧栏与新芽绿代码 |
 | | `summer-breeze` | 夏 · 晴岚薄荷 | Summer Breeze | 清凉薄荷白配荷风浅碧侧栏，清爽降噪 |
-| | `autumn-maple` | 秋 · 银杏霜枫 | Autumn Maple | 温煦银杏笺白配秋麦暖金与枫珀点睛 |
+| | `autumn-maple` | 秋 · 银杏霜枫 | Autumn Maple | 温煦银杏笺白配秋麦暖金与枫珀点睛（深色同步暖枫琥珀） |
 | | `winter-frost` | 冬 · 初雪冰蓝 | Winter Frost | 素净初雪白配霜银浅蓝与清冽冰蓝点缀 |
 | **典藏双态** | `warm-manuscript` | 暖光手稿 | Warm Manuscript | 暖象牙手稿纸配陶土墨韵，切深色自动转为烛光夜读 |
-| | `stellar-cosmos` | 星辰曜夜 | Stellar Cosmos | 纯黑曜石夜空配冰蓝星芒与香槟星金，切浅色转为星辉晴昼 |
+| | `stellar-cosmos` | 星辰曜夜 | Stellar Cosmos | 纯黑曜石夜空配香槟星金与微银星芒，零蓝偏；浅色为曜石星辉纸面 |
 
-### 2. 全界面 11 面板柔光玻璃（0% 全透 ~ 100% 完全不透）
+### 2. 全界面 11 面板柔光玻璃 + 可选 AI 回复柔光玻璃（0% 全透 ~ 100% 完全不透）
 - **统一清透标准**：参考澎湃 OS 4 柔光玻璃质感，`0 px` 默认模糊（支持 `0–20 px` 全局柔光调节）、`1 px` 均匀高光描边与 `135°` 柔光光泽。
 - **11 面板独立滑块**：顶部标题栏、工作区工具栏、左侧边栏、右侧概览面板、我发的消息框、底部输入栏、回复卡片引用、代码块与表格、底部终端面板、悬浮菜单弹窗、本设置面板（配色工坊抽屉），全部支持 `0%–100%` 独立调节。
+- **可选「AI 回复文字柔光玻璃」开关**：位于「材质」Tab「对话与内容」分组内（默认关闭，深浅色均生效），开启后为 AI 回复正文及其下方操作栏胶囊条加上同标准柔光玻璃蒙版，直接共用「回复卡片引用」透明度，尤其适合浅色自定义壁纸场景提升文字可读性。
 - **合理默认透传**：工作区面板默认 `52%`，悬浮菜单弹窗与配色工坊抽屉默认 `100%` 完全不透；斜杠（`/`）指令弹窗与下拉列表自动跟随主题配色同步。
 - **4 组一键场景**：`清透 45%` / `均衡 65%` / `稳重 88%` / `实底 100%`，并支持悬停滑块实时高亮定位对应面板、双击滑块或点击高亮数值单项复位。
 
@@ -100,9 +101,9 @@ npm run doctor
 # 查看当前配置
 npm run theme -- --show
 
-# 命令行切换主题、明暗模式、工坊语言或面板透明度
+# 命令行切换主题、明暗模式、工坊语言、面板透明度或 AI 回复柔光玻璃开关
 npm run theme -- --preset sky-breeze --mode light --lang zh
-npm run theme -- --preset stellar-cosmos --mode dark --all-glass-opacity 0.65
+npm run theme -- --preset stellar-cosmos --mode dark --all-glass-opacity 0.65 --response-glass
 
 # 仅清理当前页面注入的 DOM（不卸载插件）
 npm run clean
@@ -134,7 +135,7 @@ agy-pure-theme/
 │   ├── theme.mjs                # 主题配置 CLI
 │   ├── doctor.mjs               # 运行诊断工具
 │   └── build-preview.mjs        # 离线预览工作台 HTML 生成器
-├── test/                        # 单元测试与 5 道安全门禁测试
+├── test/                        # 21 项自动化测试（含无头浏览器 Shadow DOM E2E 与 5 道安全门禁）
 ├── plugin.json                  # Antigravity 插件清单
 ├── PRD.md                       # 产品需求与架构说明
 ├── THIRD_PARTY_NOTICES.md       # 开源致谢与许可声明
